@@ -1,11 +1,22 @@
-# luci-app-fttr — OpenWrt package
+# luci-app-rtl9617c-fttr
 
-Generated from [9219d3de125f0c67d9c3d168d160cfdfdfca22a6](https://github.com/crysister/luci-app-rtl9617c-fttr/commit/9219d3de125f0c67d9c3d168d160cfdfdfca22a6).
-Version: 2026.12.01.173917.
+Zero-build native LuCI data-visualization cockpit for **FTTR (Fiber-To-The-Room)** on **Realtek RTL9617C / Tianyi TYFZA1** and upstream `openwrt-fttr` platforms.
 
-Copy this directory into an OpenWrt tree as `package/luci-app-fttr`.
-Select `luci-app-fttr` and optionally `luci-i18n-fttr-zh-cn`, then compile
-with `make package/luci-app-fttr/compile V=s`. The backend `openwrt-fttr`
-comes from https://github.com/LazuliKao/openwrt-fttr.
+## Highlights
 
-Develop on the source repository's `main` branch; this branch is generated from built assets.
+- **Visual FTTR Cockpit (`admin/network/fttr/status`)**: Matches the `luci-app-rtl9617c-qos-v2` Visual Audit Studio design language (Argon light/dark + Vantage + mobile adaptive) with 4 KPI cards, live dual-area SVG throughput curve, optical power budget scale (`-30..+2 dBm` health zones) & BOSA DDMI sparklines, interactive per-ONU traffic donut chart, and 3-column interactive SVG optical & client flow Sankey.
+- **Full Interactive Topology (`admin/network/fttr/topology`)**: Preserves the standalone interactive canvas topology view with drag/zoom/minimap exploration.
+- **Hardware & RTL9617C Offload Studio (`admin/network/fttr/hardware`)**: Controller BOSA DDMI telemetry, RTL9617C L3FE flow table/resource gauges, Taroko PE0/PE1 & WFO radio diagnostics, ONU inventory, and live Pango P2GL Gen1 / Cane Gen2 FPGA register sampler with modulo-delta analysis.
+- **Native Configuration, Sync, Calibration & OMCI/MIB**: Full UCI `fttr` editor, CWMP/TR-069 & MQTT synchronization dashboard, TYFZA1 factory BOSA calibration view, and on-demand OMCI/MIB explorer with G.988 VLAN rule decoder and JSON export.
+- **Zero-Build Native OpenWrt Package**: Pure LuCI JS + pure SVG + `luci.mk` with no Node/TypeScript build step required to edit or package views.
+
+## Related Repositories
+
+- [crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt)
+- [lyq1996/rtl9617c-openwrt](https://github.com/lyq1996/rtl9617c-openwrt)
+- [crysister/rtl9617c-packages](https://github.com/crysister/rtl9617c-packages)
+- [LazuliKao/openwrt-fttr](https://github.com/LazuliKao/openwrt-fttr)
+
+## License
+
+Apache-2.0
