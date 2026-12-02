@@ -19,9 +19,48 @@ function decl(object, method, params, reject) {
 	return rpc.declare(spec);
 }
 
+function cachedRpc(storageKey, rawFn) {
+	var mem = null;
+	var inflight = null;
+	return function(force) {
+		if (!force && mem)
+			return Promise.resolve(mem);
+		if (!force && !mem) {
+			try {
+				var raw = window.sessionStorage && window.sessionStorage.getItem(storageKey);
+				if (raw) {
+					var parsed = JSON.parse(raw);
+					if (parsed && typeof parsed === 'object') {
+						mem = parsed;
+						return Promise.resolve(mem);
+					}
+				}
+			} catch (e) {}
+		}
+		if (inflight)
+			return inflight;
+		inflight = rawFn().then(function(res) {
+			if (res && typeof res === 'object') {
+				mem = res;
+				try {
+					if (window.sessionStorage)
+						window.sessionStorage.setItem(storageKey, JSON.stringify(res));
+				} catch (e) {}
+			}
+			return res;
+		}).finally(function() {
+			inflight = null;
+		});
+		return inflight;
+	};
+}
+
+var rawGetCapabilities = decl('fttr', 'get_capabilities', null, true);
+var rawGetPlatformInfo = decl('fttr', 'get_platform_info', null, true);
+
 var api = {
-	getCapabilities: decl('fttr', 'get_capabilities', null, true),
-	getPlatformInfo: decl('fttr', 'get_platform_info', null, true),
+	getCapabilities: cachedRpc('fttr.cache.capabilities.v1', rawGetCapabilities),
+	getPlatformInfo: cachedRpc('fttr.cache.platform.v1', rawGetPlatformInfo),
 	getStatus: decl('fttr', 'get_status', null, true),
 	opticalStatus: decl('fttr', 'optical_status', null, true),
 	opticalSet: decl('fttr', 'optical_set', ['enabled', 'downstream_tx_enabled', 'fec_enabled'], true),
@@ -61,7 +100,7 @@ function ensureCss() {
 	document.head.appendChild(E('link', {
 		id: id,
 		rel: 'stylesheet',
-		href: L.resource('fttr/common.css') + '?v=20261202c'
+		href: L.resource('fttr/common.css') + '?v=20261202d'
 	}));
 }
 

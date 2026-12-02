@@ -6574,3 +6574,111 @@ msgstr "双向波分光路剖面、BOSA 精密弧形仪表、16 槽位极坐标�
 
 msgid "FTTR Optical Cockpit"
 msgstr "FTTR 光网仪器驾驶舱"
+
+msgid "Fleet Balance Δ"
+msgstr "链路均衡极差 Δ"
+
+msgid "Window Margin"
+msgstr "最佳窗余量"
+
+msgid "Floor +%s / Ceil +%s"
+msgstr "距底 +%s / 距顶 +%s"
+
+msgid "Overload > -3 dBm"
+msgstr "过载 > -3 dBm"
+
+msgid "Above -8 dBm window"
+msgstr "高于 -8 dBm 上限"
+
+msgid "Below -25 dBm floor"
+msgstr "低于 -25 dBm 下限"
+
+msgid "Waiting for ONUs"
+msgstr "等待从网关上线"
+
+msgid "Optical Window Split"
+msgstr "光窗健康分布"
+
+msgid "%d optimal · %d warn · %d alert"
+msgstr "%d 最佳 · %d 预警 · %d 告警"
+
+msgid "Peak Attenuation"
+msgstr "最大链路光衰"
+
+msgid "No active links"
+msgstr "暂无在线光路"
+
+msgid "Mean RX / Loss"
+msgstr "平均收光 / 均衰"
+
+msgid "Avg loss %s dB"
+msgstr "平均光衰 %s dB"
+
+msgid "Loss ↓"
+msgstr "光衰 ↓"
+
+msgid "Weakest RX"
+msgstr "收光最弱"
+
+msgid "Alerts First"
+msgstr "告警优先"
+
+msgid "Sort lanes:"
+msgstr "泳道排序："
+
+msgid "Link Loss"
+msgstr "链路光衰"
+
+msgid "ONU RX"
+msgstr "从网关收光"
+
+msgid "G.984 Optimal (-25 ~ -8 dBm)"
+msgstr "G.984 最佳窗 (-25 ~ -8 dBm)"
+
+msgid "Sub-Gateway / Slot"
+msgstr "从网关 / 槽位"
+
+msgid "RX · Loss · ↑TX · EqD"
+msgstr "收光 · 光衰 · ↑发功 · EqD"
+
+msgid "Margin to -25 dBm floor: %s dB · to -8 dBm ceiling: %s dB"
+msgstr "距 -25 dBm 下限余量：%s dB · 距 -8 dBm 上限余量：%s dB"
+
+msgid "Optical RX unavailable"
+msgstr "接收光功率暂不可用"
+
+msgid "%d Optical Alert"
+msgstr "%d 路光功率告警"
+
+msgid "%d / %d Links Optimal"
+msgstr "%d / %d 路光功率最佳"
+
+msgid "Multi-Branch Optical Power Budget & Attenuation Matrix"
+msgstr "多分支光功率预算与光衰分析矩阵"
+
+msgid "Shared -30 ~ +2 dBm G.984 budget ruler across all sub-gateways. Click any branch lane to cross-filter the cockpit; double-click or press MIB to inspect OMCI."
+msgstr "全部从网关共享 -30 ~ +2 dBm G.984 光功率刻度轴与 OLT 发射基准线。单击任意泳道联动筛选整页，双击或点击 MIB 查看 OMCI 详情。"
+
+msgid "Multi-branch optical power budget matrix, BOSA precision arc gauges, mirror pulse equalizer, and 5-stage ONU lifecycle."
+msgstr "多分支光功率预算与光衰矩阵、BOSA 四联精密仪表盘、镜像双轴脉冲频谱与 5 阶段协议栈流水线。"
+
+msgid "Multi-branch optical power budget matrix, BOSA precision arc gauges, mirror pulse equalizer, and real-time ONU lifecycle diagnostics."
+msgstr "多分支光功率预算与光衰矩阵、BOSA 精密弧形仪表、镜像双轴脉冲频谱与从网关实时协议栈诊断。"
+
+msgid "%d-Slot PON"
+msgstr "%d 槽位 PON"
+
+msgid "Click slot or lane to cross-filter · Double-click for OMCI/MIB"
+msgstr "单击槽位或泳道联动筛选 · 双击查看 OMCI/MIB"
+
+msgid "Query BOSA laser gate & PON MAC hardware state on demand"
+msgstr "按需读取 BOSA 光发射门控与 PON MAC 硬件开关状态"
+
+msgid "Query Laser Controls"
+msgstr "读取光发射控制"
+
+msgid "Checking…"
+msgstr "检查中…"
+
+msgid "FTTR Downstream Bridge"
+msgstr "FTTR 下行桥接"
