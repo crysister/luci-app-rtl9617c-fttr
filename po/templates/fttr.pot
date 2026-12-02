@@ -6569,3 +6569,111 @@ msgstr ""
 
 msgid "FTTR Optical Cockpit"
 msgstr ""
+
+msgid "Fleet Balance Δ"
+msgstr ""
+
+msgid "Window Margin"
+msgstr ""
+
+msgid "Floor +%s / Ceil +%s"
+msgstr ""
+
+msgid "Overload > -3 dBm"
+msgstr ""
+
+msgid "Above -8 dBm window"
+msgstr ""
+
+msgid "Below -25 dBm floor"
+msgstr ""
+
+msgid "Waiting for ONUs"
+msgstr ""
+
+msgid "Optical Window Split"
+msgstr ""
+
+msgid "%d optimal · %d warn · %d alert"
+msgstr ""
+
+msgid "Peak Attenuation"
+msgstr ""
+
+msgid "No active links"
+msgstr ""
+
+msgid "Mean RX / Loss"
+msgstr ""
+
+msgid "Avg loss %s dB"
+msgstr ""
+
+msgid "Loss ↓"
+msgstr ""
+
+msgid "Weakest RX"
+msgstr ""
+
+msgid "Alerts First"
+msgstr ""
+
+msgid "Sort lanes:"
+msgstr ""
+
+msgid "Link Loss"
+msgstr ""
+
+msgid "ONU RX"
+msgstr ""
+
+msgid "G.984 Optimal (-25 ~ -8 dBm)"
+msgstr ""
+
+msgid "Sub-Gateway / Slot"
+msgstr ""
+
+msgid "RX · Loss · ↑TX · EqD"
+msgstr ""
+
+msgid "Margin to -25 dBm floor: %s dB · to -8 dBm ceiling: %s dB"
+msgstr ""
+
+msgid "Optical RX unavailable"
+msgstr ""
+
+msgid "%d Optical Alert"
+msgstr ""
+
+msgid "%d / %d Links Optimal"
+msgstr ""
+
+msgid "Multi-Branch Optical Power Budget & Attenuation Matrix"
+msgstr ""
+
+msgid "Shared -30 ~ +2 dBm G.984 budget ruler across all sub-gateways. Click any branch lane to cross-filter the cockpit; double-click or press MIB to inspect OMCI."
+msgstr ""
+
+msgid "Multi-branch optical power budget matrix, BOSA precision arc gauges, mirror pulse equalizer, and 5-stage ONU lifecycle."
+msgstr ""
+
+msgid "Multi-branch optical power budget matrix, BOSA precision arc gauges, mirror pulse equalizer, and real-time ONU lifecycle diagnostics."
+msgstr ""
+
+msgid "%d-Slot PON"
+msgstr ""
+
+msgid "Click slot or lane to cross-filter · Double-click for OMCI/MIB"
+msgstr ""
+
+msgid "Query BOSA laser gate & PON MAC hardware state on demand"
+msgstr ""
+
+msgid "Query Laser Controls"
+msgstr ""
+
+msgid "Checking…"
+msgstr ""
+
+msgid "FTTR Downstream Bridge"
+msgstr ""

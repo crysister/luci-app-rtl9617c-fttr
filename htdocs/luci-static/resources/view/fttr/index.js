@@ -48,15 +48,36 @@ function histDeltaText(hist, digits) {
 }
 
 /* =========================================================================
- * 1. Bidirectional 1490nm / 1310nm WDM Optical Waveguide & Budget Waterfall
+ * 1. Multi-Branch Optical Power Budget & Attenuation Matrix (1–16 ONUs)
  * ========================================================================= */
-function buildWdmWaveguideCard(status, platform, filterSn, onSelectSn, tip) {
+function opticalZoneColor(dbm) {
+	if (dbm == null || !isFinite(Number(dbm))) return '#94a3b8';
+	var v = Number(dbm);
+	if (v > -3 || v < -27) return '#f5365c';
+	if (v > -8) return '#f59e0b';
+	if (v < -25) return '#fb6340';
+	return '#2dce89';
+}
+
+function opticalSeverityRank(o) {
+	if (!o || o.state !== 'o5_operation') return 0;
+	if (o.optical_rx_power_dbm == null || !isFinite(Number(o.optical_rx_power_dbm))) return 1;
+	var z = fttr.opticalZone(Number(o.optical_rx_power_dbm));
+	if (z.tone === 'danger') return 1;
+	if (z.tone === 'warn') return 2;
+	return 3;
+}
+
+function buildOpticalBudgetMatrixCard(status, platform, opts) {
+	opts = opts || {};
+	var filterSn = opts.filterSn || null;
+	var onSelectSn = opts.onSelectSn || function() {};
+	var sortMode = opts.sortMode || 'slot';
+	var onSortChange = opts.onSortChange || function() {};
+	var tip = opts.tip;
+
 	var tr = (status && status.optical_transceiver) || {};
 	var onus = (status && status.sub_gateways) || [];
-	var focusOnu = null;
-	if (filterSn) focusOnu = onus.find(function(o) { return o.serial_number === filterSn; }) || null;
-	if (!focusOnu && onus.length) focusOnu = onus[0];
-
 	var txOn = tr.tx_enabled !== false;
 	var txDbm = tr.tx_power_dbm != null && isFinite(Number(tr.tx_power_dbm)) ? Number(tr.tx_power_dbm) : null;
 	var wlTx = tr.wavelength_tx_nm || 1490;
@@ -66,63 +87,101 @@ function buildWdmWaveguideCard(status, platform, filterSn, onSelectSn, tip) {
 	var ctrlTitle = (platform && platform.vendor && platform.model)
 		? (platform.vendor + ' ' + platform.model)
 		: _('Primary OLT Controller');
+	var slotsTotal = (platform && platform.onus && platform.onus.length) || (status && status.switch_ports && status.switch_ports.length) || 16;
 
-	var rxDbm = focusOnu && focusOnu.optical_rx_power_dbm != null && isFinite(Number(focusOnu.optical_rx_power_dbm))
-		? Number(focusOnu.optical_rx_power_dbm) : null;
-	var onuTxDbm = focusOnu && focusOnu.optical_tx_power_dbm != null && isFinite(Number(focusOnu.optical_tx_power_dbm))
-		? Number(focusOnu.optical_tx_power_dbm) : null;
-	var linkLoss = (txDbm != null && rxDbm != null) ? (txDbm - rxDbm) : null;
-	var rxZone = rxDbm != null ? fttr.opticalZone(rxDbm) : { label: _('Standby'), tone: '' };
-	var rxColor = rxZone.tone === 'good' ? '#2dce89' : (rxZone.tone === 'warn' ? '#fb6340' : (rxZone.tone === 'danger' ? '#f5365c' : '#94a3b8'));
+	var minDbm = -30, maxDbm = 2, spanDbm = maxDbm - minDbm;
+	function pctFor(dbm) {
+		return ((clamp(Number(dbm), minDbm, maxDbm) - minDbm) / spanDbm) * 100;
+	}
 
-	var W = 1120, H = 264;
-	var svg = fttr.svgEl('svg', { class: 'ft-wdm-svg', viewBox: '0 0 ' + W + ' ' + H });
+	/* Fleet-wide optical budget aggregations */
+	var onlineCount = 0;
+	var optimalCount = 0, warnCount = 0, dangerCount = 0;
+	var rxList = [];
+	var lossList = [];
+	var worstLossItem = null;
 
-	var defs = fttr.svgEl('defs', {}, [
-		fttr.svgEl('linearGradient', { id: 'ft-wdm-ds-grad', x1: '0', y1: '0', x2: '1', y2: '0' }, [
-			fttr.svgEl('stop', { offset: '0%', 'stop-color': '#11cdef' }),
-			fttr.svgEl('stop', { offset: '100%', 'stop-color': '#2dce89' })
+	var enriched = onus.map(function(o, idx) {
+		var dp = o.data_path || {};
+		var rx = o.optical_rx_power_dbm != null && isFinite(Number(o.optical_rx_power_dbm)) ? Number(o.optical_rx_power_dbm) : null;
+		var tx = o.optical_tx_power_dbm != null && isFinite(Number(o.optical_tx_power_dbm)) ? Number(o.optical_tx_power_dbm) : null;
+		var loss = (txDbm != null && rx != null) ? (txDbm - rx) : null;
+		var zone = rx != null ? fttr.opticalZone(rx) : { tone: '', label: _('Standby') };
+		var color = opticalZoneColor(rx);
+		var model = (o.identity && o.identity.equipment_id) || o.model || ('ONU ' + o.onu_id);
+		var iface = dp.interface || ('fttr' + ((o.onu_id != null ? Number(o.onu_id) : idx) + 1));
+
+		if (o.state === 'o5_operation') onlineCount++;
+		if (rx != null) {
+			rxList.push(rx);
+			if (zone.tone === 'good') optimalCount++;
+			else if (zone.tone === 'warn') warnCount++;
+			else if (zone.tone === 'danger') dangerCount++;
+		}
+		if (loss != null) {
+			lossList.push(loss);
+			if (!worstLossItem || loss > worstLossItem.loss)
+				worstLossItem = { loss: loss, model: model, iface: iface, rx: rx };
+		}
+		return {
+			raw: o,
+			idx: idx,
+			slot: o.onu_id != null ? Number(o.onu_id) : idx,
+			iface: iface,
+			model: model,
+			rx: rx,
+			tx: tx,
+			loss: loss,
+			zone: zone,
+			color: color,
+			sev: opticalSeverityRank(o)
+		};
+	});
+
+	var meanRx = rxList.length ? (rxList.reduce(function(a, b) { return a + b; }, 0) / rxList.length) : null;
+	var meanLoss = lossList.length ? (lossList.reduce(function(a, b) { return a + b; }, 0) / lossList.length) : null;
+	var minRx = rxList.length ? Math.min.apply(null, rxList) : null;
+	var maxRx = rxList.length ? Math.max.apply(null, rxList) : null;
+	var spreadDb = (rxList.length >= 2) ? (maxRx - minRx) : null;
+
+	/* Sort lanes according to selected mode */
+	var sorted = enriched.slice().sort(function(a, b) {
+		if (sortMode === 'loss') {
+			var la = a.loss != null ? a.loss : -999;
+			var lb = b.loss != null ? b.loss : -999;
+			if (lb !== la) return lb - la;
+		} else if (sortMode === 'rx') {
+			var ra = a.rx != null ? a.rx : 999;
+			var rb = b.rx != null ? b.rx : 999;
+			if (ra !== rb) return ra - rb;
+		} else if (sortMode === 'health') {
+			if (a.sev !== b.sev) return a.sev - b.sev;
+			var ha = a.loss != null ? a.loss : -999;
+			var hb = b.loss != null ? b.loss : -999;
+			if (hb !== ha) return hb - ha;
+		}
+		return a.slot - b.slot;
+	});
+
+	/* 1. Top OLT Launch Bus + Fleet Budget Summary KPI Strip */
+	var oltBox = E('div', { class: 'ft-ob-olt' + (txOn ? '' : ' is-off') }, [
+		E('div', { class: 'ft-ob-olt-head' }, [
+			E('span', { class: 'ft-ob-led' + (txOn ? ' is-on' : ' is-off') }),
+			E('strong', { class: 'ft-ob-olt-title' }, [truncLabel(ctrlTitle, 24)]),
+			E('span', { class: 'ft-ob-chip' }, ['BOSA ' + (tr.model || '—')]),
+			E('span', { class: 'ft-ob-chip is-accent' }, ['1:' + slotsTotal + ' PLC'])
 		]),
-		fttr.svgEl('linearGradient', { id: 'ft-wdm-us-grad', x1: '1', y1: '0', x2: '0', y2: '0' }, [
-			fttr.svgEl('stop', { offset: '0%', 'stop-color': '#8965e0' }),
-			fttr.svgEl('stop', { offset: '100%', 'stop-color': '#5e72e4' })
-		]),
-		fttr.svgEl('linearGradient', { id: 'ft-loss-span', x1: '0', y1: '0', x2: '1', y2: '0' }, [
-			fttr.svgEl('stop', { offset: '0%', 'stop-color': '#5e72e4', 'stop-opacity': '0.32' }),
-			fttr.svgEl('stop', { offset: '100%', 'stop-color': rxColor, 'stop-opacity': '0.32' })
+		E('div', { class: 'ft-ob-olt-meta' }, [
+			E('span', { class: 'ft-ob-tx-pill' }, [
+				E('span', { class: 'ft-ob-tx-lbl' }, ['OLT TX']),
+				E('strong', { class: 'ft-mono' }, [fttr.formatPower(txDbm)])
+			]),
+			E('span', { class: 'ft-mono ft-ob-wl' }, [
+				'↓ ' + wlTx + ' nm (' + dlRate + 'G) · ↑ ' + wlRx + ' nm (' + ulRate + 'G)'
+			])
 		])
 	]);
-	svg.appendChild(defs);
-
-	/* Left Chassis: OLT BOSA Module */
-	var oltX = 14, oltY = 16, oltW = 244, oltH = 162;
-	var gOlt = fttr.svgEl('g', { style: 'cursor:pointer' }, [
-		fttr.svgEl('rect', {
-			x: oltX, y: oltY, width: oltW, height: oltH, rx: 12,
-			fill: 'var(--ft-surface)', stroke: txOn ? '#2dce89' : '#f5365c', 'stroke-width': 1.6
-		}),
-		fttr.svgEl('rect', { x: oltX, y: oltY, width: 6, height: oltH, rx: 3, fill: txOn ? '#2dce89' : '#f5365c' }),
-		fttr.svgEl('circle', { cx: oltX + 24, cy: oltY + 24, r: 5.5, fill: txOn ? '#2dce89' : '#f5365c' }),
-		fttr.svgEl('text', { x: oltX + 36, y: oltY + 28, fill: 'var(--ft-muted)', 'font-size': 10.5, 'font-weight': 700, 'letter-spacing': '0.06em' }, [
-			txOn ? _('OLT LASER ACTIVE') : _('OLT LASER DISABLED')
-		]),
-		fttr.svgEl('text', { x: oltX + 18, y: oltY + 55, fill: 'var(--ft-text)', 'font-size': 15.5, 'font-weight': 700 }, [
-			truncLabel(ctrlTitle, 22)
-		]),
-		fttr.svgEl('text', { x: oltX + 18, y: oltY + 76, fill: 'var(--ft-muted)', 'font-size': 11.5, 'font-family': 'var(--ft-mono)' }, [
-			'BOSA ' + (tr.model || '—') + ' · ' + wlTx + '/' + wlRx + ' nm'
-		]),
-		fttr.svgEl('rect', { x: oltX + 18, y: oltY + 90, width: oltW - 34, height: 32, rx: 7, fill: 'var(--ft-inset)', stroke: 'var(--ft-border)' }),
-		fttr.svgEl('text', { x: oltX + 28, y: oltY + 111, fill: 'var(--ft-muted)', 'font-size': 11 }, [_('TX Power')]),
-		fttr.svgEl('text', {
-			x: oltX + oltW - 26, y: oltY + 111, 'text-anchor': 'end',
-			fill: '#2dce89', 'font-size': 13.5, 'font-weight': 700, 'font-family': 'var(--ft-mono)'
-		}, [fttr.formatPower(txDbm)]),
-		fttr.svgEl('text', { x: oltX + 18, y: oltY + 146, fill: 'var(--ft-muted)', 'font-size': 11, 'font-family': 'var(--ft-mono)' }, [
-			'↓ ' + dlRate + 'G  ·  ↑ ' + ulRate + 'G'
-		])
-	]);
-	gOlt.addEventListener('mousemove', function(ev) {
+	oltBox.addEventListener('mousemove', function(ev) {
 		tip.show(ev, ctrlTitle + ' · ' + (tr.model || 'BOSA'), [
 			_('Transmit power: %s').format(fttr.formatPower(txDbm)),
 			_('Temperature: %s °C · Vcc: %s V').format(
@@ -135,267 +194,440 @@ function buildWdmWaveguideCard(status, platform, filterSn, onSelectSn, tip) {
 			)
 		]);
 	});
-	gOlt.addEventListener('mouseleave', tip.hide);
-	svg.appendChild(gOlt);
+	oltBox.addEventListener('mouseleave', tip.hide);
 
-	/* Center Dual-Wavelength Fiber Waveguide Lanes */
-	var laneX1 = oltX + oltW;
-	var onuX = 838, onuY = 16, onuW = 268, onuH = 162;
-	var laneX2 = onuX;
-	var midX = (laneX1 + laneX2) / 2;
-	var yDs = 58, yUs = 136;
-
-	/* Fiber cladding tubes */
-	svg.appendChild(fttr.svgEl('line', {
-		x1: laneX1, y1: yDs, x2: laneX2, y2: yDs,
-		stroke: 'var(--ft-border-2)', 'stroke-width': 14, 'stroke-linecap': 'round', 'stroke-opacity': 0.55
-	}));
-	svg.appendChild(fttr.svgEl('line', {
-		x1: laneX1, y1: yUs, x2: laneX2, y2: yUs,
-		stroke: 'var(--ft-border-2)', 'stroke-width': 14, 'stroke-linecap': 'round', 'stroke-opacity': 0.55
-	}));
-
-	/* Active glowing optical cores */
-	if (txOn) {
-		svg.appendChild(fttr.svgEl('line', {
-			x1: laneX1 + 2, y1: yDs, x2: laneX2 - 2, y2: yDs,
-			stroke: 'url(#ft-wdm-ds-grad)', 'stroke-width': 5, 'stroke-opacity': 0.35
-		}));
-		svg.appendChild(fttr.svgEl('line', {
-			class: 'ft-wdm-beam-ds',
-			x1: laneX1 + 2, y1: yDs, x2: laneX2 - 2, y2: yDs,
-			stroke: 'url(#ft-wdm-ds-grad)', 'stroke-width': 3.5, 'stroke-linecap': 'round'
-		}));
-	}
-	if (txOn && focusOnu && focusOnu.state === 'o5_operation') {
-		svg.appendChild(fttr.svgEl('line', {
-			x1: laneX1 + 2, y1: yUs, x2: laneX2 - 2, y2: yUs,
-			stroke: 'url(#ft-wdm-us-grad)', 'stroke-width': 5, 'stroke-opacity': 0.32
-		}));
-		svg.appendChild(fttr.svgEl('line', {
-			class: 'ft-wdm-beam-us',
-			x1: laneX1 + 2, y1: yUs, x2: laneX2 - 2, y2: yUs,
-			stroke: 'url(#ft-wdm-us-grad)', 'stroke-width': 3.5, 'stroke-linecap': 'round'
-		}));
-	}
-
-	/* Downstream 1490nm Label Pill */
-	var dsLossStr = linkLoss != null ? (_('Loss %s dB').format(linkLoss.toFixed(2))) : _('Optical Idle');
-	svg.appendChild(fttr.svgEl('rect', {
-		x: midX - 156, y: yDs - 34, width: 312, height: 24, rx: 12,
-		fill: 'var(--ft-surface)', stroke: '#2dce89', 'stroke-opacity': 0.55
-	}));
-	svg.appendChild(fttr.svgEl('text', {
-		x: midX, y: yDs - 18, 'text-anchor': 'middle',
-		fill: 'var(--ft-text)', 'font-size': 11, 'font-weight': 600, 'font-family': 'var(--ft-mono)'
-	}, ['↓ ' + wlTx + ' nm · ' + dlRate + ' Gbps · ' + dsLossStr]));
-
-	/* Center Passive Optical Splitter Prism */
-	var slotsTotal = (platform && platform.onus && platform.onus.length) || (status && status.switch_ports && status.switch_ports.length) || 16;
-	var splY = (yDs + yUs) / 2;
-	svg.appendChild(fttr.svgEl('line', { x1: midX, y1: yDs + 7, x2: midX, y2: yUs - 7, stroke: 'var(--ft-border-2)', 'stroke-dasharray': '3,3' }));
-	var gSpl = fttr.svgEl('g', {}, [
-		fttr.svgEl('rect', {
-			x: midX - 66, y: splY - 14, width: 132, height: 28, rx: 14,
-			fill: 'var(--ft-surface)', stroke: 'var(--ft-accent-line)', 'stroke-width': 1.4
-		}),
-		fttr.svgEl('text', {
-			x: midX, y: splY + 4, 'text-anchor': 'middle',
-			fill: 'var(--ft-accent)', 'font-size': 11, 'font-weight': 700, 'font-family': 'var(--ft-mono)'
-		}, [_('1:%d PLC · %d O5').format(slotsTotal, onus.filter(function(o) { return o.state === 'o5_operation'; }).length)])
-	]);
-	svg.appendChild(gSpl);
-
-	/* Upstream 1310nm TDMA Label Pill */
-	var eqdText = (focusOnu && focusOnu.equalization_delay_bits != null)
-		? ('EqD ' + focusOnu.equalization_delay_bits + 'b')
-		: _('TDMA Standby');
-	var gemText = (focusOnu && focusOnu.data_path && focusOnu.data_path.olt_channel_gem != null)
-		? ('GEM ' + focusOnu.data_path.olt_channel_gem)
-		: 'G.988';
-	svg.appendChild(fttr.svgEl('rect', {
-		x: midX - 156, y: yUs + 12, width: 312, height: 24, rx: 12,
-		fill: 'var(--ft-surface)', stroke: '#5e72e4', 'stroke-opacity': 0.55
-	}));
-	svg.appendChild(fttr.svgEl('text', {
-		x: midX, y: yUs + 28, 'text-anchor': 'middle',
-		fill: 'var(--ft-text)', 'font-size': 11, 'font-weight': 600, 'font-family': 'var(--ft-mono)'
-	}, ['↑ ' + wlRx + ' nm · ' + ulRate + ' Gbps · ' + eqdText + ' · ' + gemText]));
-
-	/* Right Chassis: Focused Sub-Gateway ONU */
-	if (focusOnu) {
-		var dp = focusOnu.data_path || {};
-		var oModel = (focusOnu.identity && focusOnu.identity.equipment_id) || focusOnu.model || ('ONU ' + focusOnu.onu_id);
-		var isHighRx = fttr.isSubGatewayRxHigh(rxDbm);
-		var gOnu = fttr.svgEl('g', { style: 'cursor:pointer' }, [
-			fttr.svgEl('rect', {
-				x: onuX, y: onuY, width: onuW, height: onuH, rx: 12,
-				fill: 'var(--ft-surface)', stroke: rxColor, 'stroke-width': 1.6
-			}),
-			fttr.svgEl('rect', { x: onuX + onuW - 6, y: onuY, width: 6, height: onuH, rx: 3, fill: rxColor }),
-			fttr.svgEl('circle', { cx: onuX + 20, cy: onuY + 24, r: 5.5, fill: rxColor }),
-			fttr.svgEl('text', { x: onuX + 32, y: onuY + 28, fill: rxColor, 'font-size': 10.5, 'font-weight': 700, 'letter-spacing': '0.05em' }, [
-				(dp.interface || ('ONU ' + focusOnu.onu_id)).toUpperCase() + ' · ' + (isHighRx ? _('HIGH RX WARN') : rxZone.label.toUpperCase())
-			]),
-			fttr.svgEl('text', { x: onuX + 16, y: onuY + 55, fill: 'var(--ft-text)', 'font-size': 15.5, 'font-weight': 700 }, [
-				truncLabel(oModel, 18)
-			]),
-			fttr.svgEl('text', { x: onuX + 16, y: onuY + 75, fill: 'var(--ft-muted)', 'font-size': 11, 'font-family': 'var(--ft-mono)' }, [
-				truncLabel(focusOnu.serial_number, 24)
-			]),
-			fttr.svgEl('rect', { x: onuX + 16, y: onuY + 88, width: onuW - 34, height: 34, rx: 7, fill: 'var(--ft-inset)', stroke: 'var(--ft-border)' }),
-			fttr.svgEl('text', { x: onuX + 26, y: onuY + 109, fill: 'var(--ft-muted)', 'font-size': 11 }, [_('RX / TX')]),
-			fttr.svgEl('text', {
-				x: onuX + onuW - 26, y: onuY + 109, 'text-anchor': 'end',
-				fill: rxColor, 'font-size': 12.5, 'font-weight': 700, 'font-family': 'var(--ft-mono)'
-			}, [fttr.formatPower(rxDbm) + ' / ' + fttr.formatPower(onuTxDbm)]),
-			fttr.svgEl('text', { x: onuX + 16, y: onuY + 146, fill: 'var(--ft-muted)', 'font-size': 11, 'font-family': 'var(--ft-mono)' }, [
-				(dp.vlan_id != null ? ('VLAN ' + dp.vlan_id + ' · ') : '') +
-				_('Up %s').format(fttr.formatUptime(focusOnu.uptime_seconds))
-			])
-		]);
-		gOnu.addEventListener('mousemove', function(ev) {
-			tip.show(ev, oModel + ' (' + focusOnu.serial_number + ')', [
-				_('ONU RX: %s (%s) · ONU TX: %s').format(fttr.formatPower(rxDbm), rxZone.label, fttr.formatPower(onuTxDbm)),
-				_('Link loss: %s · EqD: %s bits').format(linkLoss != null ? (linkLoss.toFixed(2) + ' dB') : '—', fttr.text(focusOnu.equalization_delay_bits)),
-				_('Click card to open OMCI / MIB inspector')
-			]);
-		});
-		gOnu.addEventListener('mouseleave', tip.hide);
-		gOnu.addEventListener('click', function() { mib.showOnuDetails(focusOnu, 'basic'); });
-		svg.appendChild(gOnu);
-	} else {
-		svg.appendChild(fttr.svgEl('rect', {
-			x: onuX, y: onuY, width: onuW, height: onuH, rx: 12,
-			fill: 'var(--ft-surface)', stroke: 'var(--ft-border-2)', 'stroke-dasharray': '5,4'
-		}));
-		svg.appendChild(fttr.svgEl('text', {
-			x: onuX + onuW / 2, y: onuY + 76, 'text-anchor': 'middle',
-			fill: 'var(--ft-muted)', 'font-size': 13, 'font-weight': 600
-		}, [_('No Online Optical Sub-Gateway')]));
-		svg.appendChild(fttr.svgEl('text', {
-			x: onuX + onuW / 2, y: onuY + 98, 'text-anchor': 'middle',
-			fill: 'var(--ft-muted)', 'font-size': 11
-		}, [_('Waiting for ONU O5 ranging…')]));
-	}
-
-	/* Integrated Optical Power Budget Waterfall Track (y=200..256) */
-	var padL = 28, padR = 28, barY = 216, barH = 12;
-	var minDbm = -30, maxDbm = 2;
-	function xFor(dbm) {
-		return padL + ((clamp(Number(dbm), minDbm, maxDbm) - minDbm) / (maxDbm - minDbm)) * (W - padL - padR);
-	}
-	var zones = [
-		{ from: -30, to: -27, color: '#f5365c' },
-		{ from: -27, to: -25, color: '#fb6340' },
-		{ from: -25, to: -8, color: '#2dce89' },
-		{ from: -8, to: -3, color: '#f59e0b' },
-		{ from: -3, to: 2, color: '#f5365c' }
-	];
-	zones.forEach(function(z) {
-		var x1 = xFor(z.from), x2 = xFor(z.to);
-		svg.appendChild(fttr.svgEl('rect', {
-			x: x1, y: barY, width: Math.max(2, x2 - x1), height: barH,
-			fill: z.color, 'fill-opacity': 0.25, stroke: z.color, 'stroke-opacity': 0.45, rx: 3
-		}));
-	});
-	[-30, -27, -25, -20, -15, -10, -8, -3, 0, 2].forEach(function(tk) {
-		var x = xFor(tk);
-		svg.appendChild(fttr.svgEl('line', { x1: x, y1: barY + barH, x2: x, y2: barY + barH + 4, stroke: 'var(--ft-muted)' }));
-		svg.appendChild(fttr.svgEl('text', {
-			x: x, y: barY + barH + 16, 'text-anchor': 'middle',
-			fill: 'var(--ft-muted)', 'font-size': 10, 'font-family': 'var(--ft-mono)'
-		}, [tk > 0 ? ('+' + tk) : String(tk)]));
-	});
-	svg.appendChild(fttr.svgEl('text', {
-		x: xFor(-16.5), y: barY - 6, 'text-anchor': 'middle',
-		fill: '#2dce89', 'font-size': 10, 'font-weight': 600
-	}, [_('G.984 Optimal Window (-25 ~ -8 dBm)')]));
-
-	/* Attenuation Span Bracket from OLT TX to Focused ONU RX */
-	if (txDbm != null && rxDbm != null) {
-		var xTx = xFor(txDbm), xRx = xFor(rxDbm);
-		var loX = Math.min(xTx, xRx), hiX = Math.max(xTx, xRx);
-		if (hiX - loX > 4) {
-			svg.appendChild(fttr.svgEl('rect', {
-				x: loX, y: barY - 3, width: hiX - loX, height: barH + 6, rx: 4,
-				fill: 'url(#ft-loss-span)', stroke: rxColor, 'stroke-width': 1, 'stroke-dasharray': '3,2'
-			}));
+	/* KPI 3 adapts cleanly: Fleet Balance Spread Δ for >=2 ONUs, Safety Margin for 1 ONU */
+	var spreadTitle, spreadVal, spreadSub, spreadTone = '';
+	if (spreadDb != null) {
+		spreadTitle = _('Fleet Balance Δ');
+		spreadVal = 'Δ ' + spreadDb.toFixed(2) + ' dB';
+		spreadSub = minRx.toFixed(1) + ' ~ ' + maxRx.toFixed(1) + ' dBm';
+		spreadTone = spreadDb <= 4 ? 'good' : (spreadDb <= 7 ? 'warn' : 'danger');
+	} else if (rxList.length === 1) {
+		var singleRx = rxList[0];
+		spreadTitle = _('Window Margin');
+		if (singleRx >= -25 && singleRx <= -8) {
+			var toFloor = singleRx - (-25);
+			var toCeil = (-8) - singleRx;
+			spreadVal = '+' + Math.min(toFloor, toCeil).toFixed(2) + ' dB';
+			spreadSub = _('Floor +%s / Ceil +%s').format(toFloor.toFixed(1), toCeil.toFixed(1));
+			spreadTone = 'good';
+		} else if (singleRx > -8) {
+			spreadVal = '+' + (singleRx - (-8)).toFixed(2) + ' dB';
+			spreadSub = singleRx > -3 ? _('Overload > -3 dBm') : _('Above -8 dBm window');
+			spreadTone = singleRx > -3 ? 'danger' : 'warn';
+		} else {
+			spreadVal = (singleRx - (-25)).toFixed(2) + ' dB';
+			spreadSub = _('Below -25 dBm floor');
+			spreadTone = singleRx < -27 ? 'danger' : 'warn';
 		}
+	} else {
+		spreadTitle = _('Fleet Balance Δ');
+		spreadVal = '—';
+		spreadSub = _('Waiting for ONUs');
 	}
-	if (txDbm != null) {
-		var txX = xFor(txDbm);
-		svg.appendChild(fttr.svgEl('polygon', {
-			points: txX + ',' + (barY - 1) + ' ' + (txX - 5.5) + ',' + (barY - 10) + ' ' + (txX + 5.5) + ',' + (barY - 10),
-			fill: '#5e72e4', stroke: '#fff', 'stroke-width': 1.2
-		}));
-		svg.appendChild(fttr.svgEl('text', {
-			x: clamp(txX, 76, W - 76), y: barY - 14, 'text-anchor': 'middle',
-			fill: '#5e72e4', 'font-size': 10, 'font-weight': 700, 'font-family': 'var(--ft-mono)'
-		}, ['OLT TX ' + txDbm.toFixed(2)]));
-	}
-	onus.forEach(function(o) {
-		if (o.optical_rx_power_dbm == null || !isFinite(Number(o.optical_rx_power_dbm))) return;
-		var rv = Number(o.optical_rx_power_dbm);
-		var ox = xFor(rv);
-		var oz = fttr.opticalZone(rv);
-		var col = oz.tone === 'good' ? '#2dce89' : (oz.tone === 'warn' ? '#fb6340' : '#f5365c');
-		var isFoc = focusOnu && focusOnu.serial_number === o.serial_number;
-		var pin = fttr.svgEl('circle', {
-			cx: ox, cy: barY + barH / 2, r: isFoc ? 6.5 : 4.5,
-			fill: col, stroke: '#fff', 'stroke-width': isFoc ? 2 : 1.3,
-			style: 'cursor:pointer;opacity:' + (filterSn && !isFoc ? 0.35 : 1)
-		});
-		var m = (o.identity && o.identity.equipment_id) || o.model || ('ONU ' + o.onu_id);
-		pin.addEventListener('mousemove', function(ev) {
-			tip.show(ev, m + ' · ' + fttr.formatPower(rv), [
-				_('Zone: %s · Link loss: %s').format(oz.label, txDbm != null ? ((txDbm - rv).toFixed(2) + ' dB') : '—'),
-				_('Click to focus this optical link')
-			]);
-		});
-		pin.addEventListener('mouseleave', tip.hide);
-		pin.addEventListener('click', function() { onSelectSn(o.serial_number); });
-		svg.appendChild(pin);
-	});
 
-	var onuSelector = E('div', { class: 'ft-onu-pills' }, [
-		E('span', { class: 'ft-note', style: 'margin:0 4px 0 0' }, [_('Optical link focus:')])
-	].concat(onus.length ? onus.map(function(o, idx) {
-		var m = (o.identity && o.identity.equipment_id) || o.model || ('ONU ' + o.onu_id);
-		var active = focusOnu && focusOnu.serial_number === o.serial_number;
+	function kpiCell(label, val, sub, tone) {
+		return E('div', { class: 'ft-ob-kpi' + (tone ? (' is-' + tone) : '') }, [
+			E('div', { class: 'ft-ob-kpi-lbl' }, [label]),
+			E('div', { class: 'ft-ob-kpi-val' }, [val]),
+			E('div', { class: 'ft-ob-kpi-sub' }, [sub])
+		]);
+	}
+
+	var worstLossTone = !worstLossItem ? ''
+		: (worstLossItem.loss > 24 ? 'danger' : (worstLossItem.loss > 20 || worstLossItem.rx > -8 ? 'warn' : 'good'));
+
+	var kpiStrip = E('div', { class: 'ft-ob-kpis' }, [
+		kpiCell(
+			_('Optical Window Split'),
+			onlineCount + ' / ' + slotsTotal + ' O5',
+			_('%d optimal · %d warn · %d alert').format(optimalCount, warnCount, dangerCount),
+			dangerCount ? 'danger' : (warnCount ? 'warn' : (optimalCount ? 'good' : ''))
+		),
+		kpiCell(
+			_('Peak Attenuation'),
+			worstLossItem ? (worstLossItem.loss.toFixed(2) + ' dB') : '—',
+			worstLossItem ? (truncLabel(worstLossItem.model, 12) + ' · ' + worstLossItem.iface) : _('No active links'),
+			worstLossTone
+		),
+		kpiCell(spreadTitle, spreadVal, spreadSub, spreadTone),
+		kpiCell(
+			_('Mean RX / Loss'),
+			meanRx != null ? (meanRx.toFixed(2) + ' dBm') : '—',
+			meanLoss != null ? (_('Avg loss %s dB').format(meanLoss.toFixed(2))) : _('Optical Idle'),
+			meanRx != null ? fttr.opticalZone(meanRx).tone : ''
+		)
+	]);
+
+	var headerStrip = E('div', { class: 'ft-ob-header' }, [oltBox, kpiStrip]);
+
+	/* 2. Interactive Sort Controls + Precision Legend Toolbar */
+	var sortDefs = [
+		['slot', _('Slot')],
+		['loss', _('Loss ↓')],
+		['rx', _('Weakest RX')],
+		['health', _('Alerts First')]
+	];
+	var sortGroup = E('div', { class: 'ft-ob-sort' }, [
+		E('span', { class: 'ft-ob-sort-lbl' }, [_('Sort lanes:')])
+	].concat(sortDefs.map(function(sd) {
 		return E('button', {
 			type: 'button',
-			class: 'ft-onu-pill' + (active ? ' is-active' : ''),
-			click: function() { onSelectSn(o.serial_number); }
-		}, [
-			E('span', { class: 'ft-viz-dot', style: 'background:' + fttr.VIZ_COLORS[idx % fttr.VIZ_COLORS.length] }),
-			m,
-			E('span', { class: 'ft-mono', style: 'opacity:.8' }, [fttr.formatPower(o.optical_rx_power_dbm)])
-		]);
-	}) : [E('span', { class: 'ft-note', style: 'margin:0' }, [_('No registered ONUs')])]));
+			class: 'ft-ob-sort-btn' + (sortMode === sd[0] ? ' is-active' : ''),
+			click: function() { onSortChange(sd[0]); }
+		}, [sd[1]]);
+	})));
 
-	var quickLinks = E('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' }, [
-		focusOnu ? E('button', {
-			type: 'button',
-			class: 'btn cbi-button ft-btn-sm',
-			click: function() { mib.showOnuDetails(focusOnu, 'basic'); }
-		}, [_('Inspect OMCI / MIB')]) : null,
+	var legend = E('div', { class: 'ft-ob-legend' }, [
+		E('span', { class: 'ft-ob-leg-item' }, [
+			E('span', { class: 'ft-ob-sw-line' }),
+			'OLT TX (1490)'
+		]),
+		E('span', { class: 'ft-ob-leg-item' }, [
+			E('span', { class: 'ft-ob-sw-span' }),
+			_('Link Loss')
+		]),
+		E('span', { class: 'ft-ob-leg-item' }, [
+			E('span', { class: 'ft-ob-sw-dot' }),
+			_('ONU RX')
+		]),
+		E('span', { class: 'ft-ob-leg-item' }, [
+			E('span', { class: 'ft-ob-sw-dia' }),
+			'ONU TX (1310)'
+		]),
 		E('a', {
-			class: 'btn cbi-button ft-btn-sm',
+			class: 'btn cbi-button ft-btn-xs',
 			href: L.url('admin', 'network', 'fttr', 'hardware') + '#optical'
 		}, [_('BOSA Telemetry & FEC')])
 	]);
 
-	var anyHigh = onus.some(function(o) { return fttr.isSubGatewayRxHigh(o.optical_rx_power_dbm); });
+	var toolbar = E('div', { class: 'ft-ob-toolbar' }, [sortGroup, legend]);
+
+	/* 3. Calibrated Shared G.984 Ruler Header (-30 ~ +2 dBm) */
+	var zoneBands = [
+		{ from: -30, to: -27, color: '#f5365c', cls: 'is-los' },
+		{ from: -27, to: -25, color: '#fb6340', cls: 'is-low' },
+		{ from: -25, to: -8, color: '#2dce89', cls: 'is-opt', label: _('G.984 Optimal (-25 ~ -8 dBm)') },
+		{ from: -8, to: -3, color: '#f59e0b', cls: 'is-high' },
+		{ from: -3, to: 2, color: '#f5365c', cls: 'is-ovl' }
+	];
+	var tickVals = [-30, -25, -20, -15, -8, -3, 2];
+	var boundaryVals = [-27, -25, -8, -3];
+	var txPct = txDbm != null ? pctFor(txDbm) : null;
+
+	var rulerZoneNodes = zoneBands.map(function(z) {
+		var l = pctFor(z.from), r = pctFor(z.to);
+		return E('div', {
+			class: 'ft-ob-zband ' + z.cls,
+			style: 'left:' + l.toFixed(3) + '%;width:' + (r - l).toFixed(3) + '%'
+		}, z.label ? [E('span', { class: 'ft-ob-zband-lbl' }, [z.label])] : []);
+	});
+
+	var rulerTickNodes = tickVals.map(function(tk) {
+		var p = pctFor(tk);
+		var alignCls = tk === -30 ? ' is-start' : (tk === 2 ? ' is-end' : '');
+		return E('span', {
+			class: 'ft-ob-tick' + alignCls,
+			style: 'left:' + p.toFixed(3) + '%'
+		}, [tk > 0 ? ('+' + tk) : String(tk)]);
+	});
+
+	var rulerTrackChildren = [
+		E('div', { class: 'ft-ob-zstrip' }, rulerZoneNodes),
+		E('div', { class: 'ft-ob-ticks' }, rulerTickNodes)
+	];
+	if (txPct != null) {
+		rulerTrackChildren.push(
+			E('div', {
+				class: 'ft-ob-tx-flag',
+				style: 'left:' + clamp(txPct, 8, 92).toFixed(3) + '%'
+			}, ['TX ' + txDbm.toFixed(2)]),
+			E('div', {
+				class: 'ft-ob-tx-caret',
+				style: 'left:' + txPct.toFixed(3) + '%'
+			})
+		);
+	}
+
+	var rulerRow = E('div', { class: 'ft-ob-ruler-row' }, [
+		E('div', { class: 'ft-ob-col-id' }, [
+			E('span', {}, [_('Sub-Gateway / Slot')]),
+			E('span', { class: 'ft-ob-count-pill' }, [String(sorted.length)])
+		]),
+		E('div', { class: 'ft-ob-col-axis' }, [
+			E('div', { class: 'ft-ob-axis-inner' }, rulerTrackChildren)
+		]),
+		E('div', { class: 'ft-ob-col-metrics' }, [_('RX · Loss · ↑TX · EqD')])
+	]);
+
+	/* 4. Multi-ONU Calibrated Dumbbell Attenuation Lanes */
+	function buildTrackBackdrop() {
+		var nodes = [
+			E('div', {
+				class: 'ft-ob-bg-band is-los',
+				style: 'left:0%;width:' + pctFor(-27).toFixed(3) + '%'
+			}),
+			E('div', {
+				class: 'ft-ob-bg-band is-opt',
+				style: 'left:' + pctFor(-25).toFixed(3) + '%;width:' + (pctFor(-8) - pctFor(-25)).toFixed(3) + '%'
+			}),
+			E('div', {
+				class: 'ft-ob-bg-band is-ovl',
+				style: 'left:' + pctFor(-3).toFixed(3) + '%;width:' + (100 - pctFor(-3)).toFixed(3) + '%'
+			})
+		];
+		boundaryVals.forEach(function(bv) {
+			nodes.push(E('div', {
+				class: 'ft-ob-vguide',
+				style: 'left:' + pctFor(bv).toFixed(3) + '%'
+			}));
+		});
+		if (txPct != null) {
+			nodes.push(E('div', {
+				class: 'ft-ob-tx-ref',
+				style: 'left:' + txPct.toFixed(3) + '%'
+			}));
+		}
+		nodes.push(E('div', { class: 'ft-ob-rail' }));
+		return nodes;
+	}
+
+	var laneNodes;
+	if (!sorted.length) {
+		laneNodes = [
+			E('div', { class: 'ft-ob-lane is-empty' }, [
+				E('div', { class: 'ft-ob-id' }, [
+					E('div', { class: 'ft-ob-id-top' }, [
+						E('span', { class: 'ft-ob-slot-tag' }, ['—']),
+						E('span', { style: 'color:var(--ft-muted);font-weight:600' }, [_('No Online Optical Sub-Gateway')])
+					]),
+					E('div', { class: 'ft-ob-id-sub' }, [_('Waiting for ONU O5 ranging…')])
+				]),
+				E('div', { class: 'ft-ob-track-wrap' }, [
+					E('div', { class: 'ft-ob-track' }, buildTrackBackdrop())
+				]),
+				E('div', { class: 'ft-ob-metrics' }, [
+					E('span', { class: 'ft-note', style: 'margin:0' }, [_('Standby')])
+				])
+			])
+		];
+	} else {
+		laneNodes = sorted.map(function(item) {
+			var o = item.raw;
+			var dp = o.data_path || {};
+			var isSel = Boolean(filterSn && filterSn === o.serial_number);
+			var isDim = Boolean(filterSn && filterSn !== o.serial_number);
+			var isO5 = o.state === 'o5_operation';
+
+			var trackChildren = buildTrackBackdrop();
+			var rxPct = item.rx != null ? pctFor(item.rx) : null;
+			var onuTxPct = item.tx != null ? pctFor(item.tx) : null;
+
+			/* Attenuation Span Bar (OLT TX → ONU RX) */
+			if (txPct != null && rxPct != null) {
+				var loPct = Math.min(txPct, rxPct);
+				var hiPct = Math.max(txPct, rxPct);
+				var spanW = hiPct - loPct;
+				var gradDir = rxPct <= txPct
+					? ('linear-gradient(90deg, ' + item.color + 'cc 0%, #5e72e4cc 100%)')
+					: ('linear-gradient(90deg, #5e72e4cc 0%, ' + item.color + 'cc 100%)');
+
+				if (spanW > 0.4) {
+					trackChildren.push(E('div', {
+						class: 'ft-ob-span',
+						style: 'left:' + loPct.toFixed(3) + '%;width:' + spanW.toFixed(3) + '%;background:' + gradDir + ';border-color:' + item.color
+					}));
+				}
+
+				/* Place attenuation delta tag neatly without colliding with TX/RX markers */
+				var lossLabel = (item.loss >= 0 ? '−' : '+') + Math.abs(item.loss).toFixed(2) + ' dB';
+				var tagStyle;
+				if (spanW >= 15) {
+					tagStyle = 'left:' + ((loPct + hiPct) / 2).toFixed(3) + '%;transform:translateX(-50%)';
+				} else if (loPct > 22) {
+					tagStyle = 'left:' + Math.max(2, loPct - 2.2).toFixed(3) + '%;transform:translateX(-100%)';
+				} else {
+					tagStyle = 'left:' + Math.min(98, hiPct + 2.2).toFixed(3) + '%';
+				}
+				trackChildren.push(E('span', {
+					class: 'ft-ob-loss-tag',
+					style: tagStyle
+				}, [lossLabel]));
+			}
+
+			/* ONU Upstream 1310nm TX Diamond */
+			if (onuTxPct != null) {
+				var nearRx = rxPct != null && Math.abs(onuTxPct - rxPct) < 2.6;
+				trackChildren.push(E('span', {
+					class: 'ft-ob-dia' + (nearRx ? ' is-lifted' : ''),
+					style: 'left:' + onuTxPct.toFixed(3) + '%'
+				}));
+			}
+
+			/* ONU Downstream 1490nm RX Pin */
+			if (rxPct != null) {
+				trackChildren.push(E('span', {
+					class: 'ft-ob-pin' + (isSel ? ' is-focus' : ''),
+					style: 'left:' + rxPct.toFixed(3) + '%;background:' + item.color + ';box-shadow:0 0 0 3px ' + item.color + '33'
+				}));
+			}
+
+			var mibBtn = E('button', {
+				type: 'button',
+				class: 'ft-ob-mib-btn',
+				title: _('Inspect OMCI / MIB'),
+				click: function(ev) {
+					ev.stopPropagation();
+					mib.showOnuDetails(o, 'basic');
+				}
+			}, ['MIB']);
+
+			var eqdStr = o.equalization_delay_bits != null ? ('EqD ' + o.equalization_delay_bits + 'b') : 'EqD —';
+			var gemVlan = [];
+			if (dp.olt_channel_gem != null) gemVlan.push('G' + dp.olt_channel_gem);
+			if (dp.vlan_id != null) gemVlan.push('V' + dp.vlan_id);
+
+			var laneCls = 'ft-ob-lane' +
+				(isSel ? ' is-active' : '') +
+				(isDim ? ' is-dim' : '') +
+				(item.zone.tone === 'danger' ? ' is-danger' : (item.zone.tone === 'warn' ? ' is-warn' : ''));
+
+			var lane = E('div', {
+				class: laneCls,
+				click: function() { onSelectSn(o.serial_number); },
+				dblclick: function() { mib.showOnuDetails(o, 'basic'); }
+			}, [
+				E('div', { class: 'ft-ob-id' }, [
+					E('div', { class: 'ft-ob-id-top' }, [
+						E('span', {
+							class: 'ft-ob-slot-tag',
+							style: 'border-color:' + item.color + '66;color:' + item.color
+						}, [item.iface]),
+						E('strong', { class: 'ft-ob-model' }, [truncLabel(item.model, 14)]),
+						!isO5 ? fttr.stateBadge(o.state) : null
+					]),
+					E('div', { class: 'ft-ob-id-sub' }, [
+						E('span', { class: 'ft-mono' }, [truncLabel(o.serial_number, 18)]),
+						gemVlan.length ? E('span', { class: 'ft-ob-sub-sep' }, ['· ' + gemVlan.join(' ')]) : null
+					])
+				]),
+				E('div', { class: 'ft-ob-track-wrap' }, [
+					E('div', { class: 'ft-ob-track' }, trackChildren)
+				]),
+				E('div', { class: 'ft-ob-metrics' }, [
+					E('div', { class: 'ft-ob-met-top' }, [
+						E('strong', { class: 'ft-mono', style: 'color:' + item.color }, [fttr.formatPower(item.rx)]),
+						E('span', { class: 'ft-ob-loss-pill' }, [
+							item.loss != null ? (_('Loss %s dB').format(item.loss.toFixed(2))) : '—'
+						])
+					]),
+					E('div', { class: 'ft-ob-met-sub' }, [
+						E('span', { class: 'ft-mono', style: 'color:#8965e0' }, ['↑ ' + fttr.formatPower(item.tx)]),
+						E('span', { class: 'ft-mono' }, [eqdStr]),
+						mibBtn
+					])
+				])
+			]);
+
+			lane.addEventListener('mousemove', function(ev) {
+				var marginLine;
+				if (item.rx != null) {
+					var toFloor = item.rx - (-25);
+					var toHigh = (-8) - item.rx;
+					marginLine = _('Margin to -25 dBm floor: %s dB · to -8 dBm ceiling: %s dB').format(
+						(toFloor >= 0 ? '+' : '') + toFloor.toFixed(2),
+						(toHigh >= 0 ? '+' : '') + toHigh.toFixed(2)
+					);
+				} else {
+					marginLine = _('Optical RX unavailable');
+				}
+				tip.show(ev, item.model + ' · ' + item.iface + ' (' + o.serial_number + ')', [
+					_('ONU RX: %s (%s) · ONU TX: %s').format(fttr.formatPower(item.rx), item.zone.label, fttr.formatPower(item.tx)),
+					_('Link loss: %s · EqD: %s bits').format(item.loss != null ? (item.loss.toFixed(2) + ' dB') : '—', fttr.text(o.equalization_delay_bits)),
+					marginLine,
+					_('Click to cross-filter · Double-click for OMCI/MIB')
+				]);
+			});
+			lane.addEventListener('mouseleave', tip.hide);
+			return lane;
+		});
+	}
+
+	var board = E('div', { class: 'ft-ob-board' }, [
+		rulerRow,
+		E('div', { class: 'ft-ob-lanes' }, laneNodes)
+	]);
+
+	/* Compact 16-Slot Optical Port LED Rail (replaces redundant polar/4x4 card) */
+	var swPorts = (status && status.switch_ports) || [];
+	var slotCap = Math.min(16, Math.max(swPorts.length, slotsTotal));
+	var bySlot = {};
+	var byIface = {};
+	enriched.forEach(function(it) {
+		bySlot[it.slot] = it;
+		byIface[it.iface] = it;
+	});
+	var slotPills = [];
+	for (var sp = 0; sp < slotCap; sp++) {
+		(function(sIdx) {
+			var ifName = 'fttr' + (sIdx + 1);
+			var sw = swPorts[sIdx] || { interface: ifName, carrier: false };
+			var it = byIface[sw.interface || ifName] || bySlot[sIdx] || null;
+			var isUp = Boolean(it && it.raw.state === 'o5_operation') || Boolean(sw.carrier);
+			var toneCls = !it ? (isUp ? ' is-up' : '')
+				: (it.zone.tone === 'danger' ? ' is-danger' : (it.zone.tone === 'warn' ? ' is-warn' : (isUp ? ' is-up' : '')));
+			var selCls = (it && filterSn && filterSn === it.raw.serial_number) ? ' is-active' : '';
+			var pill = E('button', {
+				type: 'button',
+				class: 'ft-ob-slot-led' + toneCls + selCls,
+				disabled: !it,
+				click: it ? function() { onSelectSn(it.raw.serial_number); } : null,
+				dblclick: it ? function() { mib.showOnuDetails(it.raw, 'basic'); } : null
+			}, [
+				E('span', { class: 'ft-ob-slot-dot' }),
+				String(sIdx + 1)
+			]);
+			pill.addEventListener('mousemove', function(ev) {
+				if (it) {
+					tip.show(ev, (sw.interface || ifName) + ' · ' + it.model, [
+						_('ONU RX: %s (%s) · ONU TX: %s').format(fttr.formatPower(it.rx), it.zone.label, fttr.formatPower(it.tx)),
+						_('Link loss: %s · EqD: %s bits').format(it.loss != null ? (it.loss.toFixed(2) + ' dB') : '—', fttr.text(it.raw.equalization_delay_bits)),
+						_('Click to cross-filter · Double-click for OMCI/MIB')
+					]);
+				} else {
+					tip.show(ev, (sw.interface || ifName) + ' · ' + _('Standby Slot'), [
+						_('No optical sub-gateway currently bound to this PON slot.')
+					]);
+				}
+			});
+			pill.addEventListener('mouseleave', tip.hide);
+			slotPills.push(pill);
+		})(sp);
+	}
+	var slotRail = E('div', { class: 'ft-ob-slot-rail' }, [
+		E('span', { class: 'ft-ob-slot-rail-lbl' }, [_('%d-Slot PON').format(slotCap)]),
+		E('div', { class: 'ft-ob-slot-rail-items' }, slotPills),
+		E('span', { class: 'ft-ob-slot-rail-hint' }, [
+			_('Click slot or lane to cross-filter · Double-click for OMCI/MIB')
+		])
+	]);
+
+	var anyOverloadOrWeak = dangerCount > 0;
+	var anyWarn = warnCount > 0;
+	var badgeText = !txOn ? _('Laser OFF')
+		: (anyOverloadOrWeak ? _('%d Optical Alert').format(dangerCount)
+			: (anyWarn ? _('High RX Advisory') : _('%d / %d Links Optimal').format(optimalCount, Math.max(onlineCount, onus.length))));
+	var badgeTone = !txOn || anyOverloadOrWeak ? 'danger' : (anyWarn ? 'warn' : (onlineCount ? 'good' : ''));
+
 	return fttr.card(
-		_('Bidirectional WDM Optical Waveguide & Budget Profile'),
-		fttr.badge(
-			!txOn ? _('Laser OFF') : (anyHigh ? _('High RX Advisory') : _('1490 / 1310 nm Live')),
-			!txOn ? 'danger' : (anyHigh ? 'warn' : 'good')
-		),
+		_('Multi-Branch Optical Power Budget & Attenuation Matrix'),
+		fttr.badge(badgeText, badgeTone),
 		[
-			E('div', { class: 'ft-wdm-stage' }, [svg]),
-			E('div', { class: 'ft-wdm-footer' }, [onuSelector, quickLinks])
+			headerStrip,
+			toolbar,
+			board,
+			slotRail
 		]
 	);
 }
@@ -583,197 +815,7 @@ function buildBosaDialsCard(tr, ddmiHist, tip) {
 }
 
 /* =========================================================================
- * 3. 16-Slot Polar Optical Constellation Radar + 4x4 Hardware Faceplate
- * ========================================================================= */
-function radiusForRx(dbm) {
-	var v = clamp(Number(dbm), -30, 0);
-	/* Piecewise radial mapping:
-	 *  0..-3 dBm  -> r 34..48  (Overload inner core)
-	 * -3..-8 dBm  -> r 48..76  (High RX amber ring)
-	 * -8..-25 dBm -> r 76..124 (Optimal emerald corridor)
-	 * -25..-30dBm -> r 124..144 (Weak/LOS outer perimeter)
-	 */
-	if (v >= -3) return 34 + ((-v) / 3) * 14;
-	if (v >= -8) return 48 + ((-v - 3) / 5) * 28;
-	if (v >= -25) return 76 + ((-v - 8) / 17) * 48;
-	return 124 + ((-v - 25) / 5) * 20;
-}
-
-function buildConstellationCard(status, platform, filterSn, onSelectSn, tip) {
-	var onus = (status && status.sub_gateways) || [];
-	var ports = (status && status.switch_ports) || [];
-	var slotsTotal = Math.min(16, Math.max(ports.length, (platform && platform.onus && platform.onus.length) || 16));
-	var tr = (status && status.optical_transceiver) || {};
-	var txDbm = tr.tx_power_dbm != null && isFinite(Number(tr.tx_power_dbm)) ? Number(tr.tx_power_dbm) : null;
-
-	var onuBySlot = {};
-	var onuByIface = {};
-	onus.forEach(function(o) {
-		if (o.onu_id != null) onuBySlot[Number(o.onu_id)] = o;
-		if (o.data_path && o.data_path.interface) onuByIface[o.data_path.interface] = o;
-	});
-
-	var S = 320, cx = 160, cy = 160;
-	var svg = fttr.svgEl('svg', { class: 'ft-radar-svg', viewBox: '0 0 ' + S + ' ' + S });
-
-	/* Concentric optical health annuli */
-	svg.appendChild(fttr.svgEl('circle', { cx: cx, cy: cy, r: 144, fill: 'rgba(245,54,92,0.06)', stroke: '#f5365c', 'stroke-opacity': 0.35, 'stroke-dasharray': '3,3' }));
-	svg.appendChild(fttr.svgEl('circle', { cx: cx, cy: cy, r: 124, fill: 'rgba(45,206,137,0.10)', stroke: '#2dce89', 'stroke-opacity': 0.55, 'stroke-width': 1.2 }));
-	svg.appendChild(fttr.svgEl('circle', { cx: cx, cy: cy, r: 76, fill: 'rgba(251,99,64,0.10)', stroke: '#fb6340', 'stroke-opacity': 0.55, 'stroke-width': 1.2 }));
-	svg.appendChild(fttr.svgEl('circle', { cx: cx, cy: cy, r: 48, fill: 'rgba(245,54,92,0.11)', stroke: '#f5365c', 'stroke-opacity': 0.45, 'stroke-dasharray': '2,2' }));
-
-	/* Radial spokes & slot numbers 1..16 */
-	for (var i = 0; i < slotsTotal; i++) {
-		var ang = -90 + (i * 360 / slotsTotal);
-		var pOut = polarXY(cx, cy, 144, ang);
-		var pLbl = polarXY(cx, cy, 154, ang);
-		var active = Boolean(onuBySlot[i]);
-		svg.appendChild(fttr.svgEl('line', {
-			x1: cx, y1: cy, x2: pOut.x, y2: pOut.y,
-			stroke: active ? 'var(--ft-accent-line)' : 'var(--ft-border)',
-			'stroke-opacity': active ? 0.45 : 0.7,
-			'stroke-width': active ? 1.2 : 0.8
-		}));
-		svg.appendChild(fttr.svgEl('text', {
-			x: pLbl.x, y: pLbl.y + 3, 'text-anchor': 'middle',
-			fill: active ? 'var(--ft-text)' : 'var(--ft-muted)',
-			'font-size': 9, 'font-weight': active ? 700 : 500, 'font-family': 'var(--ft-mono)'
-		}, [String(i + 1)]));
-	}
-
-	/* Ring dBm labels along 45-degree diagonal */
-	[
-		{ r: 48, t: '-3', col: '#f5365c' },
-		{ r: 76, t: '-8', col: '#fb6340' },
-		{ r: 124, t: '-25', col: '#2dce89' }
-	].forEach(function(rl) {
-		var pt = polarXY(cx, cy, rl.r, 135);
-		svg.appendChild(fttr.svgEl('text', {
-			x: pt.x - 2, y: pt.y + 3, 'text-anchor': 'middle',
-			fill: rl.col, 'font-size': 8.5, 'font-weight': 700, 'font-family': 'var(--ft-mono)'
-		}, [rl.t]));
-	});
-
-	/* Center OLT Core Hub */
-	svg.appendChild(fttr.svgEl('circle', { cx: cx, cy: cy, r: 21, fill: 'var(--ft-surface)', stroke: 'var(--ft-accent-line)', 'stroke-width': 2 }));
-	svg.appendChild(fttr.svgEl('text', {
-		x: cx, y: cy + 3.5, 'text-anchor': 'middle',
-		fill: 'var(--ft-accent)', 'font-size': 10, 'font-weight': 700, 'font-family': 'var(--ft-mono)'
-	}, ['OLT']));
-
-	/* Plot Online ONUs on Constellation */
-	onus.forEach(function(o, idx) {
-		var slot = o.onu_id != null ? Number(o.onu_id) % slotsTotal : (idx % slotsTotal);
-		var ang = -90 + (slot * 360 / slotsTotal);
-		var rx = o.optical_rx_power_dbm != null && isFinite(Number(o.optical_rx_power_dbm)) ? Number(o.optical_rx_power_dbm) : -15;
-		var rad = radiusForRx(rx);
-		var pt = polarXY(cx, cy, rad, ang);
-		var zone = fttr.opticalZone(rx);
-		var col = zone.tone === 'good' ? '#2dce89' : (zone.tone === 'warn' ? '#fb6340' : '#f5365c');
-		var model = (o.identity && o.identity.equipment_id) || o.model || ('ONU ' + o.onu_id);
-		var isDim = Boolean(filterSn && filterSn !== o.serial_number);
-		var isSel = Boolean(filterSn && filterSn === o.serial_number);
-
-		var g = fttr.svgEl('g', { class: 'ft-radar-node' + (isDim ? ' is-dim' : '') }, [
-			fttr.svgEl('line', {
-				x1: cx, y1: cy, x2: pt.x, y2: pt.y,
-				stroke: col, 'stroke-width': isSel ? 2.6 : 1.8, 'stroke-opacity': 0.85
-			}),
-			fttr.svgEl('circle', { cx: pt.x, cy: pt.y, r: isSel ? 12 : 9.5, fill: col, 'fill-opacity': 0.22 }),
-			fttr.svgEl('circle', { cx: pt.x, cy: pt.y, r: 5.5, fill: col, stroke: '#fff', 'stroke-width': 1.8 })
-		]);
-		var lblX = clamp(pt.x + (pt.x >= cx ? 12 : -12), 48, S - 48);
-		var lblY = clamp(pt.y + (pt.y >= cy ? 14 : -10), 20, S - 14);
-		g.appendChild(fttr.svgEl('text', {
-			x: lblX, y: lblY, 'text-anchor': pt.x >= cx ? 'start' : 'end',
-			fill: 'var(--ft-text)', 'font-size': 10, 'font-weight': 700, 'font-family': 'var(--ft-mono)'
-		}, [truncLabel(model, 8) + ' ' + rx.toFixed(1)]));
-
-		g.addEventListener('mousemove', function(ev) {
-			tip.show(ev, model + ' · Slot ' + (slot + 1), [
-				_('Optical RX: %s (%s)').format(fttr.formatPower(rx), zone.label),
-				_('Optical TX: %s · Loss: %s').format(
-					fttr.formatPower(o.optical_tx_power_dbm),
-					txDbm != null ? ((txDbm - rx).toFixed(2) + ' dB') : '—'
-				),
-				_('Click to cross-filter · Double-click for OMCI/MIB')
-			]);
-		});
-		g.addEventListener('mouseleave', tip.hide);
-		g.addEventListener('click', function() { onSelectSn(o.serial_number); });
-		g.addEventListener('dblclick', function() { mib.showOnuDetails(o, 'basic'); });
-		svg.appendChild(g);
-	});
-
-	/* Right Half: 4x4 Interactive Optical SFP Faceplate */
-	var faceplateItems = [];
-	for (var p = 0; p < slotsTotal; p++) {
-		(function(slotIdx) {
-			var iface = 'fttr' + (slotIdx + 1);
-			var sw = ports[slotIdx] || { interface: iface, carrier: false };
-			var o = onuByIface[sw.interface || iface] || onuBySlot[slotIdx] || null;
-			var isUp = Boolean(o && o.state === 'o5_operation') || Boolean(sw.carrier);
-			var isWarn = Boolean(o && fttr.isSubGatewayRxHigh(o.optical_rx_power_dbm));
-			var isSel = Boolean(o && filterSn && filterSn === o.serial_number);
-			var cls = 'ft-sfp' + (isWarn ? ' is-warn' : (isUp ? ' is-up' : '')) + (isSel ? ' is-active' : '');
-			var model = o ? ((o.identity && o.identity.equipment_id) || o.model || 'ONU') : _('Standby');
-			var sub = o ? fttr.formatPower(o.optical_rx_power_dbm) : '—';
-
-			var tile = E('div', {
-				class: cls,
-				click: o ? function() { onSelectSn(o.serial_number); } : null,
-				dblclick: o ? function() { mib.showOnuDetails(o, 'basic'); } : null
-			}, [
-				E('div', { class: 'ft-sfp-top' }, [
-					E('strong', { class: 'ft-mono', style: 'font-size:10.5px' }, [sw.interface || iface]),
-					E('span', { class: 'ft-sfp-led' })
-				]),
-				E('div', { style: 'font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis' }, [model]),
-				E('div', { class: 'ft-sfp-sub' }, [sub])
-			]);
-			tile.addEventListener('mousemove', function(ev) {
-				if (o) {
-					tip.show(ev, (sw.interface || iface) + ' · ' + model, [
-						_('SN: %s · %s').format(o.serial_number, fttr.stateMeta(o.state).label),
-						_('RX: %s · TX: %s').format(fttr.formatPower(o.optical_rx_power_dbm), fttr.formatPower(o.optical_tx_power_dbm)),
-						_('Click to filter · Double-click for OMCI/MIB')
-					]);
-				} else {
-					tip.show(ev, (sw.interface || iface) + ' · ' + _('Standby Slot'), [
-						_('No optical sub-gateway currently bound to this PON slot.')
-					]);
-				}
-			});
-			tile.addEventListener('mouseleave', tip.hide);
-			faceplateItems.push(tile);
-		})(p);
-	}
-
-	var onlineCount = onus.filter(function(o) { return o.state === 'o5_operation'; }).length;
-	return fttr.card(
-		_('16-Slot Polar Optical Constellation & Port Faceplate'),
-		fttr.badge(_('%d / %d O5 active').format(onlineCount, slotsTotal), onlineCount ? 'good' : ''),
-		[
-			E('div', { class: 'ft-constellation-split' }, [
-				E('div', { class: 'ft-radar-wrap' }, [
-					svg,
-					E('div', { class: 'ft-note', style: 'margin:2px 0 0;font-size:10.5px;text-align:center' }, [
-						_('Center = Strong/High RX · Green Ring = Optimal (-8 ~ -25 dBm)')
-					])
-				]),
-				E('div', { style: 'display:flex;flex-direction:column;gap:8px;min-width:0' }, [
-					E('div', { class: 'ft-faceplate' }, faceplateItems),
-					E('p', { class: 'ft-note', style: 'margin:0' }, [
-						_('Click any active slot or radar node to cross-filter; double-click to inspect OMCI/MIB.')
-					])
-				])
-			])
-		]
-	);
-}
-
-/* =========================================================================
- * 4. Mirror-Axis Bidirectional Rate Equalizer & Cumulative Ratio Spectrum
+ * 3. Mirror-Axis Bidirectional Rate Equalizer & Cumulative Ratio Spectrum
  * ========================================================================= */
 function buildMirrorEqualizerCard(samples, onus, filterSn, onSelectSn, tip) {
 	var W = 640, H = 204;
@@ -917,13 +959,13 @@ function buildMirrorEqualizerCard(samples, onus, filterSn, onSelectSn, tip) {
 }
 
 /* =========================================================================
- * 5. 5-Stage ONU Protocol Lifecycle Pipeline (Physical → Cloud/TR-069)
+ * 4. 5-Stage ONU Protocol Lifecycle Pipeline (Physical → Cloud/TR-069)
  * ========================================================================= */
 function buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, onSelectSn, tip) {
 	var onus = (status && status.sub_gateways) || [];
 	var visible = filterSn
 		? onus.filter(function(o) { return o.serial_number === filterSn; })
-		: onus.slice(0, 3);
+		: onus.slice(0, 6);
 	var bridgeName = (status && status.downstream && status.downstream.bridge) || 'br-lan';
 	var feFlows = ponStatus && ponStatus.fe && ponStatus.fe.flows != null ? Number(ponStatus.fe.flows) : null;
 	var peRun = peStatus && peStatus.cores
@@ -1073,39 +1115,78 @@ function buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, onSele
 }
 
 /* =========================================================================
- * Main View Controller
+ * Main View Controller (Fast First-Paint & Active-Tab Rendering)
  * ========================================================================= */
 return view.extend({
 	load: function() {
+		/* Keep first-paint critical path minimal: cached platform info + fast get_status only.
+		 * Slow/secondary RPCs (optical_status ~3s, RTL9617C offload, netdevs) hydrate post-paint. */
 		return Promise.all([
 			fttr.api.getPlatformInfo().catch(function() { return null; }),
-			fttr.api.getCapabilities().catch(function() { return null; }),
-			fttr.api.getStatus().catch(function() { return null; }),
-			fttr.api.opticalStatus().catch(function() { return null; }),
-			fttr.api.getRtl9617cPonStatus().catch(function() { return null; }),
-			fttr.api.getRtl9617cPeStatus().catch(function() { return null; }),
-			fttr.api.getNetworkDevices().catch(function() { return null; }),
-			fttr.api.getTopology().catch(function() { return null; })
+			fttr.api.getStatus().catch(function() { return null; })
 		]);
 	},
 
 	render: function(initial) {
 		fttr.ensureCss();
 		var platform = initial[0];
-		var capabilities = initial[1];
 		var isTyfza1 = platform && platform.platform_id === 'tianyi-tyfza1';
 		var tip = fttr.createTooltip();
 
 		var activeTab = 'deck';
 		var filterSn = null;
+		var budgetSort = 'slot';
 		var samples = [];
 		var ddmiHist = { temp: [], vcc: [], bias: [], tx: [] };
 		var prevBytes = null;
 		var prevTime = 0;
 		var pollCount = 0;
-		var cachedTopo = { snapshotId: null, clientsByOnu: {}, totalClients: 0 };
+		var offloadLoaded = false;
 
 		var opticalCtrl = widgets.createOpticalControl(platform);
+		var opticalExpanded = false;
+		var opticalLoaded = false;
+		var opticalToggleWrap = E('div', {});
+
+		function loadOpticalOnce() {
+			if (opticalLoaded) return;
+			opticalLoaded = true;
+			fttr.api.opticalStatus().then(function(opt) {
+				if (!pageRoot || !pageRoot.isConnected || !opt) return;
+				latestPayload.optical = opt;
+				opticalCtrl.update(opt);
+			}).catch(function() {
+				opticalLoaded = false;
+			});
+		}
+
+		function renderOpticalDrawer(tr) {
+			if (opticalExpanded) {
+				opticalToggleWrap.replaceChildren(opticalCtrl.element);
+				return;
+			}
+			var txOn = tr && tr.tx_enabled !== false;
+			opticalToggleWrap.replaceChildren(
+				E('div', { class: 'ft-card ft-ob-opt-collapsed' }, [
+					E('div', { class: 'ft-card-head', style: 'margin:0;padding:0;border:0' }, [
+						E('div', { style: 'display:flex;align-items:center;gap:8px;flex-wrap:wrap' }, [
+							E('h3', { style: 'margin:0' }, [_('Optical Transceiver Control')]),
+							fttr.badge(txOn ? _('Laser Active (1490 nm)') : _('Transmitter Off'), txOn ? 'good' : 'warn'),
+							E('span', { class: 'ft-note', style: 'margin:0' }, [_('Query BOSA laser gate & PON MAC hardware state on demand')])
+						]),
+						E('button', {
+							type: 'button',
+							class: 'btn cbi-button ft-btn-sm',
+							click: function() {
+								opticalExpanded = true;
+								renderOpticalDrawer(tr);
+								loadOpticalOnce();
+							}
+						}, [_('Query Laser Controls')])
+					])
+				])
+			);
+		}
 
 		var ribbonMount = E('div', { class: 'ft-ribbon' });
 		var tabsMount = E('div', {});
@@ -1113,34 +1194,14 @@ return view.extend({
 		var deckMount = E('div', {});
 		var portsMount = E('div', {});
 		var offloadMount = E('div', {});
-		var latestPayload = null;
-
-		function refreshTopologyClients(topo) {
-			if (!topo || !topo.snapshot_id) return Promise.resolve(cachedTopo);
-			var onuNodes = (topo.nodes || []).filter(function(n) { return n.detail && n.detail.kind === 'onu'; });
-			if (!onuNodes.length) {
-				cachedTopo = { snapshotId: topo.snapshot_id, clientsByOnu: {}, totalClients: 0 };
-				return Promise.resolve(cachedTopo);
-			}
-			return Promise.all(onuNodes.map(function(node) {
-				return fttr.api.getTopologyClients(node.id, topo.snapshot_id, null, 20).then(function(res) {
-					return { sn: node.detail.serial_number, clients: (res && (res.clients || res.items)) || [] };
-				}).catch(function() {
-					return { sn: node.detail.serial_number, clients: [] };
-				});
-			})).then(function(rows) {
-				var map = {};
-				var sum = 0;
-				rows.forEach(function(r) {
-					if (r.sn) {
-						map[r.sn] = r.clients;
-						sum += r.clients.length;
-					}
-				});
-				cachedTopo = { snapshotId: topo.snapshot_id, clientsByOnu: map, totalClients: sum };
-				return cachedTopo;
-			});
-		}
+		var latestPayload = {
+			status: initial[1] || {},
+			optical: null,
+			ponStatus: null,
+			peStatus: null,
+			netDevs: null
+		};
+		var pageRoot = null;
 
 		function recordSample(status, netDevs) {
 			var now = Date.now();
@@ -1190,7 +1251,25 @@ return view.extend({
 
 		function setFilterSn(sn) {
 			filterSn = (filterSn === sn) ? null : sn;
-			if (latestPayload) renderAll(latestPayload);
+			renderAll(latestPayload);
+		}
+
+		function setBudgetSort(mode) {
+			budgetSort = mode || 'slot';
+			renderAll(latestPayload);
+		}
+
+		function fetchOffloadTelemetry() {
+			return Promise.all([
+				fttr.api.getRtl9617cPonStatus().catch(function() { return null; }),
+				fttr.api.getRtl9617cPeStatus().catch(function() { return null; })
+			]).then(function(res) {
+				offloadLoaded = true;
+				latestPayload.ponStatus = res[0];
+				latestPayload.peStatus = res[1];
+				if (pageRoot && pageRoot.isConnected)
+					renderAll(latestPayload);
+			});
 		}
 
 		function switchTab(id) {
@@ -1198,11 +1277,14 @@ return view.extend({
 			deckMount.style.display = id === 'deck' ? '' : 'none';
 			portsMount.style.display = id === 'ports' ? '' : 'none';
 			offloadMount.style.display = id === 'offload' ? '' : 'none';
-			if (latestPayload) renderTabs(latestPayload);
+			renderTabs(latestPayload);
+			renderActiveTab(latestPayload);
+			if (id === 'offload' && !offloadLoaded)
+				fetchOffloadTelemetry();
 		}
 
 		function renderTabs(data) {
-			var showOffload = Boolean(isTyfza1 || data.ponStatus || data.peStatus);
+			var showOffload = Boolean(isTyfza1 || (data && (data.ponStatus || data.peStatus)));
 			var defs = [
 				['deck', _('Optical Instrument Deck')],
 				['ports', _('Sub-Gateways & Ports')]
@@ -1229,12 +1311,61 @@ return view.extend({
 			]);
 		}
 
+		function renderActiveTab(data) {
+			var status = (data && data.status) || {};
+			var ponStatus = (data && data.ponStatus) || null;
+			var peStatus = (data && data.peStatus) || null;
+			var onus = status.sub_gateways || [];
+			var onlineOnus = onus.filter(function(o) { return o.state === 'o5_operation'; });
+			var slotsTotal = (platform && platform.onus && platform.onus.length) || (status.switch_ports && status.switch_ports.length) || 16;
+			var tr = status.optical_transceiver || {};
+
+			if (activeTab === 'deck') {
+				/* Streamlined 3-Row Zero-Duplication Optical Instrument Bento Deck */
+				deckMount.replaceChildren(
+					E('div', { class: 'ft-bento' }, [
+						E('div', { class: 'ft-span-12' }, [
+							buildOpticalBudgetMatrixCard(status, platform, {
+								filterSn: filterSn,
+								onSelectSn: setFilterSn,
+								sortMode: budgetSort,
+								onSortChange: setBudgetSort,
+								tip: tip
+							})
+						]),
+						E('div', { class: 'ft-span-5' }, [
+							buildBosaDialsCard(tr, ddmiHist, tip)
+						]),
+						E('div', { class: 'ft-span-7' }, [
+							buildMirrorEqualizerCard(samples, onus, filterSn, setFilterSn, tip)
+						]),
+						E('div', { class: 'ft-span-12' }, [
+							buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, setFilterSn, tip)
+						])
+					]),
+					opticalToggleWrap
+				);
+				renderOpticalDrawer(tr);
+			} else if (activeTab === 'ports') {
+				portsMount.replaceChildren(
+					fttr.card(_('Registered Sub-Gateways'), fttr.badge(_('%d online').format(onlineOnus.length), onlineOnus.length ? 'good' : ''), [
+						widgets.renderOnuTable(onus, { filterSn: filterSn, onFilter: setFilterSn })
+					]),
+					fttr.card(_('Logical FTTR Port Matrix (fttr1–fttr%d)').format((status.switch_ports || []).length || slotsTotal), fttr.badge(_('%d UP').format(onlineOnus.length), 'info'), [
+						widgets.renderPortMatrix(status.switch_ports, status.downstream, onus, tip)
+					])
+				);
+			} else if (activeTab === 'offload') {
+				offloadMount.replaceChildren(widgets.renderRtl9617cOffload(ponStatus, peStatus));
+			}
+		}
+
 		function renderAll(data) {
 			latestPayload = data;
-			var status = data.status || {};
-			var optical = data.optical || null;
-			var ponStatus = data.ponStatus || null;
-			var peStatus = data.peStatus || null;
+			var status = (data && data.status) || {};
+			var optical = (data && data.optical) || null;
+			var ponStatus = (data && data.ponStatus) || null;
+			var peStatus = (data && data.peStatus) || null;
 			var onus = status.sub_gateways || [];
 			var onlineOnus = onus.filter(function(o) { return o.state === 'o5_operation'; });
 			var slotsTotal = (platform && platform.onus && platform.onus.length) || (status.switch_ports && status.switch_ports.length) || 16;
@@ -1258,6 +1389,13 @@ return view.extend({
 					_('RTL9617C Offload'),
 					_('%d flows').format(Number(fe.flows || 0)),
 					_('PE %d cores · %s').format(peRun, (peStatus && peStatus.mode) || '—')
+				);
+			} else if (isTyfza1 && !offloadLoaded) {
+				offTile = ribbonTile(
+					'FE', 'info',
+					_('RTL9617C Offload'),
+					'—',
+					_('Loading…')
 				);
 			} else {
 				var prov = status.provisioning || {};
@@ -1321,80 +1459,34 @@ return view.extend({
 				filterMount.replaceChildren();
 			}
 
-			/* Asymmetric 12-Col Optical Instrument Bento Deck */
-			deckMount.replaceChildren(
-				E('div', { class: 'ft-bento' }, [
-					E('div', { class: 'ft-span-12' }, [
-						buildWdmWaveguideCard(status, platform, filterSn, setFilterSn, tip)
-					]),
-					E('div', { class: 'ft-span-5' }, [
-						buildBosaDialsCard(tr, ddmiHist, tip)
-					]),
-					E('div', { class: 'ft-span-7' }, [
-						buildConstellationCard(status, platform, filterSn, setFilterSn, tip)
-					]),
-					E('div', { class: 'ft-span-6' }, [
-						buildMirrorEqualizerCard(samples, onus, filterSn, setFilterSn, tip)
-					]),
-					E('div', { class: 'ft-span-6' }, [
-						buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, setFilterSn, tip)
-					])
-				]),
-				opticalCtrl.element
-			);
-
-			portsMount.replaceChildren(
-				fttr.card(_('Registered Sub-Gateways'), fttr.badge(_('%d online').format(onlineOnus.length), onlineOnus.length ? 'good' : ''), [
-					widgets.renderOnuTable(onus, { filterSn: filterSn, onFilter: setFilterSn })
-				]),
-				fttr.card(_('Logical FTTR Port Matrix (fttr1–fttr%d)').format((status.switch_ports || []).length || slotsTotal), fttr.badge(_('%d UP').format(onlineOnus.length), 'info'), [
-					widgets.renderPortMatrix(status.switch_ports, status.downstream, onus, tip)
-				])
-			);
-
-			offloadMount.replaceChildren(widgets.renderRtl9617cOffload(ponStatus, peStatus));
+			renderActiveTab(data);
 		}
 
 		var liveMount = E('div', {}, [ribbonMount, tabsMount, filterMount, deckMount, portsMount, offloadMount]);
-		switchTab('deck');
-
-		var initialData = {
-			status: initial[2],
-			optical: initial[3],
-			ponStatus: initial[4],
-			peStatus: initial[5],
-			netDevs: initial[6]
-		};
-		if (initial[7]) {
-			refreshTopologyClients(initial[7]).then(function() {
-				if (latestPayload) renderAll(latestPayload);
-			});
-		}
+		deckMount.style.display = '';
+		portsMount.style.display = 'none';
+		offloadMount.style.display = 'none';
 
 		function fetchAll() {
 			pollCount++;
+			var wantOffload = (activeTab === 'offload') || (pollCount % 4 === 0);
+			var wantNetDevs = (activeTab === 'deck');
 			var tasks = [
 				fttr.api.getStatus(),
-				fttr.api.opticalStatus().catch(function() { return null; }),
-				fttr.api.getRtl9617cPonStatus().catch(function() { return null; }),
-				fttr.api.getRtl9617cPeStatus().catch(function() { return null; }),
-				fttr.api.getNetworkDevices().catch(function() { return null; })
+				wantOffload ? fttr.api.getRtl9617cPonStatus().catch(function() { return latestPayload.ponStatus; }) : Promise.resolve(latestPayload.ponStatus),
+				wantOffload ? fttr.api.getRtl9617cPeStatus().catch(function() { return latestPayload.peStatus; }) : Promise.resolve(latestPayload.peStatus),
+				wantNetDevs ? fttr.api.getNetworkDevices().catch(function() { return latestPayload.netDevs; }) : Promise.resolve(latestPayload.netDevs)
 			];
-			if (pollCount % 3 === 0)
-				tasks.push(fttr.api.getTopology().catch(function() { return null; }));
 
 			return Promise.all(tasks).then(function(res) {
-				var payload = {
+				if (wantOffload) offloadLoaded = true;
+				return {
 					status: res[0],
-					optical: res[1],
-					ponStatus: res[2],
-					peStatus: res[3],
-					netDevs: res[4]
+					optical: latestPayload.optical,
+					ponStatus: res[1],
+					peStatus: res[2],
+					netDevs: res[3]
 				};
-				if (res[5]) {
-					return refreshTopologyClients(res[5]).then(function() { return payload; });
-				}
-				return payload;
 			});
 		}
 
@@ -1402,10 +1494,10 @@ return view.extend({
 			? _('RTL9617C / Tianyi TYFZA1 · Optical Instrument Deck')
 			: _('FTTR Controller · Optical Instrument Deck');
 		var subtitle = isTyfza1
-			? _('Bidirectional 1490/1310 nm WDM fiber profile, BOSA precision arc gauges, 16-slot polar optical constellation, mirror pulse equalizer, and 5-stage ONU lifecycle.')
-			: _('Bidirectional WDM optical waveguide profile, BOSA precision arc gauges, 16-slot polar constellation radar, and real-time ONU lifecycle diagnostics.');
+			? _('Multi-branch optical power budget matrix, BOSA precision arc gauges, mirror pulse equalizer, and 5-stage ONU lifecycle.')
+			: _('Multi-branch optical power budget matrix, BOSA precision arc gauges, mirror pulse equalizer, and real-time ONU lifecycle diagnostics.');
 
-		return fttr.setupLivePage(
+		pageRoot = fttr.setupLivePage(
 			_('FTTR Optical Cockpit'),
 			subtitle,
 			liveMount,
@@ -1418,7 +1510,7 @@ return view.extend({
 				eyebrow: eyebrow,
 				interval: 3,
 				fetcher: fetchAll,
-				initialData: initialData,
+				initialData: latestPayload,
 				extraControls: [
 					function() {
 						return E('a', {
@@ -1435,6 +1527,26 @@ return view.extend({
 				]
 			}
 		);
+
+		/* Post-paint non-blocking hydration: fast offload telemetry & netdevs only.
+		 * Slow optical_status (~3s) is loaded strictly on demand when user opens the laser drawer. */
+		window.setTimeout(function() {
+			if (!pageRoot || !pageRoot.isConnected) return;
+			Promise.all([
+				fttr.api.getRtl9617cPonStatus().catch(function() { return null; }),
+				fttr.api.getRtl9617cPeStatus().catch(function() { return null; }),
+				fttr.api.getNetworkDevices().catch(function() { return null; })
+			]).then(function(res) {
+				if (!pageRoot || !pageRoot.isConnected) return;
+				offloadLoaded = true;
+				latestPayload.ponStatus = res[0];
+				latestPayload.peStatus = res[1];
+				latestPayload.netDevs = res[2];
+				renderAll(latestPayload);
+			});
+		}, 30);
+
+		return pageRoot;
 	},
 
 	handleSave: null,
