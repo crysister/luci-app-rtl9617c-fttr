@@ -5,7 +5,7 @@ Zero-build native LuCI data-visualization cockpit for **FTTR (Fiber-To-The-Room)
 ## Highlights
 
 - **Visual FTTR Cockpit (`admin/network/fttr/status`)**: Matches the `luci-app-rtl9617c-qos-v2` Visual Audit Studio design language (Argon light/dark + Vantage + mobile adaptive) with 4 KPI cards, live dual-area SVG throughput curve, optical power budget scale (`-30..+2 dBm` health zones) & BOSA DDMI sparklines, interactive per-ONU traffic donut chart, and 3-column interactive SVG optical & client flow Sankey.
-- **Full Interactive Topology (`admin/network/fttr/topology`)**: Preserves the standalone interactive canvas topology view with drag/zoom/minimap exploration.
+- **Interactive Optical Topology Studio (`admin/network/fttr/topology`)**: Zero-build pure native SVG topology canvas with smooth drag-pan, wheel zoom, fit/fullscreen controls, live minimap, animated optical links color-coded by RX health, expandable learned/wireless downstream hosts, and a live side inspector drawer with one-click OMCI/MIB inspection.
 - **Hardware & RTL9617C Offload Studio (`admin/network/fttr/hardware`)**: Controller BOSA DDMI telemetry, RTL9617C L3FE flow table/resource gauges, Taroko PE0/PE1 & WFO radio diagnostics, ONU inventory, and live Pango P2GL Gen1 / Cane Gen2 FPGA register sampler with modulo-delta analysis.
 - **Native Configuration, Sync, Calibration & OMCI/MIB**: Full UCI `fttr` editor, CWMP/TR-069 & MQTT synchronization dashboard, TYFZA1 factory BOSA calibration view, and on-demand OMCI/MIB explorer with G.988 VLAN rule decoder and JSON export.
 - **Zero-Build Native OpenWrt Package**: Pure LuCI JS + pure SVG + `luci.mk` with no Node/TypeScript build step required to edit or package views.

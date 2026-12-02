@@ -61,7 +61,7 @@ function ensureCss() {
 	document.head.appendChild(E('link', {
 		id: id,
 		rel: 'stylesheet',
-		href: L.resource('fttr/common.css') + '?v=20261202a'
+		href: L.resource('fttr/common.css') + '?v=20261202b'
 	}));
 }
 

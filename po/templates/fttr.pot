@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
-"Project-Id-Version: luci-app-fttr 2.0.0\n"
+"Project-Id-Version: luci-app-fttr 2.0.1\n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
 
@@ -24,6 +24,9 @@ msgid "%d I2C writes"
 msgstr ""
 
 msgid "%d L3FE flows"
+msgstr ""
+
+msgid "%d PON logical link(s) active"
 msgstr ""
 
 msgid "%d SSIDs · %d Networks · %d Groups"
@@ -54,6 +57,9 @@ msgid "%d entries"
 msgstr ""
 
 msgid "%d flows"
+msgstr ""
+
+msgid "%d host"
 msgstr ""
 
 msgid "%d hour ago"
@@ -120,6 +126,9 @@ msgid "%d slots shown"
 msgstr ""
 
 msgid "%d sources"
+msgstr ""
+
+msgid "%d total"
 msgstr ""
 
 msgid "%d total FOE"
@@ -290,6 +299,9 @@ msgstr ""
 msgid "Active Hardware Platform"
 msgstr ""
 
+msgid "Active Interfaces (%d)"
+msgstr ""
+
 msgid "Active ONU FPGA Slots & 32-bit GEM Counters"
 msgstr ""
 
@@ -384,6 +396,9 @@ msgid "Affected items"
 msgstr ""
 
 msgid "Age"
+msgstr ""
+
+msgid "Aggregate Optical Flow"
 msgstr ""
 
 msgid "Airoha NPU acceleration does not apply to Realtek RTL9617C (Tianyi TYFZA1). Hardware forwarding on this SoC is provided by the RTL9617C L3FE/L2FE ASIC flow engine and Taroko PE0/PE1 coprocessors."
@@ -599,6 +614,12 @@ msgstr ""
 msgid "BOSA DDMI Live Telemetry & Provenance"
 msgstr ""
 
+msgid "BOSA Optical Diagnostics"
+msgstr ""
+
+msgid "BOSA TX (%s)"
+msgstr ""
+
 msgid "BOSA Temperature"
 msgstr ""
 
@@ -609,6 +630,9 @@ msgid "BOSA hardware register initialization table (first %s bytes, %s)"
 msgstr ""
 
 msgid "BOSA: %s"
+msgstr ""
+
+msgid "BOSA: %s · TX %s"
 msgstr ""
 
 msgid "Backend"
@@ -920,6 +944,12 @@ msgstr ""
 msgid "Carrier"
 msgstr ""
 
+msgid "Carrier DOWN"
+msgstr ""
+
+msgid "Carrier UP"
+msgstr ""
+
 msgid "Carrier down"
 msgstr ""
 
@@ -936,6 +966,9 @@ msgid "Check"
 msgstr ""
 
 msgid "Check Config"
+msgstr ""
+
+msgid "Check Optical Power"
 msgstr ""
 
 msgid "Check management differences (read-only)"
@@ -996,6 +1029,15 @@ msgid "Click to filter · Double-click for OMCI/MIB"
 msgstr ""
 
 msgid "Click to inspect ONU / OMCI MIB"
+msgstr ""
+
+msgid "Click to inspect controller diagnostics"
+msgstr ""
+
+msgid "Click to inspect optical link details"
+msgstr ""
+
+msgid "Click to inspect · Double-click for OMCI/MIB"
 msgstr ""
 
 msgid "Click to select or drag a %s file here"
@@ -1151,6 +1193,9 @@ msgstr ""
 msgid "Controller BOSA TX · %s"
 msgstr ""
 
+msgid "Controller TX"
+msgstr ""
+
 msgid "Controller TX Power"
 msgstr ""
 
@@ -1256,6 +1301,9 @@ msgstr ""
 msgid "Create a template first, then add its SSIDs and networks in their tabs. Each editor changes one item. Confirm stages changes; Save & Apply applies the page configuration."
 msgstr ""
 
+msgid "Cumulative bytes"
+msgstr ""
+
 msgid "Cumulative: ↓ %s · ↑ %s"
 msgstr ""
 
@@ -1302,6 +1350,9 @@ msgid "Daemon IPC & Job Queue"
 msgstr ""
 
 msgid "Daemon instance"
+msgstr ""
+
+msgid "Data Path & Hardware Offload"
 msgstr ""
 
 msgid "Data VLAN"
@@ -1380,6 +1431,9 @@ msgid "Device Groups"
 msgstr ""
 
 msgid "Device Identification"
+msgstr ""
+
+msgid "Device Identity"
 msgstr ""
 
 msgid "Device Selection"
@@ -1484,6 +1538,9 @@ msgstr ""
 msgid "Discovering management WAN"
 msgstr ""
 
+msgid "Discovery source"
+msgstr ""
+
 msgid "Dispatching to %s (timeout: %s s)..."
 msgstr ""
 
@@ -1514,6 +1571,12 @@ msgstr ""
 msgid "Downstream FEC support"
 msgstr ""
 
+msgid "Downstream Host"
+msgstr ""
+
+msgid "Downstream Learned Hosts (%d)"
+msgstr ""
+
 msgid "Downstream OMCI FEC Performance Monitoring (15-min interval)"
 msgstr ""
 
@@ -1539,6 +1602,9 @@ msgid "Drag mode"
 msgstr ""
 
 msgid "Drag to pan · Wheel or pinch to zoom · Click to inspect · Double-click node to focus / canvas to fit"
+msgstr ""
+
+msgid "Drag to pan · Wheel to zoom · Double-click ONU for OMCI/MIB"
 msgstr ""
 
 msgid "Driver"
@@ -1730,6 +1796,9 @@ msgstr ""
 msgid "Error reading file: %s"
 msgstr ""
 
+msgid "Estimated loss"
+msgstr ""
+
 msgid "Estimated optical link loss: %s"
 msgstr ""
 
@@ -1796,6 +1865,9 @@ msgstr ""
 msgid "Exists (%s bytes)"
 msgstr ""
 
+msgid "Exit Fullscreen"
+msgstr ""
+
 msgid "Exit code"
 msgstr ""
 
@@ -1820,6 +1892,12 @@ msgstr ""
 msgid "External"
 msgstr ""
 
+msgid "Extra addresses"
+msgstr ""
+
+msgid "FDB / Wi-Fi"
+msgstr ""
+
 msgid "FEC Seconds"
 msgstr ""
 
@@ -1842,6 +1920,9 @@ msgid "FPGA master switch"
 msgstr ""
 
 msgid "FPGA sample failed: %s"
+msgstr ""
+
+msgid "FPGA status"
 msgstr ""
 
 msgid "FPGA version SHA-256"
@@ -1869,6 +1950,9 @@ msgid "FTTR Direction Traffic Share"
 msgstr ""
 
 msgid "FTTR Hardware & Offload Studio"
+msgstr ""
+
+msgid "FTTR Interactive Optical Topology"
 msgstr ""
 
 msgid "FTTR ONU to a non-FTTR port, including Ethernet on the same bridge"
@@ -1944,6 +2028,9 @@ msgid "FTTR · NPU Acceleration"
 msgstr ""
 
 msgid "FTTR · Optical Calibration"
+msgstr ""
+
+msgid "FTTR · Optical Topology Studio"
 msgstr ""
 
 msgid "FTTR · Synchronization"
@@ -2069,6 +2156,9 @@ msgstr ""
 msgid "Flows"
 msgstr ""
 
+msgid "Focus device"
+msgstr ""
+
 msgid "For managed CWMP or Wi-Fi provisioning, apply the management network and synchronization plan on the Synchronization page, then verify forwarding and observed clients in Topology."
 msgstr ""
 
@@ -2091,6 +2181,9 @@ msgid "From ONU (controller RX)"
 msgstr ""
 
 msgid "Frontend"
+msgstr ""
+
+msgid "Fullscreen"
 msgstr ""
 
 msgid "G.988 encoded field values"
@@ -2276,7 +2369,16 @@ msgstr ""
 msgid "Historical stock sample match"
 msgstr ""
 
+msgid "Host Identity"
+msgstr ""
+
+msgid "Hostname"
+msgstr ""
+
 msgid "How to Add Sub-Gateways"
+msgstr ""
+
+msgid "IP: %s"
 msgstr ""
 
 msgid "IPC handled: %d · Stored jobs: %d/%d"
@@ -2330,6 +2432,9 @@ msgstr ""
 msgid "Index %s → Code %s"
 msgstr ""
 
+msgid "Ingress interface"
+msgstr ""
+
 msgid "Inherit global policy"
 msgstr ""
 
@@ -2363,10 +2468,19 @@ msgstr ""
 msgid "Inspect, select, and reapply optical transceiver calibration data."
 msgstr ""
 
+msgid "Inspector"
+msgstr ""
+
 msgid "Installs / Deletes / Rejected"
 msgstr ""
 
+msgid "Interactive FTTR optical topology with pan/zoom canvas, optical link telemetry, downstream hosts, and live node inspector."
+msgstr ""
+
 msgid "Interactive Topology"
+msgstr ""
+
+msgid "Interactive optical link map, real-time BOSA & ONU power health, learned downstream hosts, and one-click OMCI/MIB inspection on Tianyi TYFZA1."
 msgstr ""
 
 msgid "Interface / Source MAC / MTU pools"
@@ -2453,6 +2567,9 @@ msgstr ""
 msgid "Job payload size overflow"
 msgstr ""
 
+msgid "Jump to node…"
+msgstr ""
+
 msgid "Keep current key"
 msgstr ""
 
@@ -2460,6 +2577,9 @@ msgid "Kernel log"
 msgstr ""
 
 msgid "Known ONUs"
+msgstr ""
+
+msgid "L2 FDB host"
 msgstr ""
 
 msgid "L2FE bridge offload"
@@ -2564,6 +2684,12 @@ msgstr ""
 msgid "Learned"
 msgstr ""
 
+msgid "Learned Downstream Host"
+msgstr ""
+
+msgid "Learned Host"
+msgstr ""
+
 msgid "Learned behind gateway"
 msgstr ""
 
@@ -2621,10 +2747,16 @@ msgstr ""
 msgid "Live hardware status is unavailable. The displayed data may be stale."
 msgstr ""
 
+msgid "Live rate"
+msgstr ""
+
 msgid "Live status is unavailable. The displayed data may be stale."
 msgstr ""
 
 msgid "Live transceiver measurements are not supported by this platform. Module identity and PHY rates remain available."
+msgstr ""
+
+msgid "Live: ↓ %s · ↑ %s"
 msgstr ""
 
 msgid "Load"
@@ -2730,6 +2862,9 @@ msgid "MAC"
 msgstr ""
 
 msgid "MAC address"
+msgstr ""
+
+msgid "MAC: %s"
 msgstr ""
 
 msgid "MIB query timed out; retry."
@@ -2900,6 +3035,9 @@ msgstr ""
 msgid "Method"
 msgstr ""
 
+msgid "Minimap"
+msgstr ""
+
 msgid "Missing path (edit required)"
 msgstr ""
 
@@ -3056,6 +3194,9 @@ msgstr ""
 msgid "No HL202 optical devices were found."
 msgstr ""
 
+msgid "No IP address observed in neighbor/DHCP cache (L2 FDB entry only)."
+msgstr ""
+
 msgid "No MQTT report has been parsed yet."
 msgstr ""
 
@@ -3093,6 +3234,9 @@ msgid "No desired provisioning items configured for this device."
 msgstr ""
 
 msgid "No device detected"
+msgstr ""
+
+msgid "No downstream hosts learned yet."
 msgstr ""
 
 msgid "No downstream ports are reported by the selected platform."
@@ -3155,7 +3299,13 @@ msgstr ""
 msgid "Node and link details"
 msgstr ""
 
+msgid "Nominal PON"
+msgstr ""
+
 msgid "Nominal PON capacity"
+msgstr ""
+
+msgid "Nominal PON rate"
 msgstr ""
 
 msgid "Nominal downstream / upstream"
@@ -3251,6 +3401,9 @@ msgstr ""
 msgid "O5 Active"
 msgstr ""
 
+msgid "O5 Healthy"
+msgstr ""
+
 msgid "O5 Online"
 msgstr ""
 
@@ -3314,10 +3467,28 @@ msgstr ""
 msgid "ONU ID"
 msgstr ""
 
+msgid "ONU Identity"
+msgstr ""
+
+msgid "ONU RX / TX"
+msgstr ""
+
+msgid "ONU RX Power"
+msgstr ""
+
+msgid "ONU RX: %s · TX: %s"
+msgstr ""
+
+msgid "ONU Receive (RX)"
+msgstr ""
+
 msgid "ONU Receive power: %s (%s)"
 msgstr ""
 
 msgid "ONU Rx"
+msgstr ""
+
+msgid "ONU Transmit (TX)"
 msgstr ""
 
 msgid "ONU Transmit power: %s"
@@ -3341,6 +3512,9 @@ msgstr ""
 msgid "ONU slot"
 msgstr ""
 
+msgid "ONU-ID / Port"
+msgstr ""
+
 msgid "ONU-reported LOID"
 msgstr ""
 
@@ -3357,6 +3531,12 @@ msgid "Objects unavailable"
 msgstr ""
 
 msgid "Observation interface"
+msgstr ""
+
+msgid "Observed Downstream Hosts"
+msgstr ""
+
+msgid "Observed IP Addresses"
 msgstr ""
 
 msgid "Observed TYFZA1 FPGA MAC / SerDes / per-slot GEM counters read directly over SPI."
@@ -3422,6 +3602,9 @@ msgstr ""
 msgid "Open FTTR hardware status"
 msgstr ""
 
+msgid "Open Full Details / OMCI MIB"
+msgstr ""
+
 msgid "Open Hardware Offload"
 msgstr ""
 
@@ -3467,6 +3650,9 @@ msgstr ""
 msgid "Optical & link status"
 msgstr ""
 
+msgid "Optical Budget & Ranging"
+msgstr ""
+
 msgid "Optical Calibration"
 msgstr ""
 
@@ -3491,6 +3677,9 @@ msgstr ""
 msgid "Optical State"
 msgstr ""
 
+msgid "Optical Sub-Gateways"
+msgstr ""
+
 msgid "Optical Sub-Gateways (ONU)"
 msgstr ""
 
@@ -3510,6 +3699,9 @@ msgid "Optical calibration is not supported by the selected platform."
 msgstr ""
 
 msgid "Optical controller master switch"
+msgstr ""
+
+msgid "Optical health"
 msgstr ""
 
 msgid "Optical module"
@@ -3599,7 +3791,13 @@ msgstr ""
 msgid "PON / NI binding"
 msgstr ""
 
+msgid "PON Link · %s"
+msgstr ""
+
 msgid "PON MAC & FPGA Owner"
+msgstr ""
+
+msgid "PON Optical Link"
 msgstr ""
 
 msgid "PON mode"
@@ -3627,6 +3825,9 @@ msgid "Parameter preview for upload: %s"
 msgstr ""
 
 msgid "Parent gateway"
+msgstr ""
+
+msgid "Parent node"
 msgstr ""
 
 msgid "Partial"
@@ -3779,7 +3980,16 @@ msgstr ""
 msgid "Previous snapshot retained"
 msgstr ""
 
+msgid "Primary Gateway"
+msgstr ""
+
+msgid "Primary IP"
+msgstr ""
+
 msgid "Primary OLT Gateway"
+msgstr ""
+
+msgid "Primary OLT · %s"
 msgstr ""
 
 msgid "Primary temperature parameters (Temp)"
@@ -3851,6 +4061,9 @@ msgstr ""
 msgid "RTL9617C / Tianyi TYFZA1 · Offload"
 msgstr ""
 
+msgid "RTL9617C / Tianyi TYFZA1 · Optical Topology Studio"
+msgstr ""
+
 msgid "RTL9617C / Tianyi TYFZA1 · Synchronization"
 msgstr ""
 
@@ -3902,7 +4115,13 @@ msgstr ""
 msgid "RX / TX Power"
 msgstr ""
 
+msgid "RX sample age"
+msgstr ""
+
 msgid "RX wavelength"
+msgstr ""
+
+msgid "RX: %s · EqD: %s bits"
 msgstr ""
 
 msgid "RX: %s · TX: %s"
@@ -4415,6 +4634,9 @@ msgstr ""
 msgid "Search ME name or Class ID…"
 msgstr ""
 
+msgid "Search model, SN, MAC, IP, port…"
+msgstr ""
+
 msgid "Security"
 msgstr ""
 
@@ -4425,6 +4647,9 @@ msgid "Select SSIDs belonging to this network's template."
 msgstr ""
 
 msgid "Select a device to inspect reports and run operations."
+msgstr ""
+
+msgid "Select a node or optical link to inspect details."
 msgstr ""
 
 msgid "Select a registered O5 device first."
@@ -4545,6 +4770,9 @@ msgid "Snapshot"
 msgstr ""
 
 msgid "Snapshot expired. Refresh the topology to continue."
+msgstr ""
+
+msgid "Snapshot: %s"
 msgstr ""
 
 msgid "SoC Acceleration"
@@ -4841,6 +5069,9 @@ msgstr ""
 msgid "Telemetry verified"
 msgstr ""
 
+msgid "Temp %s °C · Bias %s mA"
+msgstr ""
+
 msgid "Temp %s · Vcc %s · Bias %s"
 msgstr ""
 
@@ -5025,6 +5256,9 @@ msgid "Total code words"
 msgstr ""
 
 msgid "Traffic (RX / TX)"
+msgstr ""
+
+msgid "Traffic (↓ / ↑)"
 msgstr ""
 
 msgid "Traffic: %s (%s%%)"
@@ -5303,6 +5537,9 @@ msgstr ""
 msgid "Vendor"
 msgstr ""
 
+msgid "Vendor / Model"
+msgstr ""
+
 msgid "Verified"
 msgstr ""
 
@@ -5328,6 +5565,9 @@ msgid "View OMCI / MIB details"
 msgstr ""
 
 msgid "View all observed objects"
+msgstr ""
+
+msgid "Visual Cockpit"
 msgstr ""
 
 msgid "Visual FTTR Studio"
@@ -5429,6 +5669,9 @@ msgstr ""
 msgid "Waiting transport"
 msgstr ""
 
+msgid "Wavelength (TX / RX)"
+msgstr ""
+
 msgid "Wavelength: %s / %s nm"
 msgstr ""
 
@@ -5475,6 +5718,12 @@ msgid "Wired PE capabilities"
 msgstr ""
 
 msgid "Wired PE offload engines:"
+msgstr ""
+
+msgid "Wireless"
+msgstr ""
+
+msgid "Wireless Client"
 msgstr ""
 
 msgid "Wireless association"

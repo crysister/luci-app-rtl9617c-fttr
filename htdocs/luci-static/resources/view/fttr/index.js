@@ -511,11 +511,12 @@ function buildSankeyChart(status, topoData, platform, filterSn, onSelectSn, tip)
 		var color = fttr.VIZ_COLORS[idx % fttr.VIZ_COLORS.length];
 		if (cls.length) {
 			cls.slice(0, 5).forEach(function(c) {
+				var ip = c.ip || (Array.isArray(c.addresses) && c.addresses[0]) || '';
 				rightNodes.push({
 					id: 'cl:' + (c.mac || c.label || Math.random()),
 					sn: o.serial_number,
-					label: c.hostname || c.label || c.ip || c.mac || _('Client'),
-					sub: [c.ip, c.mac].filter(Boolean).join(' · '),
+					label: c.hostname || c.label || ip || c.mac || _('Client'),
+					sub: [ip, c.mac].filter(Boolean).join(' · '),
 					weight: Math.max(1, Number(c.rx_bytes || 0) + Number(c.tx_bytes || 0) || 1024),
 					color: color,
 					kind: 'client',
