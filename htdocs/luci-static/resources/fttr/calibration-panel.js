@@ -292,7 +292,7 @@ function createCalibrationPanel(platform, initialInfo, initialStatus) {
 							E('button', {
 								type: 'button',
 								class: 'btn cbi-button',
-								disabled: busy,
+								disabled: busy ? '' : null,
 								click: function() {
 									busy = true; draw();
 									refreshInfo().finally(function() { busy = false; draw(); });
@@ -301,7 +301,7 @@ function createCalibrationPanel(platform, initialInfo, initialStatus) {
 							info.can_apply ? E('button', {
 								type: 'button',
 								class: 'btn cbi-button cbi-button-apply',
-								disabled: busy || !tbl.valid || !L.hasViewPermission(),
+								disabled: (busy || !tbl.valid || !L.hasViewPermission()) ? '' : null,
 								click: confirmApply
 							}, [busy ? _('Applying…') : _('Reapply Factory Calibration')]) : null
 						])
@@ -344,7 +344,7 @@ function createCalibrationPanel(platform, initialInfo, initialStatus) {
 						E('button', {
 							type: 'button',
 							class: 'btn cbi-button cbi-button-action',
-							disabled: busy || !L.hasViewPermission(),
+							disabled: (busy || !L.hasViewPermission()) ? '' : null,
 							click: function() {
 								busy = true; draw();
 								fttr.api.selectCalibration(srcSel.value).then(function(next) { info = next; msgTone = 'good'; msgText = _('Calibration source saved.'); }).catch(function(err) {
@@ -355,13 +355,13 @@ function createCalibrationPanel(platform, initialInfo, initialStatus) {
 						E('button', {
 							type: 'button',
 							class: 'btn cbi-button cbi-button-apply',
-							disabled: busy || !L.hasViewPermission(),
+							disabled: (busy || !L.hasViewPermission()) ? '' : null,
 							click: confirmApply
 						}, [_('Apply Selected Calibration')]),
 						E('button', {
 							type: 'button',
 							class: 'btn cbi-button',
-							disabled: busy,
+							disabled: busy ? '' : null,
 							click: function() { busy = true; draw(); refreshInfo().finally(function() { busy = false; draw(); }); }
 						}, [_('Refresh')])
 					])
@@ -424,7 +424,7 @@ function createCalibrationPanel(platform, initialInfo, initialStatus) {
 						E('button', {
 							type: 'button',
 							class: 'btn cbi-button cbi-button-apply',
-							disabled: busy || !uploadedBuf || !parsedUpload || !L.hasViewPermission(),
+							disabled: (busy || !uploadedBuf || !parsedUpload || !L.hasViewPermission()) ? '' : null,
 							click: function() {
 								if (!uploadedBuf) return;
 								busy = true; msgTone = 'info'; msgText = _('Uploading calibration binary…'); draw();

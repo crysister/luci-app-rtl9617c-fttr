@@ -199,7 +199,7 @@ function openRecoveryModal(findEditorAsync, backendError) {
 					E('button', {
 						type: 'button',
 						class: 'btn cbi-button cbi-button-action ft-btn-sm',
-						disabled: !L.hasViewPermission(),
+						disabled: !L.hasViewPermission() ? '' : null,
 						click: function() {
 							findEditorAsync(ent.kind).then(function(ed) {
 								if (!ed) return;
@@ -211,7 +211,7 @@ function openRecoveryModal(findEditorAsync, backendError) {
 					E('button', {
 						type: 'button',
 						class: 'btn cbi-button cbi-button-negative ft-btn-sm',
-						disabled: !L.hasViewPermission(),
+						disabled: !L.hasViewPermission() ? '' : null,
 						click: function(ev) {
 							findEditorAsync(ent.kind).then(function(ed) {
 								if (!ed) return;
@@ -378,11 +378,12 @@ return view.extend({
 		/* Keep first-paint critical path ultra-fast (~10ms): cached metadata + uci.load('fttr') only.
 		 * configCheck() and getStatus() hydrate non-blocking post-paint. */
 		return Promise.all([
+			fttr.getServiceState(),
 			fttr.api.getCapabilities().catch(function() { return null; }),
 			fttr.api.getPlatformInfo().catch(function() { return null; }),
 			uci.load('fttr')
 		]).then(function(res) {
-			var platform = res[1];
+			var platform = res[2];
 			addMissingSection('acs', UCI_DEFAULTS.acs);
 			if (platform && platform.platform_id === 'fiberhome-an4475-g2')
 				addMissingSection('fiberhome', UCI_DEFAULTS.fiberhome);
@@ -392,7 +393,8 @@ return view.extend({
 			addMissingSection('acs_bridge', UCI_DEFAULTS.acs_bridge);
 			addMissingSection('omci_auth', UCI_DEFAULTS.omci_auth, 'omci_auth_global');
 			return {
-				capabilities: res[0],
+				svcState: res[0],
+				capabilities: res[1],
 				platform: platform
 			};
 		});
@@ -400,6 +402,8 @@ return view.extend({
 
 	render: function(ctx) {
 		fttr.ensureCss();
+		var svcState = ctx.svcState || { known: false, enabled: true, running: true };
+		var svcRunning = !svcState.known || svcState.running;
 		var platform = ctx.platform || { platform_id: '', vendor: '', model: '', onus: [] };
 		var caps = ctx.capabilities;
 		var isTyfza1 = platform.platform_id === 'tianyi-tyfza1';
@@ -408,7 +412,9 @@ return view.extend({
 		var connected = [];
 		var snOptRef = null;
 		var dsRunningEl = E('span', { class: 'ft-mono' }, [
-			(uci.get('fttr', 'downstream', 'bridge') || 'br-lan') + ' · ' + _('Checking…')
+			svcRunning
+				? ((uci.get('fttr', 'downstream', 'bridge') || 'br-lan') + ' · ' + _('Checking…'))
+				: _('Subsystem disabled (br-lan cleared)')
 		]);
 
 		function formatDownstreamRunning(d) {
@@ -810,7 +816,13 @@ return view.extend({
 		var backendErr = null;
 		var cmdOutput = E('pre', { class: 'ft-pre', style: 'display:none' });
 		var checkBanner = E('div', {});
-		var checkBadge = fttr.badge(_('Checking…'), '');
+		var checkBadge = svcRunning ? fttr.badge(_('Checking…'), '') : fttr.badge(_('Subsystem Disabled'), 'danger');
+
+		if (!svcRunning) {
+			checkBanner.replaceChildren(E('div', { class: 'ft-alert is-warn' }, [
+				_('FTTR subsystem is currently disabled and fttr0–fttr16 have been removed from br-lan. You may still edit UCI settings below, or enable the master switch to resume operation.')
+			]));
+		}
 
 		function showCheck(res) {
 			backendErr = res && res.error ? res.error : null;
@@ -836,7 +848,24 @@ return view.extend({
 			});
 		}
 
+		var masterRow = E('div', { class: 'ft-master-row' }, [
+			E('div', { class: 'ft-master-row-info' }, [
+				E('div', { class: 'ft-master-row-title' }, [
+					E('span', {}, [_('FTTR Subsystem Master Switch')]),
+					fttr.badge(svcRunning ? _('Running') : _('Stopped'), svcRunning ? 'good' : 'danger'),
+					fttr.badge(svcState.enabled ? _('Autostart Enabled') : _('Autostart Disabled'), svcState.enabled ? 'info' : '')
+				]),
+				E('span', { class: 'ft-note', style: 'margin:0' }, [
+					_('Disabling stops fttrd, powers down the optical laser, removes fttr0–fttr16 from br-lan, and disables startup on boot.')
+				])
+			]),
+			fttr.createMasterSwitch(svcState, {
+				onDone: function() { window.location.reload(); }
+			})
+		]);
+
 		var toolbarCard = fttr.card(_('Configuration Validation, Repair & Service Control'), checkBadge, [
+			masterRow,
 			checkBanner,
 			E('div', { class: 'ft-toolbar', style: 'margin-bottom:0' }, [
 				E('button', {
@@ -847,12 +876,13 @@ return view.extend({
 				E('button', {
 					type: 'button',
 					class: 'btn cbi-button cbi-button-action',
+					disabled: !svcRunning ? '' : null,
 					click: function() { runAction(_('Checking configuration'), fttr.api.configCheck); }
 				}, [_('Check Config')]),
 				E('button', {
 					type: 'button',
 					class: 'btn cbi-button cbi-button-action',
-					disabled: !L.hasViewPermission(),
+					disabled: (!L.hasViewPermission() || !svcRunning) ? '' : null,
 					click: function() {
 						runAction(_('Reloading FTTR daemon'), function() {
 							return fttr.api.configReload().then(fttr.api.configCheck);
@@ -862,7 +892,7 @@ return view.extend({
 				E('button', {
 					type: 'button',
 					class: 'btn cbi-button cbi-button-negative',
-					disabled: !L.hasViewPermission(),
+					disabled: (!L.hasViewPermission() || !svcRunning) ? '' : null,
 					click: function() { runAction(_('Restarting FTTR service'), fttr.api.restartService); }
 				}, [_('Restart Service')])
 			]),
@@ -920,40 +950,42 @@ return view.extend({
 			);
 
 			/* Post-paint non-blocking hydration: configCheck (~20ms) + getStatus (~210ms) */
-			window.setTimeout(function() {
-				if (!pageRoot || !pageRoot.isConnected) return;
-				fttr.api.configCheck().then(function(res) {
+			if (svcRunning) {
+				window.setTimeout(function() {
 					if (!pageRoot || !pageRoot.isConnected) return;
-					showCheck(res);
-				}).catch(function(err) {
-					if (!pageRoot || !pageRoot.isConnected) return;
-					showCheck({ error: err && err.message ? err.message : String(err) });
-				});
+					fttr.api.configCheck().then(function(res) {
+						if (!pageRoot || !pageRoot.isConnected) return;
+						showCheck(res);
+					}).catch(function(err) {
+						if (!pageRoot || !pageRoot.isConnected) return;
+						showCheck({ error: err && err.message ? err.message : String(err) });
+					});
 
-				fttr.api.getStatus().then(function(st) {
-					if (!pageRoot || !pageRoot.isConnected || !st) return;
-					liveStatus = st;
-					connected = st.sub_gateways || [];
-					if (st.onu_pinning !== undefined) supportsPinning = Boolean(st.onu_pinning);
-					dsRunningEl.textContent = formatDownstreamRunning(st.downstream);
-					if (snOptRef) {
-						var existing = new Set(snOptRef.keylist || []);
-						connected.forEach(function(d) {
-							if (!existing.has(d.serial_number)) {
-								var model = (d.identity && d.identity.equipment_id) || d.model || _('ONU');
-								snOptRef.value(d.serial_number, model + ' · ' + d.serial_number + ' (ONU ' + d.onu_id + ')');
-							}
-						});
-					}
-					var devNodes = subTabHost.querySelectorAll('[data-fttr-dev-id]');
-					for (var i = 0; i < devNodes.length; i++) {
-						var did = devNodes[i].getAttribute('data-fttr-dev-id');
-						if (did) devNodes[i].textContent = formatDeviceSummary(did);
-					}
-				}).catch(function() {
-					dsRunningEl.textContent = _('Status unavailable');
-				});
-			}, 20);
+					fttr.api.getStatus().then(function(st) {
+						if (!pageRoot || !pageRoot.isConnected || !st) return;
+						liveStatus = st;
+						connected = st.sub_gateways || [];
+						if (st.onu_pinning !== undefined) supportsPinning = Boolean(st.onu_pinning);
+						dsRunningEl.textContent = formatDownstreamRunning(st.downstream);
+						if (snOptRef) {
+							var existing = new Set(snOptRef.keylist || []);
+							connected.forEach(function(d) {
+								if (!existing.has(d.serial_number)) {
+									var model = (d.identity && d.identity.equipment_id) || d.model || _('ONU');
+									snOptRef.value(d.serial_number, model + ' · ' + d.serial_number + ' (ONU ' + d.onu_id + ')');
+								}
+							});
+						}
+						var devNodes = subTabHost.querySelectorAll('[data-fttr-dev-id]');
+						for (var i = 0; i < devNodes.length; i++) {
+							var did = devNodes[i].getAttribute('data-fttr-dev-id');
+							if (did) devNodes[i].textContent = formatDeviceSummary(did);
+						}
+					}).catch(function() {
+						dsRunningEl.textContent = _('Status unavailable');
+					});
+				}, 20);
+			}
 
 			return pageRoot;
 		});

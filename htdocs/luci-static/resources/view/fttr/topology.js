@@ -52,6 +52,7 @@ function allAddressesOfController(detail) {
 return view.extend({
 	load: function() {
 		return Promise.all([
+			fttr.getServiceState(),
 			fttr.api.getPlatformInfo().catch(function() { return null; }),
 			fttr.api.getTopology().catch(function() { return null; }),
 			fttr.api.getStatus().catch(function() { return null; })
@@ -60,8 +61,28 @@ return view.extend({
 
 	render: function(initial) {
 		fttr.ensureCss();
-		var platform = initial[0];
+		var svcState = initial[0] || { known: false, enabled: true, running: true };
+		var platform = initial[1];
 		var isTyfza1 = platform && platform.platform_id === 'tianyi-tyfza1';
+
+		if (svcState.known && !svcState.running) {
+			return fttr.setupLivePage(
+				_('Optical Topology'),
+				_('Interactive optical topology graph, sub-gateway links, and attached client explorer.'),
+				fttr.renderStoppedPanel(svcState, function() { window.location.reload(); }),
+				null,
+				null,
+				{
+					eyebrow: isTyfza1 ? _('RTL9617C / Tianyi TYFZA1 · Optical Topology') : _('FTTR · Optical Topology'),
+					extraControls: [
+						function() {
+							return fttr.createMasterSwitch(svcState, { onDone: function() { window.location.reload(); } });
+						}
+					]
+				}
+			);
+		}
+
 		var tip = fttr.createTooltip();
 
 		/* Interactive viewport & UI state */
@@ -913,9 +934,9 @@ return view.extend({
 
 		var liveMount = E('div', {}, [kpiMount, shellEl]);
 
-		var initialClientsPromise = initial[1] && initial[1].snapshot_id
-			? Promise.all((initial[1].nodes || []).map(function(n) {
-				return fttr.api.getTopologyClients(n.id, initial[1].snapshot_id, null, 32).then(function(c) {
+		var initialClientsPromise = initial[2] && initial[2].snapshot_id
+			? Promise.all((initial[2].nodes || []).map(function(n) {
+				return fttr.api.getTopologyClients(n.id, initial[2].snapshot_id, null, 32).then(function(c) {
 					return { id: n.id, res: c };
 				}).catch(function() { return { id: n.id, res: { clients: [] } }; });
 			})).then(function(rows) {
@@ -939,7 +960,7 @@ return view.extend({
 			{
 				eyebrow: isTyfza1 ? _('RTL9617C / Tianyi TYFZA1 · Optical Topology Studio') : _('FTTR · Optical Topology Studio'),
 				interval: 5,
-				initialData: { topo: initial[1], status: initial[2], clientsByParent: {} },
+				initialData: { topo: initial[2], status: initial[3], clientsByParent: {} },
 				fetcher: fetchTopologyWithClients,
 				extraControls: [
 					function() {

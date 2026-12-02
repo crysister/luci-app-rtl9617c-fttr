@@ -72,6 +72,7 @@ function renderFecPmTable(onus) {
 return view.extend({
 	load: function() {
 		return Promise.all([
+			fttr.getServiceState(),
 			fttr.api.getPlatformInfo().catch(function() { return null; }),
 			fttr.api.getStatus().catch(function() { return null; }),
 			fttr.api.getCalibration().catch(function() { return null; })
@@ -80,8 +81,28 @@ return view.extend({
 
 	render: function(initial) {
 		fttr.ensureCss();
-		var platform = initial[0];
+		var svcState = initial[0] || { known: false, enabled: true, running: true };
+		var platform = initial[1];
 		var isTyfza1 = platform && platform.platform_id === 'tianyi-tyfza1';
+
+		if (svcState.known && !svcState.running) {
+			return fttr.setupLivePage(
+				_('Optical & Hardware'),
+				_('Optical transceiver controls, RTL9617C hardware offload, optical calibration, and FPGA diagnostics.'),
+				fttr.renderStoppedPanel(svcState, function() { window.location.reload(); }),
+				null,
+				null,
+				{
+					eyebrow: isTyfza1 ? _('RTL9617C / Tianyi TYFZA1 · Optical & Hardware') : _('FTTR · Optical & Hardware'),
+					extraControls: [
+						function() {
+							return fttr.createMasterSwitch(svcState, { onDone: function() { window.location.reload(); } });
+						}
+					]
+				}
+			);
+		}
+
 		var supportsNpu = Boolean(platform && platform.operations && platform.operations.npu_offload);
 		var supportsFpga = Boolean(platform && platform.operations && platform.operations.fpga_diagnostics);
 
@@ -91,10 +112,10 @@ return view.extend({
 
 		var opticalCtrl = widgets.createOpticalControl(platform);
 		var npuCtrl = supportsNpu ? widgets.createNpuPanel() : null;
-		var calCtrl = calPanel.createCalibrationPanel(platform, initial[2], initial[1]);
+		var calCtrl = calPanel.createCalibrationPanel(platform, initial[3], initial[2]);
 		var fpgaEl = supportsFpga ? widgets.createFpgaSampler(platform) : null;
 		var latestPayload = {
-			status: initial[1],
+			status: initial[2],
 			optical: null,
 			ponStatus: null,
 			peStatus: null,

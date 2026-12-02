@@ -6682,3 +6682,126 @@ msgstr "检查中…"
 
 msgid "FTTR Downstream Bridge"
 msgstr "FTTR 下行桥接"
+
+msgid "An error occurred while saving the form:"
+msgstr "保存表单时发生错误："
+
+msgid "Autostart Disabled"
+msgstr "已禁用开机自启"
+
+msgid "Autostart Enabled"
+msgstr "已启用开机自启"
+
+msgid "Click to enable and start FTTR subsystem"
+msgstr "点击启用并启动 FTTR 子系统"
+
+msgid "Click to stop FTTR subsystem and remove fttr0–fttr16 from br-lan"
+msgstr "点击关闭 FTTR 子系统并从 br-lan 移除 fttr0–fttr16"
+
+msgid "Controller daemon (fttrd) is stopped"
+msgstr "控制守护进程 (fttrd) 已停止"
+
+msgid "Devices & Sync Hub"
+msgstr "设备与同步中心"
+
+msgid "Disable & Clean Up"
+msgstr "关闭并清理接口"
+
+msgid "Disable FTTR Subsystem"
+msgstr "关闭 FTTR 子系统"
+
+msgid "Disabling stops fttrd, powers down the optical laser, removes fttr0–fttr16 from br-lan, and disables startup on boot."
+msgstr "关闭后将停止 fttrd 守护进程、关闭光模块激光发射、从 br-lan 移除 fttr0–fttr16 接口，并禁用开机自启。"
+
+msgid "Dismiss"
+msgstr "关闭"
+
+msgid "Enable & Start FTTR Subsystem"
+msgstr "启用并启动 FTTR 子系统"
+
+msgid "Enabling autostart, initializing optical transceiver, and attaching downstream ports…"
+msgstr "正在启用开机自启、初始化光模块并挂载下行端口…"
+
+msgid "FTTR Master: OFF"
+msgstr "FTTR 总开关：已关闭"
+
+msgid "FTTR Master: ON"
+msgstr "FTTR 总开关：已开启"
+
+msgid "FTTR Running (No Autostart)"
+msgstr "FTTR 运行中（未自启）"
+
+msgid "FTTR Subsystem Master Switch"
+msgstr "FTTR 子系统总开关"
+
+msgid "FTTR Subsystem is Disabled"
+msgstr "FTTR 子系统已关闭"
+
+msgid "FTTR interfaces (fttr0–fttr16) have been detached and cleared from br-lan"
+msgstr "FTTR 子设备接口 (fttr0–fttr16) 已从 br-lan 解绑并清理"
+
+msgid "FTTR subsystem is currently disabled and fttr0–fttr16 have been removed from br-lan. You may still edit UCI settings below, or enable the master switch to resume operation."
+msgstr "FTTR 子系统当前已关闭，fttr0–fttr16 已从 br-lan 移除。您仍可编辑下方 UCI 配置，或开启上方总开关以恢复运行。"
+
+msgid "FTTR subsystem is now disabled and fttr0–fttr16 have been removed from br-lan."
+msgstr "FTTR 子系统已关闭，并已从 br-lan 清除 fttr0–fttr16 接口。"
+
+msgid "FTTR subsystem is now enabled and running."
+msgstr "FTTR 子系统已启用并运行。"
+
+msgid "FTTR · Optical & Hardware"
+msgstr "FTTR · 光学与硬件"
+
+msgid "FTTR · Optical Topology"
+msgstr "FTTR · 光网拓扑"
+
+msgid "Failed to switch FTTR subsystem: %s"
+msgstr "切换 FTTR 子系统状态失败：%s"
+
+msgid "Interactive optical topology graph, sub-gateway links, and attached client explorer."
+msgstr "交互式光网拓扑图、子网关光路与下挂终端浏览器。"
+
+msgid "OLT optical transceiver laser is powered down"
+msgstr "OLT 光模块激光发射已关闭"
+
+msgid "Optical & Hardware"
+msgstr "光学与硬件"
+
+msgid "Optical transceiver controls, RTL9617C hardware offload, optical calibration, and FPGA diagnostics."
+msgstr "光模块控制、RTL9617C 硬件卸载、光功率校准与 FPGA 诊断。"
+
+msgid "RTL9617C / Tianyi TYFZA1 · Optical & Hardware"
+msgstr "RTL9617C / 天翼 TYFZA1 · 光学与硬件"
+
+msgid "RTL9617C / Tianyi TYFZA1 · Optical Topology"
+msgstr "RTL9617C / 天翼 TYFZA1 · 光网拓扑"
+
+msgid "Save error"
+msgstr "保存错误"
+
+msgid "Starting FTTR Subsystem"
+msgstr "正在启动 FTTR 子系统"
+
+msgid "Stopping FTTR Subsystem"
+msgstr "正在关闭 FTTR 子系统"
+
+msgid "Stopping fttrd, shutting down optical laser, and removing fttr0–fttr16 from br-lan…"
+msgstr "正在停止 fttrd、关闭光模块发射并从 br-lan 清除 fttr0–fttr16…"
+
+msgid "Sub-gateway inventory, TR-069 CWMP synchronization, and OMCI diagnostics."
+msgstr "子网关资产、TR-069 CWMP 同步与 OMCI 诊断。"
+
+msgid "Subsystem Disabled"
+msgstr "子系统已关闭"
+
+msgid "Subsystem disabled (br-lan cleared)"
+msgstr "子系统已关闭（已清理 br-lan）"
+
+msgid "The FTTR Micro-OLT subsystem is currently turned off. Optical transmission and sub-gateway bridging are inactive."
+msgstr "FTTR 微型 OLT 子系统当前处于关闭状态，光口发射与子网关桥接均已停用。"
+
+msgid "Turning off the FTTR master switch will stop the fttrd controller, power off the OLT optical laser, disconnect all optical sub-gateways, remove fttr0–fttr16 from br-lan, and disable automatic startup on boot."
+msgstr "关闭 FTTR 总开关将停止 fttrd 控制守护进程、关闭 OLT 光模块激光发射、断开全部光从网关、从 br-lan 中清除 fttr0–fttr16 接口，并禁用开机自启。"
+
+msgid "FTTR Sub-Gateways (%d ports)"
+msgstr "FTTR 光从网关（%d 个端口）"

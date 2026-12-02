@@ -90,8 +90,196 @@ var api = {
 	applyCalibration: decl('fttr', 'apply_calibration', null, true),
 	getNetworkDevices: decl('luci-rpc', 'getNetworkDevices', null, false),
 	getRtl9617cPonStatus: decl('luci.rtl9617c-pon', 'status', null, false),
-	getRtl9617cPeStatus: decl('luci.rtl9617c-pe', 'status', null, false)
+	getRtl9617cPeStatus: decl('luci.rtl9617c-pe', 'status', null, false),
+	rcList: decl('rc', 'list', ['name'], false),
+	rcInit: decl('rc', 'init', ['name', 'action'], true)
 };
+
+function clearStaticCaches() {
+	try {
+		if (window.sessionStorage) {
+			window.sessionStorage.removeItem('fttr.cache.capabilities.v1');
+			window.sessionStorage.removeItem('fttr.cache.platform.v1');
+		}
+	} catch (e) {}
+}
+
+function getServiceState() {
+	return api.rcList('fttr').then(function(res) {
+		var entry = res && res.fttr;
+		if (!entry || typeof entry !== 'object')
+			return { known: false, enabled: true, running: true };
+		return {
+			known: true,
+			enabled: Boolean(entry.enabled),
+			running: Boolean(entry.running)
+		};
+	}).catch(function() {
+		return { known: false, enabled: true, running: true };
+	});
+}
+
+function setSubsystemEnabled(enable) {
+	var seq = enable
+		? api.rcInit('fttr', 'enable').then(function() { return api.rcInit('fttr', 'start'); })
+		: api.rcInit('fttr', 'disable').then(function() { return api.rcInit('fttr', 'stop'); });
+
+	return seq.then(function() {
+		var deadline = Date.now() + (enable ? 18000 : 15000);
+		function waitLoop() {
+			return getServiceState().then(function(st) {
+				if (!enable) {
+					if (!st.running || Date.now() >= deadline)
+						return st;
+					return sleep(600).then(waitLoop);
+				}
+				if (st.running) {
+					return api.getStatus().then(function() {
+						clearStaticCaches();
+						return st;
+					}).catch(function() {
+						if (Date.now() >= deadline) {
+							clearStaticCaches();
+							return st;
+						}
+						return sleep(700).then(waitLoop);
+					});
+				}
+				if (Date.now() >= deadline)
+					return st;
+				return sleep(600).then(waitLoop);
+			});
+		}
+		return sleep(500).then(waitLoop);
+	});
+}
+
+function confirmToggleSubsystem(nextEnabled, opts) {
+	opts = opts || {};
+	function execute() {
+		ui.showModal(
+			nextEnabled ? _('Starting FTTR Subsystem') : _('Stopping FTTR Subsystem'),
+			[
+				E('p', { class: 'spinning' }, [
+					nextEnabled
+						? _('Enabling autostart, initializing optical transceiver, and attaching downstream ports…')
+						: _('Stopping fttrd, shutting down optical laser, and removing fttr0–fttr16 from br-lan…')
+				])
+			]
+		);
+		return setSubsystemEnabled(nextEnabled).then(function(st) {
+			ui.hideModal();
+			ui.addNotification(
+				null,
+				E('p', {}, [
+					nextEnabled
+						? _('FTTR subsystem is now enabled and running.')
+						: _('FTTR subsystem is now disabled and fttr0–fttr16 have been removed from br-lan.')
+				]),
+				'info'
+			);
+			if (typeof opts.onDone === 'function')
+				opts.onDone(st);
+			else
+				window.location.reload();
+		}).catch(function(err) {
+			ui.hideModal();
+			ui.addNotification(
+				null,
+				E('p', {}, [_('Failed to switch FTTR subsystem: %s').format(err && err.message ? err.message : String(err))]),
+				'error'
+			);
+			if (typeof opts.onError === 'function')
+				opts.onError(err);
+		});
+	}
+
+	if (nextEnabled)
+		return execute();
+
+	ui.showModal(_('Disable FTTR Subsystem'), [
+		E('p', {}, [
+			_('Turning off the FTTR master switch will stop the fttrd controller, power off the OLT optical laser, disconnect all optical sub-gateways, remove fttr0–fttr16 from br-lan, and disable automatic startup on boot.')
+		]),
+		E('div', { class: 'right', style: 'display:flex;justify-content:flex-end;gap:8px;margin-top:12px' }, [
+			E('button', { type: 'button', class: 'btn cbi-button', click: ui.hideModal }, [_('Cancel')]),
+			E('button', {
+				type: 'button',
+				class: 'btn cbi-button cbi-button-negative',
+				click: function() { execute(); }
+			}, [_('Disable & Clean Up')])
+		])
+	]);
+}
+
+function createMasterSwitch(svcState, opts) {
+	var st = svcState || { known: false, enabled: true, running: true };
+	var isOn = Boolean(st.running);
+	var isPartial = isOn && !st.enabled;
+	var cls = 'ft-master-switch ' + (isPartial ? 'is-partial' : (isOn ? 'is-on' : 'is-off'));
+	var label = isPartial
+		? _('FTTR Running (No Autostart)')
+		: (isOn ? _('FTTR Master: ON') : _('FTTR Master: OFF'));
+	var title = isOn
+		? _('Click to stop FTTR subsystem and remove fttr0–fttr16 from br-lan')
+		: _('Click to enable and start FTTR subsystem');
+
+	return E('button', {
+		type: 'button',
+		role: 'switch',
+		'aria-checked': isOn ? 'true' : 'false',
+		class: cls,
+		title: title,
+		disabled: !L.hasViewPermission() ? '' : null,
+		click: function() {
+			confirmToggleSubsystem(!isOn, opts);
+		}
+	}, [
+		E('span', { class: 'ft-ms-track' }, [
+			E('span', { class: 'ft-ms-thumb' })
+		]),
+		E('span', { class: 'ft-ms-label' }, [label])
+	]);
+}
+
+function renderStoppedPanel(svcState, onEnabled) {
+	var st = svcState || { known: true, enabled: false, running: false };
+	return E('section', { class: 'ft-card ft-stopped-panel' }, [
+		E('div', { class: 'ft-card-head' }, [
+			E('h3', {}, [_('FTTR Subsystem is Disabled')]),
+			E('div', { style: 'display:flex;gap:6px;flex-wrap:wrap' }, [
+				badge(_('Stopped'), 'danger'),
+				badge(st.enabled ? _('Autostart Enabled') : _('Autostart Disabled'), st.enabled ? 'warn' : '')
+			])
+		]),
+		E('div', { class: 'ft-card-body' }, [
+			E('p', { class: 'ft-stopped-desc' }, [
+				_('The FTTR Micro-OLT subsystem is currently turned off. Optical transmission and sub-gateway bridging are inactive.')
+			]),
+			E('ul', { class: 'ft-stopped-list' }, [
+				E('li', {}, [_('Controller daemon (fttrd) is stopped')]),
+				E('li', {}, [_('OLT optical transceiver laser is powered down')]),
+				E('li', {}, [_('FTTR interfaces (fttr0–fttr16) have been detached and cleared from br-lan')])
+			]),
+			E('div', { class: 'ft-toolbar', style: 'margin-bottom:0' }, [
+				E('button', {
+					type: 'button',
+					class: 'btn cbi-button cbi-button-positive',
+					disabled: !L.hasViewPermission() ? '' : null,
+					click: function() {
+						confirmToggleSubsystem(true, {
+							onDone: onEnabled || function() { window.location.reload(); }
+						});
+					}
+				}, [_('Enable & Start FTTR Subsystem')]),
+				E('a', {
+					class: 'btn cbi-button',
+					href: L.url('admin', 'network', 'fttr', 'config')
+				}, [_('UCI Configuration')])
+			])
+		])
+	]);
+}
 
 function ensureCss() {
 	var id = 'fttr-visual-cockpit-css';
@@ -100,7 +288,7 @@ function ensureCss() {
 	document.head.appendChild(E('link', {
 		id: id,
 		rel: 'stylesheet',
-		href: L.resource('fttr/common.css') + '?v=20261202d'
+		href: L.resource('fttr/common.css') + '?v=20261202e'
 	}));
 }
 
@@ -598,6 +786,11 @@ return baseclass.extend({
 	hasOffloadData: hasOffloadData,
 	formatOffload: formatOffload,
 	tyfza1ChipLabel: tyfza1ChipLabel,
+	getServiceState: getServiceState,
+	setSubsystemEnabled: setSubsystemEnabled,
+	confirmToggleSubsystem: confirmToggleSubsystem,
+	createMasterSwitch: createMasterSwitch,
+	renderStoppedPanel: renderStoppedPanel,
 	waitForJob: waitForJob,
 	setupLivePage: setupLivePage
 });
