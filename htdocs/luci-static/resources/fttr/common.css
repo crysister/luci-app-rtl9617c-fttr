@@ -699,7 +699,184 @@ html[data-argon-mode] .fttr-app .ft-form .cbi-tabmenu { display: flex; flex-wrap
 	text-transform: uppercase; letter-spacing: .04em; color: var(--ft-muted);
 }
 
+/* Optical Instrument Deck (v3.1 Novel FTTR Cockpit — Zero Overlap with Audit View) */
+.fttr-app .ft-ribbon {
+	display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+	gap: 10px; margin: 0 0 14px;
+}
+.fttr-app .ft-ribbon-item {
+	display: flex; align-items: center; gap: 11px;
+	padding: 11px 14px; border-radius: var(--ft-radius);
+	border: 1px solid var(--ft-border); background: var(--ft-surface);
+	box-shadow: var(--ft-shadow); min-width: 0;
+}
+.fttr-app .ft-ribbon-icon {
+	width: 34px; height: 34px; border-radius: 9px; flex-shrink: 0;
+	display: inline-flex; align-items: center; justify-content: center;
+	background: var(--ft-accent-soft); color: var(--ft-accent);
+	font-family: var(--ft-mono); font-size: 12px; font-weight: 700;
+}
+.fttr-app .ft-ribbon-icon.is-good { background: rgba(45, 206, 137, .14); color: var(--ft-good); }
+.fttr-app .ft-ribbon-icon.is-warn { background: rgba(251, 99, 64, .15); color: var(--ft-warn); }
+.fttr-app .ft-ribbon-icon.is-info { background: rgba(17, 205, 239, .14); color: var(--ft-info); }
+.fttr-app .ft-ribbon-body { min-width: 0; flex: 1 1 auto; }
+.fttr-app .ft-ribbon-lbl { font-size: 11px; color: var(--ft-muted); line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fttr-app .ft-ribbon-val { font-size: 15px; font-weight: 700; font-family: var(--ft-mono); color: var(--ft-text); line-height: 1.35; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fttr-app .ft-ribbon-sub { font-size: 11px; color: var(--ft-muted); font-family: var(--ft-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Asymmetric 12-column Bento Layout */
+.fttr-app .ft-bento {
+	display: grid; grid-template-columns: repeat(12, minmax(0, 1fr));
+	gap: 14px; margin: 0 0 16px; align-items: stretch;
+}
+.fttr-app .ft-bento .ft-card { margin-bottom: 0; height: 100%; }
+.fttr-app .ft-span-12 { grid-column: span 12; }
+.fttr-app .ft-span-7 { grid-column: span 7; }
+.fttr-app .ft-span-6 { grid-column: span 6; }
+.fttr-app .ft-span-5 { grid-column: span 5; }
+
+/* 1. Bidirectional WDM Waveguide Profile */
+.fttr-app .ft-wdm-stage {
+	width: 100%; border-radius: var(--v-r, 10px);
+	background: var(--ft-inset); border: 1px solid var(--ft-border);
+	padding: 8px 10px; overflow: hidden;
+}
+.fttr-app .ft-wdm-svg { width: 100%; height: auto; display: block; max-height: 278px; user-select: none; }
+@keyframes ft-wdm-fwd { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+@keyframes ft-wdm-rev { from { stroke-dashoffset: 0; } to { stroke-dashoffset: 32; } }
+@keyframes ft-pulse-ring {
+	0%, 100% { opacity: .65; transform: scale(1); }
+	50% { opacity: .15; transform: scale(1.16); }
+}
+.fttr-app .ft-wdm-beam-ds { stroke-dasharray: 10 6; animation: ft-wdm-fwd 1.1s linear infinite; }
+.fttr-app .ft-wdm-beam-us { stroke-dasharray: 7 9; animation: ft-wdm-rev 1.4s linear infinite; }
+.fttr-app .ft-wdm-footer {
+	display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+	gap: 8px 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--ft-border);
+}
+.fttr-app .ft-onu-pills { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fttr-app .ft-onu-pill {
+	display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px;
+	border-radius: 99px; border: 1px solid var(--ft-border-2);
+	background: var(--ft-inset); color: var(--ft-text); font-size: 11.5px; cursor: pointer;
+	transition: border-color .15s, background .15s, color .15s;
+}
+.fttr-app .ft-onu-pill:hover { border-color: var(--ft-accent-line); color: var(--ft-accent); }
+.fttr-app .ft-onu-pill.is-active {
+	border-color: var(--ft-accent-line); background: var(--ft-accent-soft);
+	color: var(--ft-accent); font-weight: 600;
+}
+
+/* 2. BOSA Precision Arc Dial Cluster */
+.fttr-app .ft-dial-grid {
+	display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px; flex: 1 1 auto;
+}
+.fttr-app .ft-dial-tile {
+	padding: 8px 10px 10px; border-radius: var(--v-r, 9px);
+	border: 1px solid var(--ft-border); background: var(--ft-inset);
+	display: flex; flex-direction: column; align-items: center; gap: 2px;
+	cursor: default; transition: border-color .15s, transform .15s;
+}
+.fttr-app .ft-dial-tile:hover { border-color: var(--ft-accent-line); }
+.fttr-app .ft-dial-svg { width: 100%; max-width: 176px; height: auto; display: block; overflow: visible; }
+.fttr-app .ft-dial-meta {
+	width: 100%; display: flex; align-items: center; justify-content: space-between;
+	gap: 6px; font-size: 10.5px; color: var(--ft-muted); font-family: var(--ft-mono);
+	padding-top: 4px; border-top: 1px dashed var(--ft-border);
+}
+.fttr-app .ft-cal-seal {
+	display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+	gap: 8px; margin-top: 10px; padding: 8px 11px; border-radius: var(--v-r, 8px);
+	border: 1px solid var(--ft-border); background: var(--ft-inset); font-size: 11.5px;
+}
+
+/* 3. Polar Optical Constellation Radar + 4x4 Hardware Faceplate */
+.fttr-app .ft-constellation-split {
+	display: grid; grid-template-columns: minmax(220px, 286px) minmax(0, 1fr);
+	gap: 14px; align-items: center; flex: 1 1 auto;
+}
+.fttr-app .ft-radar-wrap {
+	display: flex; flex-direction: column; align-items: center; justify-content: center;
+	padding: 4px; border-radius: var(--v-r, 10px);
+	background: var(--ft-inset); border: 1px solid var(--ft-border);
+}
+.fttr-app .ft-radar-svg { width: 100%; max-width: 280px; height: auto; display: block; user-select: none; }
+.fttr-app .ft-radar-node { cursor: pointer; transition: opacity .16s ease; }
+.fttr-app .ft-radar-node.is-dim { opacity: .28; }
+.fttr-app .ft-faceplate {
+	display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 6px;
+}
+.fttr-app .ft-sfp {
+	padding: 6px 7px; border-radius: 7px;
+	border: 1px solid var(--ft-border); background: var(--ft-inset);
+	display: flex; flex-direction: column; gap: 2px; min-width: 0;
+	font-size: 10.5px; transition: border-color .15s, background .15s;
+}
+.fttr-app .ft-sfp.is-up {
+	border-color: rgba(45, 206, 137, .48); background: rgba(45, 206, 137, .08); cursor: pointer;
+}
+.fttr-app .ft-sfp.is-warn {
+	border-color: rgba(251, 99, 64, .52); background: rgba(251, 99, 64, .09); cursor: pointer;
+}
+.fttr-app .ft-sfp.is-active {
+	border-color: var(--ft-accent-line); box-shadow: 0 0 0 2px var(--ft-accent-soft);
+}
+.fttr-app .ft-sfp-top { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.fttr-app .ft-sfp-led { width: 6px; height: 6px; border-radius: 50%; background: var(--ft-border-2); flex-shrink: 0; }
+.fttr-app .ft-sfp.is-up .ft-sfp-led { background: var(--ft-good); box-shadow: 0 0 6px var(--ft-good); }
+.fttr-app .ft-sfp.is-warn .ft-sfp-led { background: var(--ft-warn); box-shadow: 0 0 6px var(--ft-warn); }
+.fttr-app .ft-sfp-sub { color: var(--ft-muted); font-family: var(--ft-mono); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 4. Mirror-Axis Bidirectional Equalizer & Ratio Spectrum */
+.fttr-app .ft-eq-svg { width: 100%; height: auto; display: block; max-height: 214px; user-select: none; }
+.fttr-app .ft-eq-bar { transition: opacity .14s ease; cursor: crosshair; }
+.fttr-app .ft-ratio-bar {
+	display: flex; width: 100%; height: 10px; border-radius: 99px;
+	overflow: hidden; background: var(--ft-inset); gap: 2px; margin: 8px 0 4px;
+}
+.fttr-app .ft-ratio-meta {
+	display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap;
+	gap: 8px; font-size: 11.5px; font-family: var(--ft-mono); color: var(--ft-muted);
+}
+
+/* 5. 5-Stage ONU Protocol Stack Pipeline */
+.fttr-app .ft-pipe-list { display: flex; flex-direction: column; gap: 12px; flex: 1 1 auto; }
+.fttr-app .ft-pipe-onu {
+	padding: 10px 12px; border-radius: var(--v-r, 9px);
+	border: 1px solid var(--ft-border); background: var(--ft-inset);
+	display: flex; flex-direction: column; gap: 9px;
+}
+.fttr-app .ft-pipe-onu.is-active { border-color: var(--ft-accent-line); }
+.fttr-app .ft-pipe-head {
+	display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+}
+.fttr-app .ft-pipe-steps {
+	display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+	gap: 6px; position: relative;
+}
+.fttr-app .ft-pipe-step {
+	padding: 7px 8px; border-radius: 7px;
+	border: 1px solid var(--ft-border); background: var(--ft-surface);
+	display: flex; flex-direction: column; gap: 3px; min-width: 0;
+	position: relative; cursor: pointer; transition: border-color .15s;
+}
+.fttr-app .ft-pipe-step:hover { border-color: var(--ft-accent-line); }
+.fttr-app .ft-pipe-step.is-good { border-top: 3px solid var(--ft-good); }
+.fttr-app .ft-pipe-step.is-warn { border-top: 3px solid var(--ft-warn); }
+.fttr-app .ft-pipe-step.is-info { border-top: 3px solid var(--ft-info); }
+.fttr-app .ft-pipe-step.is-muted { border-top: 3px solid var(--ft-border-2); }
+.fttr-app .ft-pipe-step-k { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--ft-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fttr-app .ft-pipe-step-v { font-size: 12px; font-weight: 600; font-family: var(--ft-mono); color: var(--ft-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fttr-app .ft-pipe-step-s { font-size: 10px; color: var(--ft-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
 /* Responsive Breakpoints */
+@media (max-width: 1180px) {
+	.fttr-app .ft-span-5,
+	.fttr-app .ft-span-7,
+	.fttr-app .ft-span-6 { grid-column: span 12; }
+}
 @media (max-width: 1080px) {
 	.fttr-app .ft-viz-grid,
 	.fttr-app .ft-grid-2 { grid-template-columns: minmax(0, 1fr); }
@@ -711,10 +888,14 @@ html[data-argon-mode] .fttr-app .ft-form .cbi-tabmenu { display: flex; flex-wrap
 	.fttr-app .ft-header { flex-direction: column; }
 	.ft-modal .ft-mib-browser { grid-template-columns: minmax(0, 1fr); max-height: none; }
 	.ft-modal .ft-mib-sidebar { max-height: 220px; }
+	.fttr-app .ft-constellation-split { grid-template-columns: minmax(0, 1fr); }
+	.fttr-app .ft-pipe-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 640px) {
 	.fttr-app .ft-viz-donut-layout { grid-template-columns: minmax(0, 1fr); justify-items: center; }
 	.fttr-app .ft-viz-legend { width: 100%; }
-	.fttr-app .ft-ddmi-grid { grid-template-columns: minmax(0, 1fr); }
+	.fttr-app .ft-ddmi-grid,
+	.fttr-app .ft-dial-grid { grid-template-columns: minmax(0, 1fr); }
+	.fttr-app .ft-faceplate { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 	.fttr-app .ft-res-row { grid-template-columns: 96px 1fr 74px; }
 }

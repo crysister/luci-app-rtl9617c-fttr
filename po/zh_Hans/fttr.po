@@ -6289,3 +6289,288 @@ msgstr "—"
 msgid "↓ %s · ↑ %s"
 msgstr "↓ %s · ↑ %s"
 
+
+msgid "live"
+msgstr "实时"
+
+msgid "stable"
+msgstr "稳定"
+
+msgid "Primary OLT Controller"
+msgstr "主光猫 OLT 控制器"
+
+msgid "OLT LASER ACTIVE"
+msgstr "OLT 激光发射中"
+
+msgid "OLT LASER DISABLED"
+msgstr "OLT 激光已关闭"
+
+msgid "Temperature: %s °C · Vcc: %s V"
+msgstr "温度：%s °C · 供电：%s V"
+
+msgid "Laser bias: %s mA · Calibrated: %s"
+msgstr "激光偏流：%s mA · 已校准：%s"
+
+msgid "Loss %s dB"
+msgstr "光衰 %s dB"
+
+msgid "Optical Idle"
+msgstr "光路待机"
+
+msgid "1:%d PLC · %d O5"
+msgstr "1:%d 分光 · %d 台 O5"
+
+msgid "TDMA Standby"
+msgstr "TDMA 待机"
+
+msgid "HIGH RX WARN"
+msgstr "收光偏强告警"
+
+msgid "RX / TX"
+msgstr "收光 / 发光"
+
+msgid "Up %s"
+msgstr "在线 %s"
+
+msgid "ONU RX: %s (%s) · ONU TX: %s"
+msgstr "从网关收光：%s（%s）· 发光：%s"
+
+msgid "Link loss: %s · EqD: %s bits"
+msgstr "链路衰耗：%s · 均衡时延：%s bits"
+
+msgid "Click card to open OMCI / MIB inspector"
+msgstr "点击卡片打开 OMCI / MIB 浏览器"
+
+msgid "No Online Optical Sub-Gateway"
+msgstr "暂无在线从网关"
+
+msgid "Waiting for ONU O5 ranging…"
+msgstr "等待从网关完成 O5 测距上线…"
+
+msgid "G.984 Optimal Window (-25 ~ -8 dBm)"
+msgstr "G.984 理想收光区间（-25 ~ -8 dBm）"
+
+msgid "Zone: %s · Link loss: %s"
+msgstr "光功率区间：%s · 链路衰耗：%s"
+
+msgid "Click to focus this optical link"
+msgstr "点击聚焦该条光路"
+
+msgid "Optical link focus:"
+msgstr "光路聚焦："
+
+msgid "No registered ONUs"
+msgstr "暂无已注册从网关"
+
+msgid "Inspect OMCI / MIB"
+msgstr "查看 OMCI / MIB"
+
+msgid "BOSA Telemetry & FEC"
+msgstr "BOSA 遥测与 FEC"
+
+msgid "Bidirectional WDM Optical Waveguide & Budget Profile"
+msgstr "双向波分光路剖面仪与光功率预算"
+
+msgid "Laser OFF"
+msgstr "激光已关闭"
+
+msgid "High RX Advisory"
+msgstr "收光偏强提醒"
+
+msgid "1490 / 1310 nm Live"
+msgstr "1490 / 1310 nm 实时运行"
+
+msgid "BOSA Temp"
+msgstr "BOSA 温度"
+
+msgid "Source: %s"
+msgstr "数据来源：%s"
+
+msgid "Raw register: %s"
+msgstr "原始寄存器：%s"
+
+msgid "Operating envelope: < 58 °C optimal, > 70 °C warning"
+msgstr "工作包络：< 58 °C 理想，> 70 °C 告警"
+
+msgid "OLT TX Power"
+msgstr "OLT 发光功率"
+
+msgid "Nominal GPON OLT launch corridor: -6 ~ +3 dBm"
+msgstr "GPON OLT 标称发光区间：-6 ~ +3 dBm"
+
+msgid "Tracks laser diode drive current & aging trend"
+msgstr "跟踪激光二极管驱动电流与老化趋势"
+
+msgid "Supply Vcc"
+msgstr "供电电压 Vcc"
+
+msgid "3.30 V ±5% regulated rail (3.135 ~ 3.465 V)"
+msgstr "3.30 V ±5% 稳压轨（3.135 ~ 3.465 V）"
+
+msgid "Calibration Verified"
+msgstr "校准已验证"
+
+msgid "BOSA Laser Precision Dial Cluster"
+msgstr "BOSA 激光器四联精密仪表盘"
+
+msgid "Optical RX: %s (%s)"
+msgstr "接收光功率：%s（%s）"
+
+msgid "Optical TX: %s · Loss: %s"
+msgstr "发射光功率：%s · 光衰：%s"
+
+msgid "Click to cross-filter · Double-click for OMCI/MIB"
+msgstr "单击联动筛选 · 双击查看 OMCI/MIB"
+
+msgid "Standby Slot"
+msgstr "空闲槽位"
+
+msgid "No optical sub-gateway currently bound to this PON slot."
+msgstr "当前 PON 槽位未绑定在线从网关。"
+
+msgid "16-Slot Polar Optical Constellation & Port Faceplate"
+msgstr "16 槽位极坐标光功率星图与光口面板"
+
+msgid "%d / %d O5 active"
+msgstr "%d / %d 台 O5 在线"
+
+msgid "Center = Strong/High RX · Green Ring = Optimal (-8 ~ -25 dBm)"
+msgstr "越靠圆心收光越强 · 绿色环带为最佳区间（-8 ~ -25 dBm）"
+
+msgid "Click any active slot or radar node to cross-filter; double-click to inspect OMCI/MIB."
+msgstr "单击在线槽位或雷达节点联动筛选，双击打开 OMCI/MIB 详情。"
+
+msgid "Pulse Sample · %s"
+msgstr "脉冲采样 · %s"
+
+msgid "Downstream ↓ (OLT→ONU): %s"
+msgstr "下行 ↓（OLT→ONU）：%s"
+
+msgid "Upstream ↑ (ONU→OLT): %s"
+msgstr "上行 ↑（ONU→OLT）：%s"
+
+msgid "Mirror-Axis Bidirectional Pulse Equalizer"
+msgstr "镜像双轴实时脉冲频谱仪"
+
+msgid "ONU 5-Stage Protocol Lifecycle Pipeline"
+msgstr "从网关 5 阶段协议栈流水线"
+
+msgid "Connect an FTTR optical sub-gateway to inspect its real-time Optical → OMCI → GEM → Offload → TR-069 pipeline."
+msgstr "接入 FTTR 从网关后，可实时查看 物理光路 → OMCI → GEM → 硬件卸载 → TR-069 全链路状态。"
+
+msgid "Engine ON"
+msgstr "加速引擎已挂载"
+
+msgid "L2 Software"
+msgstr "L2 软件转发"
+
+msgid "PE %d cores"
+msgstr "PE %d 核运行"
+
+msgid "Bridged"
+msgstr "桥接模式"
+
+msgid "Optical"
+msgstr "物理光路"
+
+msgid "State: %s · RX: %s · TX: %s"
+msgstr "状态：%s · 收光：%s · 发光：%s"
+
+msgid "Equalization delay: %s bits"
+msgstr "均衡时延：%s bits"
+
+msgid "Click to open OMCI/MIB details"
+msgstr "点击打开 OMCI/MIB 详情"
+
+msgid "OMCI / FEC"
+msgstr "OMCI / FEC"
+
+msgid "%d uncorr"
+msgstr "%d 不可纠"
+
+msgid "0 FEC err"
+msgstr "0 纠错异常"
+
+msgid "OMCC Version: %s · Identity current: %s"
+msgstr "OMCC 版本：%s · 标识已刷新：%s"
+
+msgid "FEC corrected: %d · uncorrectable: %d"
+msgstr "FEC 已纠错：%d · 不可纠：%d"
+
+msgid "Click to browse full OMCI MIB"
+msgstr "点击浏览完整 OMCI MIB 树"
+
+msgid "GEM / Bridge"
+msgstr "GEM / 桥接"
+
+msgid "Interface: %s · Bridge: %s"
+msgstr "接口：%s · 网桥：%s"
+
+msgid "GEM port: %s · VLAN: %s · Verified: %s"
+msgstr "GEM 端口：%s · VLAN：%s · 已校验：%s"
+
+msgid "Engine attached: %s · Routed: %s · Bridged: %s"
+msgstr "引擎挂载：%s · 路由加速：%s · 桥接加速：%s"
+
+msgid "Click to open Hardware Offload view"
+msgstr "点击前往硬件卸载视图"
+
+msgid "TR-069 / Biz"
+msgstr "TR-069 / 业务"
+
+msgid "CWMP ID: %s · State: %s"
+msgstr "CWMP ID：%s · 状态：%s"
+
+msgid "Business phase: %s (gen %s)"
+msgstr "业务阶段：%s（代次 %s）"
+
+msgid "Click to open Devices & Sync Hub"
+msgstr "点击前往设备与同步中心"
+
+msgid "HW %s · Up %s"
+msgstr "硬件 %s · 在线 %s"
+
+msgid "%d tracked"
+msgstr "跟踪 %d 台"
+
+msgid "Click any stage tile to jump directly to OMCI MIB, Hardware Offload, or CWMP Sync."
+msgstr "点击任意阶段卡片可直接跳转 OMCI MIB、硬件卸载或 CWMP 同步页。"
+
+msgid "Optical Instrument Deck"
+msgstr "光路仪器工作台"
+
+msgid "RTL9617C Offload"
+msgstr "RTL9617C 硬件卸载"
+
+msgid "PE %d cores · %s"
+msgstr "PE %d 核 · %s"
+
+msgid "Provisioning & ACS"
+msgstr "配置下发与 ACS"
+
+msgid "Mode %s · %d devices"
+msgstr "模式 %s · %d 台设备"
+
+msgid "Controller BOSA"
+msgstr "主控 BOSA 光模块"
+
+msgid "%d/%d bridged"
+msgstr "已桥接 %d/%d 口"
+
+msgid "Live PON Pulse"
+msgstr "PON 实时脉冲速率"
+
+msgid "RTL9617C / Tianyi TYFZA1 · Optical Instrument Deck"
+msgstr "RTL9617C / 天翼 TYFZA1 · FTTR 光路仪器驾驶舱"
+
+msgid "FTTR Controller · Optical Instrument Deck"
+msgstr "FTTR 控制器 · 光路仪器驾驶舱"
+
+msgid "Bidirectional 1490/1310 nm WDM fiber profile, BOSA precision arc gauges, 16-slot polar optical constellation, mirror pulse equalizer, and 5-stage ONU lifecycle."
+msgstr "双向 1490/1310 nm 波分光路剖面、BOSA 四联精密仪表盘、16 槽位极坐标光功率星图、镜像双轴脉冲频谱与 5 阶段协议栈流水线。"
+
+msgid "Bidirectional WDM optical waveguide profile, BOSA precision arc gauges, 16-slot polar constellation radar, and real-time ONU lifecycle diagnostics."
+msgstr "双向波分光路剖面、BOSA 精密弧形仪表、16 槽位极坐标光功率雷达与从网关实时协议栈诊断。"
+
+msgid "FTTR Optical Cockpit"
+msgstr "FTTR 光网仪器驾驶舱"

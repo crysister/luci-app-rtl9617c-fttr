@@ -6284,3 +6284,288 @@ msgstr ""
 msgid "↓ %s · ↑ %s"
 msgstr ""
 
+
+msgid "live"
+msgstr ""
+
+msgid "stable"
+msgstr ""
+
+msgid "Primary OLT Controller"
+msgstr ""
+
+msgid "OLT LASER ACTIVE"
+msgstr ""
+
+msgid "OLT LASER DISABLED"
+msgstr ""
+
+msgid "Temperature: %s °C · Vcc: %s V"
+msgstr ""
+
+msgid "Laser bias: %s mA · Calibrated: %s"
+msgstr ""
+
+msgid "Loss %s dB"
+msgstr ""
+
+msgid "Optical Idle"
+msgstr ""
+
+msgid "1:%d PLC · %d O5"
+msgstr ""
+
+msgid "TDMA Standby"
+msgstr ""
+
+msgid "HIGH RX WARN"
+msgstr ""
+
+msgid "RX / TX"
+msgstr ""
+
+msgid "Up %s"
+msgstr ""
+
+msgid "ONU RX: %s (%s) · ONU TX: %s"
+msgstr ""
+
+msgid "Link loss: %s · EqD: %s bits"
+msgstr ""
+
+msgid "Click card to open OMCI / MIB inspector"
+msgstr ""
+
+msgid "No Online Optical Sub-Gateway"
+msgstr ""
+
+msgid "Waiting for ONU O5 ranging…"
+msgstr ""
+
+msgid "G.984 Optimal Window (-25 ~ -8 dBm)"
+msgstr ""
+
+msgid "Zone: %s · Link loss: %s"
+msgstr ""
+
+msgid "Click to focus this optical link"
+msgstr ""
+
+msgid "Optical link focus:"
+msgstr ""
+
+msgid "No registered ONUs"
+msgstr ""
+
+msgid "Inspect OMCI / MIB"
+msgstr ""
+
+msgid "BOSA Telemetry & FEC"
+msgstr ""
+
+msgid "Bidirectional WDM Optical Waveguide & Budget Profile"
+msgstr ""
+
+msgid "Laser OFF"
+msgstr ""
+
+msgid "High RX Advisory"
+msgstr ""
+
+msgid "1490 / 1310 nm Live"
+msgstr ""
+
+msgid "BOSA Temp"
+msgstr ""
+
+msgid "Source: %s"
+msgstr ""
+
+msgid "Raw register: %s"
+msgstr ""
+
+msgid "Operating envelope: < 58 °C optimal, > 70 °C warning"
+msgstr ""
+
+msgid "OLT TX Power"
+msgstr ""
+
+msgid "Nominal GPON OLT launch corridor: -6 ~ +3 dBm"
+msgstr ""
+
+msgid "Tracks laser diode drive current & aging trend"
+msgstr ""
+
+msgid "Supply Vcc"
+msgstr ""
+
+msgid "3.30 V ±5% regulated rail (3.135 ~ 3.465 V)"
+msgstr ""
+
+msgid "Calibration Verified"
+msgstr ""
+
+msgid "BOSA Laser Precision Dial Cluster"
+msgstr ""
+
+msgid "Optical RX: %s (%s)"
+msgstr ""
+
+msgid "Optical TX: %s · Loss: %s"
+msgstr ""
+
+msgid "Click to cross-filter · Double-click for OMCI/MIB"
+msgstr ""
+
+msgid "Standby Slot"
+msgstr ""
+
+msgid "No optical sub-gateway currently bound to this PON slot."
+msgstr ""
+
+msgid "16-Slot Polar Optical Constellation & Port Faceplate"
+msgstr ""
+
+msgid "%d / %d O5 active"
+msgstr ""
+
+msgid "Center = Strong/High RX · Green Ring = Optimal (-8 ~ -25 dBm)"
+msgstr ""
+
+msgid "Click any active slot or radar node to cross-filter; double-click to inspect OMCI/MIB."
+msgstr ""
+
+msgid "Pulse Sample · %s"
+msgstr ""
+
+msgid "Downstream ↓ (OLT→ONU): %s"
+msgstr ""
+
+msgid "Upstream ↑ (ONU→OLT): %s"
+msgstr ""
+
+msgid "Mirror-Axis Bidirectional Pulse Equalizer"
+msgstr ""
+
+msgid "ONU 5-Stage Protocol Lifecycle Pipeline"
+msgstr ""
+
+msgid "Connect an FTTR optical sub-gateway to inspect its real-time Optical → OMCI → GEM → Offload → TR-069 pipeline."
+msgstr ""
+
+msgid "Engine ON"
+msgstr ""
+
+msgid "L2 Software"
+msgstr ""
+
+msgid "PE %d cores"
+msgstr ""
+
+msgid "Bridged"
+msgstr ""
+
+msgid "Optical"
+msgstr ""
+
+msgid "State: %s · RX: %s · TX: %s"
+msgstr ""
+
+msgid "Equalization delay: %s bits"
+msgstr ""
+
+msgid "Click to open OMCI/MIB details"
+msgstr ""
+
+msgid "OMCI / FEC"
+msgstr ""
+
+msgid "%d uncorr"
+msgstr ""
+
+msgid "0 FEC err"
+msgstr ""
+
+msgid "OMCC Version: %s · Identity current: %s"
+msgstr ""
+
+msgid "FEC corrected: %d · uncorrectable: %d"
+msgstr ""
+
+msgid "Click to browse full OMCI MIB"
+msgstr ""
+
+msgid "GEM / Bridge"
+msgstr ""
+
+msgid "Interface: %s · Bridge: %s"
+msgstr ""
+
+msgid "GEM port: %s · VLAN: %s · Verified: %s"
+msgstr ""
+
+msgid "Engine attached: %s · Routed: %s · Bridged: %s"
+msgstr ""
+
+msgid "Click to open Hardware Offload view"
+msgstr ""
+
+msgid "TR-069 / Biz"
+msgstr ""
+
+msgid "CWMP ID: %s · State: %s"
+msgstr ""
+
+msgid "Business phase: %s (gen %s)"
+msgstr ""
+
+msgid "Click to open Devices & Sync Hub"
+msgstr ""
+
+msgid "HW %s · Up %s"
+msgstr ""
+
+msgid "%d tracked"
+msgstr ""
+
+msgid "Click any stage tile to jump directly to OMCI MIB, Hardware Offload, or CWMP Sync."
+msgstr ""
+
+msgid "Optical Instrument Deck"
+msgstr ""
+
+msgid "RTL9617C Offload"
+msgstr ""
+
+msgid "PE %d cores · %s"
+msgstr ""
+
+msgid "Provisioning & ACS"
+msgstr ""
+
+msgid "Mode %s · %d devices"
+msgstr ""
+
+msgid "Controller BOSA"
+msgstr ""
+
+msgid "%d/%d bridged"
+msgstr ""
+
+msgid "Live PON Pulse"
+msgstr ""
+
+msgid "RTL9617C / Tianyi TYFZA1 · Optical Instrument Deck"
+msgstr ""
+
+msgid "FTTR Controller · Optical Instrument Deck"
+msgstr ""
+
+msgid "Bidirectional 1490/1310 nm WDM fiber profile, BOSA precision arc gauges, 16-slot polar optical constellation, mirror pulse equalizer, and 5-stage ONU lifecycle."
+msgstr ""
+
+msgid "Bidirectional WDM optical waveguide profile, BOSA precision arc gauges, 16-slot polar constellation radar, and real-time ONU lifecycle diagnostics."
+msgstr ""
+
+msgid "FTTR Optical Cockpit"
+msgstr ""
