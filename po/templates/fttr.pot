@@ -6677,3 +6677,126 @@ msgstr ""
 
 msgid "FTTR Downstream Bridge"
 msgstr ""
+
+msgid "An error occurred while saving the form:"
+msgstr ""
+
+msgid "Autostart Disabled"
+msgstr ""
+
+msgid "Autostart Enabled"
+msgstr ""
+
+msgid "Click to enable and start FTTR subsystem"
+msgstr ""
+
+msgid "Click to stop FTTR subsystem and remove fttr0–fttr16 from br-lan"
+msgstr ""
+
+msgid "Controller daemon (fttrd) is stopped"
+msgstr ""
+
+msgid "Devices & Sync Hub"
+msgstr ""
+
+msgid "Disable & Clean Up"
+msgstr ""
+
+msgid "Disable FTTR Subsystem"
+msgstr ""
+
+msgid "Disabling stops fttrd, powers down the optical laser, removes fttr0–fttr16 from br-lan, and disables startup on boot."
+msgstr ""
+
+msgid "Dismiss"
+msgstr ""
+
+msgid "Enable & Start FTTR Subsystem"
+msgstr ""
+
+msgid "Enabling autostart, initializing optical transceiver, and attaching downstream ports…"
+msgstr ""
+
+msgid "FTTR Master: OFF"
+msgstr ""
+
+msgid "FTTR Master: ON"
+msgstr ""
+
+msgid "FTTR Running (No Autostart)"
+msgstr ""
+
+msgid "FTTR Subsystem Master Switch"
+msgstr ""
+
+msgid "FTTR Subsystem is Disabled"
+msgstr ""
+
+msgid "FTTR interfaces (fttr0–fttr16) have been detached and cleared from br-lan"
+msgstr ""
+
+msgid "FTTR subsystem is currently disabled and fttr0–fttr16 have been removed from br-lan. You may still edit UCI settings below, or enable the master switch to resume operation."
+msgstr ""
+
+msgid "FTTR subsystem is now disabled and fttr0–fttr16 have been removed from br-lan."
+msgstr ""
+
+msgid "FTTR subsystem is now enabled and running."
+msgstr ""
+
+msgid "FTTR · Optical & Hardware"
+msgstr ""
+
+msgid "FTTR · Optical Topology"
+msgstr ""
+
+msgid "Failed to switch FTTR subsystem: %s"
+msgstr ""
+
+msgid "Interactive optical topology graph, sub-gateway links, and attached client explorer."
+msgstr ""
+
+msgid "OLT optical transceiver laser is powered down"
+msgstr ""
+
+msgid "Optical & Hardware"
+msgstr ""
+
+msgid "Optical transceiver controls, RTL9617C hardware offload, optical calibration, and FPGA diagnostics."
+msgstr ""
+
+msgid "RTL9617C / Tianyi TYFZA1 · Optical & Hardware"
+msgstr ""
+
+msgid "RTL9617C / Tianyi TYFZA1 · Optical Topology"
+msgstr ""
+
+msgid "Save error"
+msgstr ""
+
+msgid "Starting FTTR Subsystem"
+msgstr ""
+
+msgid "Stopping FTTR Subsystem"
+msgstr ""
+
+msgid "Stopping fttrd, shutting down optical laser, and removing fttr0–fttr16 from br-lan…"
+msgstr ""
+
+msgid "Sub-gateway inventory, TR-069 CWMP synchronization, and OMCI diagnostics."
+msgstr ""
+
+msgid "Subsystem Disabled"
+msgstr ""
+
+msgid "Subsystem disabled (br-lan cleared)"
+msgstr ""
+
+msgid "The FTTR Micro-OLT subsystem is currently turned off. Optical transmission and sub-gateway bridging are inactive."
+msgstr ""
+
+msgid "Turning off the FTTR master switch will stop the fttrd controller, power off the OLT optical laser, disconnect all optical sub-gateways, remove fttr0–fttr16 from br-lan, and disable automatic startup on boot."
+msgstr ""
+
+msgid "FTTR Sub-Gateways (%d ports)"
+msgstr ""

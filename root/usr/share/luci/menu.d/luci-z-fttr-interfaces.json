@@ -1,0 +1,11 @@
+{
+	"admin/network/network": {
+		"action": {
+			"type": "view",
+			"path": "fttr/interfaces_wrapper"
+		},
+		"depends": {
+			"acl": [ "luci-mod-network-config" ]
+		}
+	}
+}

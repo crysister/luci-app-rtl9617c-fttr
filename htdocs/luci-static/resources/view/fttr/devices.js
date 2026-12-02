@@ -123,6 +123,7 @@ function renderBridgeCard(title, obj, kind) {
 return view.extend({
 	load: function() {
 		return Promise.all([
+			fttr.getServiceState(),
 			fttr.api.getPlatformInfo().catch(function() { return null; }),
 			fttr.api.getCapabilities().catch(function() { return null; }),
 			fttr.api.getSync().catch(function() { return null; }),
@@ -133,9 +134,29 @@ return view.extend({
 
 	render: function(initial) {
 		fttr.ensureCss();
-		var platform = initial[0];
-		var caps = initial[1];
+		var svcState = initial[0] || { known: false, enabled: true, running: true };
+		var platform = initial[1];
+		var caps = initial[2];
 		var isTyfza1 = platform && platform.platform_id === 'tianyi-tyfza1';
+
+		if (svcState.known && !svcState.running) {
+			return fttr.setupLivePage(
+				_('Devices & Sync Hub'),
+				_('Sub-gateway inventory, TR-069 CWMP synchronization, and OMCI diagnostics.'),
+				fttr.renderStoppedPanel(svcState, function() { window.location.reload(); }),
+				null,
+				null,
+				{
+					eyebrow: isTyfza1 ? _('RTL9617C / Tianyi TYFZA1 · Devices & Sync') : _('FTTR · Devices & Sync'),
+					extraControls: [
+						function() {
+							return fttr.createMasterSwitch(svcState, { onDone: function() { window.location.reload(); } });
+						}
+					]
+				}
+			);
+		}
+
 		var showHl202 = Boolean(caps && caps.pages && caps.pages.hl202);
 		var tip = fttr.createTooltip();
 
@@ -277,14 +298,14 @@ return view.extend({
 				syncData.error ? E('div', { class: 'ft-alert is-danger' }, [String(syncData.error)]) : null,
 				E('div', { class: 'ft-toolbar' }, [
 					targetSel,
-					E('button', { type: 'button', class: 'btn cbi-button cbi-button-action', disabled: !canWrite, click: function() { runSync('plan', targetSel.value, _('Planning sync')); } }, [_('Plan Differences')]),
-					E('button', { type: 'button', class: 'btn cbi-button cbi-button-apply', disabled: !canWrite || !syncData.enabled, click: function() { runSync('apply', targetSel.value, _('Applying differences')); } }, [_('Apply Differences')]),
-					E('button', { type: 'button', class: 'btn cbi-button', disabled: !canWrite || !syncData.enabled, click: function() { runSync('reconcile', targetSel.value, _('Reconciling devices')); } }, [_('Reconcile')]),
-					E('button', { type: 'button', class: 'btn cbi-button', disabled: !canWrite, click: function() { runSync('retry', targetSel.value, _('Retrying pending tasks')); } }, [_('Retry Pending')])
+					E('button', { type: 'button', class: 'btn cbi-button cbi-button-action', disabled: !canWrite ? '' : null, click: function() { runSync('plan', targetSel.value, _('Planning sync')); } }, [_('Plan Differences')]),
+					E('button', { type: 'button', class: 'btn cbi-button cbi-button-apply', disabled: (!canWrite || !syncData.enabled) ? '' : null, click: function() { runSync('apply', targetSel.value, _('Applying differences')); } }, [_('Apply Differences')]),
+					E('button', { type: 'button', class: 'btn cbi-button', disabled: (!canWrite || !syncData.enabled) ? '' : null, click: function() { runSync('reconcile', targetSel.value, _('Reconciling devices')); } }, [_('Reconcile')]),
+					E('button', { type: 'button', class: 'btn cbi-button', disabled: !canWrite ? '' : null, click: function() { runSync('retry', targetSel.value, _('Retrying pending tasks')); } }, [_('Retry Pending')])
 				]),
 				E('div', { class: 'ft-toolbar', style: 'margin-bottom:0' }, [
-					E('button', { type: 'button', class: 'btn cbi-button', disabled: !canWrite, click: function() { runSync('management_plan', 'all', _('Planning management network')); } }, [_('Plan Management Network')]),
-					E('button', { type: 'button', class: 'btn cbi-button cbi-button-positive', disabled: !canWrite, click: function() { runSync('management_apply', 'all', _('Applying management network')); } }, [_('Apply Management Network')]),
+					E('button', { type: 'button', class: 'btn cbi-button', disabled: !canWrite ? '' : null, click: function() { runSync('management_plan', 'all', _('Planning management network')); } }, [_('Plan Management Network')]),
+					E('button', { type: 'button', class: 'btn cbi-button cbi-button-positive', disabled: !canWrite ? '' : null, click: function() { runSync('management_apply', 'all', _('Applying management network')); } }, [_('Apply Management Network')]),
 					feedbackEl
 				])
 			]);
@@ -363,7 +384,7 @@ return view.extend({
 								E('button', {
 									type: 'button',
 									class: 'btn cbi-button cbi-button-positive ft-btn-sm',
-									disabled: !canWrite,
+									disabled: !canWrite ? '' : null,
 									click: function() { runSync('management_apply', 'all', _('Authorizing management settings')); }
 								}, [_('Authorize and apply management settings')]),
 								E('span', { class: 'ft-note', style: 'margin:0' }, [_('Authorizes recovery of child ACS settings after management drift or service restart.')])
@@ -402,13 +423,13 @@ return view.extend({
 								E('button', {
 									type: 'button',
 									class: 'btn cbi-button cbi-button-apply ft-btn-sm',
-									disabled: !canWrite || opActive || !syncData.enabled || !bizEn,
+									disabled: (!canWrite || opActive || !syncData.enabled || !bizEn) ? '' : null,
 									click: function() { runSync('apply', dev.device, _('Syncing %s').format(dev.name || dev.device)); }
 								}, [_('Sync Now')]),
 								E('button', {
 									type: 'button',
 									class: 'btn cbi-button ft-btn-sm',
-									disabled: !canWrite,
+									disabled: !canWrite ? '' : null,
 									click: function() { confirmResetDevice(dev); }
 								}, [_('Reset State')]),
 								liveOnu ? E('button', {
@@ -450,7 +471,7 @@ return view.extend({
 			{
 				eyebrow: isTyfza1 ? _('RTL9617C / Tianyi TYFZA1 · Devices & Sync') : _('FTTR · Devices & Sync'),
 				interval: 4,
-				initialData: { sync: initial[2], status: initial[3], check: initial[4] },
+				initialData: { sync: initial[3], status: initial[4], check: initial[5] },
 				fetcher: function() {
 					return Promise.all([
 						fttr.api.getSync(),

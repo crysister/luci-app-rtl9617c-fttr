@@ -51,7 +51,7 @@ function createHl202Panel() {
 			var setPwBtn = E('button', {
 				type: 'button',
 				class: 'btn cbi-button cbi-button-action ft-btn-sm',
-				disabled: !L.hasViewPermission(),
+				disabled: !L.hasViewPermission() ? '' : null,
 				click: function() {
 					var val = pwInp.value || '';
 					if (!val) { rowMsg.textContent = _('Enter a non-empty password.'); return; }
@@ -71,7 +71,7 @@ function createHl202Panel() {
 			var toggleBtn = E('button', {
 				type: 'button',
 				class: 'btn cbi-button ft-btn-sm ' + (isAct ? '' : 'cbi-button-apply'),
-				disabled: !L.hasViewPermission(),
+				disabled: !L.hasViewPermission() ? '' : null,
 				click: function() {
 					var nextAct = !isAct;
 					toggleBtn.disabled = true;

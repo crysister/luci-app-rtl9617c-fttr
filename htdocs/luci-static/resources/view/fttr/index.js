@@ -581,7 +581,7 @@ function buildOpticalBudgetMatrixCard(status, platform, opts) {
 			var pill = E('button', {
 				type: 'button',
 				class: 'ft-ob-slot-led' + toneCls + selCls,
-				disabled: !it,
+				disabled: !it ? '' : null,
 				click: it ? function() { onSelectSn(it.raw.serial_number); } : null,
 				dblclick: it ? function() { mib.showOnuDetails(it.raw, 'basic'); } : null
 			}, [
@@ -1119,9 +1119,10 @@ function buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, onSele
  * ========================================================================= */
 return view.extend({
 	load: function() {
-		/* Keep first-paint critical path minimal: cached platform info + fast get_status only.
+		/* Keep first-paint critical path minimal: service state (~3ms) + cached platform info + fast get_status.
 		 * Slow/secondary RPCs (optical_status ~3s, RTL9617C offload, netdevs) hydrate post-paint. */
 		return Promise.all([
+			fttr.getServiceState(),
 			fttr.api.getPlatformInfo().catch(function() { return null; }),
 			fttr.api.getStatus().catch(function() { return null; })
 		]);
@@ -1129,8 +1130,44 @@ return view.extend({
 
 	render: function(initial) {
 		fttr.ensureCss();
-		var platform = initial[0];
+		var svcState = initial[0] || { known: false, enabled: true, running: true };
+		var platform = initial[1];
 		var isTyfza1 = platform && platform.platform_id === 'tianyi-tyfza1';
+		var eyebrow = isTyfza1
+			? _('RTL9617C / Tianyi TYFZA1 · Optical Instrument Deck')
+			: _('FTTR Controller · Optical Instrument Deck');
+		var subtitle = isTyfza1
+			? _('Multi-branch optical power budget matrix, BOSA precision arc gauges, mirror pulse equalizer, and 5-stage ONU lifecycle.')
+			: _('Multi-branch optical power budget matrix, BOSA precision arc gauges, mirror pulse equalizer, and real-time ONU lifecycle diagnostics.');
+
+		if (svcState.known && !svcState.running) {
+			var stoppedMount = E('div', {}, [
+				fttr.renderStoppedPanel(svcState, function() { window.location.reload(); })
+			]);
+			return fttr.setupLivePage(
+				_('FTTR Optical Cockpit'),
+				subtitle,
+				stoppedMount,
+				function(st) {
+					if (st && st.running) window.location.reload();
+				},
+				null,
+				{
+					eyebrow: eyebrow,
+					interval: 5,
+					fetcher: function() { return fttr.getServiceState(); },
+					initialData: svcState,
+					extraControls: [
+						function() {
+							return fttr.createMasterSwitch(svcState, {
+								onDone: function() { window.location.reload(); }
+							});
+						}
+					]
+				}
+			);
+		}
+
 		var tip = fttr.createTooltip();
 
 		var activeTab = 'deck';
@@ -1195,7 +1232,7 @@ return view.extend({
 		var portsMount = E('div', {});
 		var offloadMount = E('div', {});
 		var latestPayload = {
-			status: initial[1] || {},
+			status: initial[2] || {},
 			optical: null,
 			ponStatus: null,
 			peStatus: null,
@@ -1490,13 +1527,6 @@ return view.extend({
 			});
 		}
 
-		var eyebrow = isTyfza1
-			? _('RTL9617C / Tianyi TYFZA1 · Optical Instrument Deck')
-			: _('FTTR Controller · Optical Instrument Deck');
-		var subtitle = isTyfza1
-			? _('Multi-branch optical power budget matrix, BOSA precision arc gauges, mirror pulse equalizer, and 5-stage ONU lifecycle.')
-			: _('Multi-branch optical power budget matrix, BOSA precision arc gauges, mirror pulse equalizer, and real-time ONU lifecycle diagnostics.');
-
 		pageRoot = fttr.setupLivePage(
 			_('FTTR Optical Cockpit'),
 			subtitle,
@@ -1512,6 +1542,11 @@ return view.extend({
 				fetcher: fetchAll,
 				initialData: latestPayload,
 				extraControls: [
+					function() {
+						return fttr.createMasterSwitch(svcState, {
+							onDone: function() { window.location.reload(); }
+						});
+					},
 					function() {
 						return E('a', {
 							class: 'btn cbi-button cbi-button-action',

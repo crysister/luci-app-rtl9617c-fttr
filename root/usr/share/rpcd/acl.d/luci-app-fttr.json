@@ -32,6 +32,9 @@
 				],
 				"luci.rtl9617c-pon": [
 					"status"
+				],
+				"rc": [
+					"list"
 				]
 			},
 			"uci": [
@@ -51,6 +54,9 @@
 					"select_calibration",
 					"save_calibration",
 					"apply_calibration"
+				],
+				"rc": [
+					"init"
 				]
 			},
 			"uci": [
