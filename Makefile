@@ -1,14 +1,14 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-fttr
-PKG_VERSION:=2.0.1
+PKG_VERSION:=3.0.0
 PKG_RELEASE:=1
 PKG_LICENSE:=Apache-2.0
 PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)
 
-LUCI_TITLE:=RTL9617C / FTTR Visual Cockpit & Management Interface
+LUCI_TITLE:=RTL9617C / FTTR Control Center & Visual Cockpit
 LUCI_DEPENDS:=+luci-base +rpcd +openwrt-fttr
-LUCI_DESCRIPTION:=Data-visualization-first native LuCI cockpit for FTTR OLT controllers, interactive SVG optical topology, optical diagnostics, RTL9617C L3FE/PE offload, OMCI/MIB inspection, and CWMP sync.
+LUCI_DESCRIPTION:=Re-architected 5-pillar zero-build native LuCI FTTR Control Center with live SVG data visualization, interactive optical topology, unified CWMP/OMCI sync & HL202 hub, hardware offload/calibration/FPGA diagnostics, and full UCI configuration with repair.
 LUCI_MAINTAINER:=crysister
 LUCI_PKGARCH:=all
 # Preserve modern JS and CSS custom properties / responsive grid rules.

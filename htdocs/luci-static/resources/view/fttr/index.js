@@ -772,8 +772,6 @@ return view.extend({
 		var cachedTopo = { snapshotId: null, clientsByOnu: {}, totalClients: 0 };
 
 		var opticalCtrl = widgets.createOpticalControl(platform);
-		var fpgaPanel = (platform && platform.operations && platform.operations.fpga_diagnostics)
-			? widgets.createFpgaSampler(platform) : null;
 
 		var kpiMount = E('div', { class: 'ft-grid' });
 		var tabsMount = E('div', {});
@@ -781,7 +779,6 @@ return view.extend({
 		var studioMount = E('div', {});
 		var portsMount = E('div', {});
 		var offloadMount = E('div', {});
-		var fpgaMount = E('div', {}, fpgaPanel ? [fpgaPanel] : []);
 		var latestPayload = null;
 
 		function refreshTopologyClients(topo) {
@@ -867,7 +864,6 @@ return view.extend({
 			studioMount.style.display = id === 'studio' ? '' : 'none';
 			portsMount.style.display = id === 'ports' ? '' : 'none';
 			offloadMount.style.display = id === 'offload' ? '' : 'none';
-			fpgaMount.style.display = id === 'fpga' ? '' : 'none';
 			if (latestPayload) renderTabs(latestPayload);
 		}
 
@@ -878,7 +874,6 @@ return view.extend({
 				['ports', _('Sub-Gateways & Ports')]
 			];
 			if (showOffload) defs.push(['offload', _('RTL9617C Offload & PE')]);
-			if (fpgaPanel) defs.push(['fpga', _('FPGA Diagnostics')]);
 
 			tabsMount.replaceChildren(E('div', { class: 'ft-tabs' }, defs.map(function(d) {
 				return E('button', {
@@ -1038,10 +1033,10 @@ return view.extend({
 				])
 			);
 
-			offloadMount.replaceChildren(widgets.renderRtl9617cOffload(ponStatus, peStatus, tip));
+			offloadMount.replaceChildren(widgets.renderRtl9617cOffload(ponStatus, peStatus));
 		}
 
-		var liveMount = E('div', {}, [kpiMount, tabsMount, filterMount, studioMount, portsMount, offloadMount, fpgaMount]);
+		var liveMount = E('div', {}, [kpiMount, tabsMount, filterMount, studioMount, portsMount, offloadMount]);
 		switchTab('studio');
 
 		var initialData = {
@@ -1110,7 +1105,13 @@ return view.extend({
 						return E('a', {
 							class: 'btn cbi-button cbi-button-action',
 							href: L.url('admin', 'network', 'fttr', 'topology')
-						}, [_('Interactive Topology') + ' →']);
+						}, [_('Optical Topology') + ' →']);
+					},
+					function() {
+						return E('a', {
+							class: 'btn cbi-button',
+							href: L.url('admin', 'network', 'fttr', 'hardware') + '#calibration'
+						}, [_('Optical Calibration')]);
 					}
 				]
 			}

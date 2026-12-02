@@ -1,7 +1,7 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
-"Project-Id-Version: luci-app-fttr 2.0.1\n"
+"Project-Id-Version: luci-app-fttr 3.0.0\n"
 "MIME-Version: 1.0\n"
 "Content-Transfer-Encoding: 8bit\n"
 
@@ -9,6 +9,9 @@ msgid "# Enter shell commands to execute on the selected sub-gateway (Ctrl + Ent
 msgstr ""
 
 msgid "# Waiting for commands..."
+msgstr ""
+
+msgid "%d / %d optical slots active"
 msgstr ""
 
 msgid "%d / %d ports attached"
@@ -38,6 +41,12 @@ msgstr ""
 msgid "%d active flows"
 msgstr ""
 
+msgid "%d bound"
+msgstr ""
+
+msgid "%d bound flows"
+msgstr ""
+
 msgid "%d clients"
 msgstr ""
 
@@ -51,6 +60,9 @@ msgid "%d days"
 msgstr ""
 
 msgid "%d days ago"
+msgstr ""
+
+msgid "%d detected"
 msgstr ""
 
 msgid "%d entries"
@@ -236,6 +248,9 @@ msgstr ""
 msgid "ACS Connection Request"
 msgstr ""
 
+msgid "ACS Connection Request: "
+msgstr ""
+
 msgid "ACS Redirect Rules"
 msgstr ""
 
@@ -252,6 +267,9 @@ msgid "ACS redirect rules (FTTR ONUs)"
 msgstr ""
 
 msgid "ACS: %s · MQTT: %s"
+msgstr ""
+
+msgid "ADC Polynomial Coefficients (0x40 ~ 0x5F)"
 msgstr ""
 
 msgid "ADC diagnostic polynomial conversion coefficients (offsets %s)"
@@ -278,6 +296,9 @@ msgstr ""
 msgid "Access mode"
 msgstr ""
 
+msgid "Account"
+msgstr ""
+
 msgid "Account data is unavailable."
 msgstr ""
 
@@ -290,10 +311,16 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
+msgid "Active / Candidate Calibration Parameters"
+msgstr ""
+
 msgid "Active Board"
 msgstr ""
 
 msgid "Active Bound Hardware Flows"
+msgstr ""
+
+msgid "Active Hardware Offload Flows (PPE FOE Bound)"
 msgstr ""
 
 msgid "Active Hardware Platform"
@@ -336,6 +363,9 @@ msgid "Active ports: %s"
 msgstr ""
 
 msgid "Active redirect rules (%d)"
+msgstr ""
+
+msgid "Active redirect rules (%d) & nftables"
 msgstr ""
 
 msgid "Active rules"
@@ -416,6 +446,9 @@ msgstr ""
 msgid "All FTTR ports aggregate"
 msgstr ""
 
+msgid "All ONU slots"
+msgstr ""
+
 msgid "All available"
 msgstr ""
 
@@ -425,7 +458,13 @@ msgstr ""
 msgid "All devices"
 msgstr ""
 
+msgid "All enrolled devices"
+msgstr ""
+
 msgid "All listed VLANs share one management bridge and DHCP pool. Retain an existing listed management VLAN; the first VLAN is the fallback."
+msgstr ""
+
+msgid "All online FTTR ONUs"
 msgstr ""
 
 msgid "All online FTTR ONUs (fttrN / br-tr069)"
@@ -488,6 +527,9 @@ msgstr ""
 msgid "Apply Management Network"
 msgstr ""
 
+msgid "Apply Selected Calibration"
+msgstr ""
+
 msgid "Apply differences"
 msgstr ""
 
@@ -503,6 +545,9 @@ msgstr ""
 msgid "Apply the br-tr069 management network and synchronization plan on the Synchronization page, then monitor live throughput, optical budget, and clients in Visual Cockpit or Interactive Topology."
 msgstr ""
 
+msgid "Applying BOSA calibration temporarily stops ONU service, disables 1490 nm downstream transmission, verifies the live chip signature, writes the checked I2C sequence, and restores saved optical settings. The factory partition is never modified."
+msgstr ""
+
 msgid "Applying differences"
 msgstr ""
 
@@ -510,6 +555,9 @@ msgid "Applying factory calibration through checked I2C transactions…"
 msgstr ""
 
 msgid "Applying management network"
+msgstr ""
+
+msgid "Applying optical calibration through checked I2C transactions…"
 msgstr ""
 
 msgid "Applying optical control settings…"
@@ -572,7 +620,13 @@ msgstr ""
 msgid "Authorize and apply management settings"
 msgstr ""
 
+msgid "Authorizes recovery of child ACS settings after management drift or service restart."
+msgstr ""
+
 msgid "Authorizes recovery of the child ACS settings after management drift or service restart. Business synchronization uses its own transport readiness."
+msgstr ""
+
+msgid "Authorizing management settings"
 msgstr ""
 
 msgid "Auto"
@@ -608,6 +662,9 @@ msgstr ""
 msgid "Awaiting OMCI preparation"
 msgstr ""
 
+msgid "BOSA & Optical"
+msgstr ""
+
 msgid "BOSA Chip Discriminator"
 msgstr ""
 
@@ -615,6 +672,9 @@ msgid "BOSA DDMI Live Telemetry & Provenance"
 msgstr ""
 
 msgid "BOSA Optical Diagnostics"
+msgstr ""
+
+msgid "BOSA Register Table (0x00 ~ 0x37; 0x27 is hardware latch)"
 msgstr ""
 
 msgid "BOSA TX (%s)"
@@ -663,6 +723,9 @@ msgid "Basic %s bytes (ADC coefficients missing)"
 msgstr ""
 
 msgid "Basic & Bridge"
+msgstr ""
+
+msgid "Basic 56 bytes"
 msgstr ""
 
 msgid "Basic display only; raw records are preserved."
@@ -716,6 +779,12 @@ msgstr ""
 msgid "Bound hardware flows"
 msgstr ""
 
+msgid "Bound-flow bytes"
+msgstr ""
+
+msgid "Bound-flow packets"
+msgstr ""
+
 msgid "Bridge"
 msgstr ""
 
@@ -765,6 +834,9 @@ msgid "Bridge-Mode MQTT Redirect"
 msgstr ""
 
 msgid "Bridge-mode MQTT access"
+msgstr ""
+
+msgid "Bridge-mode MQTT access (%s)"
 msgstr ""
 
 msgid "Bridge: %d"
@@ -833,6 +905,9 @@ msgstr ""
 msgid "CWMP"
 msgstr ""
 
+msgid "CWMP & Config Sync"
+msgstr ""
+
 msgid "CWMP / Offload"
 msgstr ""
 
@@ -878,10 +953,19 @@ msgstr ""
 msgid "Calibration"
 msgstr ""
 
+msgid "Calibration Parameters"
+msgstr ""
+
 msgid "Calibration SHA-256"
 msgstr ""
 
+msgid "Calibration SHA-256: "
+msgstr ""
+
 msgid "Calibration SHA-256: %s"
+msgstr ""
+
+msgid "Calibration Source Selection"
 msgstr ""
 
 msgid "Calibration application failed"
@@ -911,6 +995,9 @@ msgstr ""
 msgid "Calibration source"
 msgstr ""
 
+msgid "Calibration source saved."
+msgstr ""
+
 msgid "Calibration status refreshed successfully."
 msgstr ""
 
@@ -918,6 +1005,9 @@ msgid "Cancel"
 msgstr ""
 
 msgid "Cancel the fixed interface for this device?"
+msgstr ""
+
+msgid "Candidate (Next Enable / Apply)"
 msgstr ""
 
 msgid "Candidate (next enable / apply)"
@@ -1007,7 +1097,13 @@ msgstr ""
 msgid "Clear old tasks and managed-object records after a device factory reset. The next preview or apply reads the device again."
 msgstr ""
 
+msgid "Clear old tasks and managed-object records for %s (%s) after a factory reset? The next preview or apply reads the device again."
+msgstr ""
+
 msgid "Clear output"
+msgstr ""
+
+msgid "Click Load Accounts to manage HL202 local accounts over MQTT."
 msgstr ""
 
 msgid "Click Load Accounts to query HL202 local accounts over MQTT."
@@ -1044,6 +1140,9 @@ msgid "Click to select or drag a %s file here"
 msgstr ""
 
 msgid "Client"
+msgstr ""
+
+msgid "Client IP / MAC"
 msgstr ""
 
 msgid "Client IPv4"
@@ -1109,6 +1208,9 @@ msgstr ""
 msgid "Configuration Validation & Service Control"
 msgstr ""
 
+msgid "Configuration Validation, Repair & Service Control"
+msgstr ""
+
 msgid "Configuration changed"
 msgstr ""
 
@@ -1133,6 +1235,12 @@ msgstr ""
 msgid "Configure FTTR controller bridge, CWMP ACS listener, isolated management network, sub-gateway devices, and provisioning templates."
 msgstr ""
 
+msgid "Configure FTTR controller bridge, CWMP ACS listener, management network, enrolled sub-gateways, templates, and view platform documentation."
+msgstr ""
+
+msgid "Configure Tianyi TYFZA1 downstream bridge (br-lan), TR-069 VLAN, enrolled ONUs, Wi-Fi/VLAN templates, repair consistency issues, and view platform documentation."
+msgstr ""
+
 msgid "Configure downstream bridge attachment (br-lan), TR-069 management VLAN, enrolled sub-gateways, OMCI authentication, and Wi-Fi/VLAN templates on Tianyi TYFZA1."
 msgstr ""
 
@@ -1154,6 +1262,9 @@ msgstr ""
 msgid "Confirm & Apply"
 msgstr ""
 
+msgid "Confirm Reset"
+msgstr ""
+
 msgid "Conflicting values; inspect observations"
 msgstr ""
 
@@ -1173,6 +1284,9 @@ msgid "Connected device"
 msgstr ""
 
 msgid "Connection type (raw)"
+msgstr ""
+
+msgid "Contract: %s"
 msgstr ""
 
 msgid "Controller"
@@ -1244,6 +1358,9 @@ msgstr ""
 msgid "Copied to clipboard"
 msgstr ""
 
+msgid "Copied!"
+msgstr ""
+
 msgid "Coprocessor architecture"
 msgstr ""
 
@@ -1286,6 +1403,12 @@ msgstr ""
 msgid "Could not complete the Connection Request. Check the management network and port."
 msgstr ""
 
+msgid "Count"
+msgstr ""
+
+msgid "Counter"
+msgstr ""
+
 msgid "Counter slots"
 msgstr ""
 
@@ -1323,6 +1446,9 @@ msgid "Current registration"
 msgstr ""
 
 msgid "Current rev"
+msgstr ""
+
+msgid "Custom calibration"
 msgstr ""
 
 msgid "Custom calibration data"
@@ -1382,6 +1508,9 @@ msgstr ""
 msgid "Definition"
 msgstr ""
 
+msgid "Delete Entry"
+msgstr ""
+
 msgid "Delete WLAN object"
 msgstr ""
 
@@ -1401,6 +1530,9 @@ msgid "Deleted"
 msgstr ""
 
 msgid "Deleting an unused template also deletes its SSIDs and networks."
+msgstr ""
+
+msgid "Delta"
 msgstr ""
 
 msgid "Denied"
@@ -1476,6 +1608,9 @@ msgid "Devices"
 msgstr ""
 
 msgid "Devices & Groups"
+msgstr ""
+
+msgid "Devices & Sync"
 msgstr ""
 
 msgid "Devices & groups"
@@ -1637,6 +1772,9 @@ msgstr ""
 msgid "Edit Configuration"
 msgstr ""
 
+msgid "Edit to Repair"
+msgstr ""
+
 msgid "Edit to repair"
 msgstr ""
 
@@ -1644,6 +1782,9 @@ msgid "Effective SHA-256"
 msgstr ""
 
 msgid "Effective data size: %s bytes"
+msgstr ""
+
+msgid "Eligible / Admitted ports"
 msgstr ""
 
 msgid "Eligible ports"
@@ -1706,6 +1847,9 @@ msgstr ""
 msgid "Enabled"
 msgstr ""
 
+msgid "Engine & Admission Status"
+msgstr ""
+
 msgid "Engine and admission status"
 msgstr ""
 
@@ -1739,6 +1883,9 @@ msgstr ""
 msgid "Enter a valid IPv4 address."
 msgstr ""
 
+msgid "Enter a valid Linux bridge name (1–15 characters)."
+msgstr ""
+
 msgid "Enter a valid Linux interface name (up to 15 characters)."
 msgstr ""
 
@@ -1749,6 +1896,9 @@ msgid "Enter at least one VLAN ID in 1–4094."
 msgstr ""
 
 msgid "Enter printable ASCII credentials within the supported length."
+msgstr ""
+
+msgid "Enter shell commands to execute on selected HL202 (Ctrl+Enter to run)…"
 msgstr ""
 
 msgid "Enter this CPE's existing Connection Request credentials, not the ACS inbound HTTP Basic credentials. No custom credential defaults are assumed."
@@ -1773,6 +1923,9 @@ msgid "EqD (low 16-bit)"
 msgstr ""
 
 msgid "EqD / BIP"
+msgstr ""
+
+msgid "EqD / BIP (Δ mod 65536)"
 msgstr ""
 
 msgid "EqD: %d bits"
@@ -1874,7 +2027,13 @@ msgstr ""
 msgid "Expected LOID"
 msgstr ""
 
+msgid "Expected LOID must be 1–24 printable ASCII characters."
+msgstr ""
+
 msgid "Expected password"
+msgstr ""
+
+msgid "Expected password must be 1–12 printable ASCII characters."
 msgstr ""
 
 msgid "Explicit wildcard (* — any valid path)"
@@ -1937,6 +2096,9 @@ msgstr ""
 msgid "FTTR Configuration"
 msgstr ""
 
+msgid "FTTR Configuration & System"
+msgstr ""
+
 msgid "FTTR Configuration Synchronization"
 msgstr ""
 
@@ -1946,10 +2108,16 @@ msgstr ""
 msgid "FTTR Controller · Visual Optical Cockpit"
 msgstr ""
 
+msgid "FTTR Devices & Synchronization"
+msgstr ""
+
 msgid "FTTR Direction Traffic Share"
 msgstr ""
 
 msgid "FTTR Hardware & Offload Studio"
+msgstr ""
+
+msgid "FTTR Hardware, Offload & Diagnostics"
 msgstr ""
 
 msgid "FTTR Interactive Optical Topology"
@@ -2015,10 +2183,19 @@ msgstr ""
 msgid "FTTR · Configuration"
 msgstr ""
 
+msgid "FTTR · Configuration & System"
+msgstr ""
+
+msgid "FTTR · Devices & Sync"
+msgstr ""
+
 msgid "FTTR · HL202 Console"
 msgstr ""
 
 msgid "FTTR · Hardware Diagnostics"
+msgstr ""
+
+msgid "FTTR · Hardware Studio"
 msgstr ""
 
 msgid "FTTR · NPU"
@@ -2042,6 +2219,9 @@ msgstr ""
 msgid "Factory Optical Calibration Metadata"
 msgstr ""
 
+msgid "Factory Partition Parameters (0x2200)"
+msgstr ""
+
 msgid "Factory Tool"
 msgstr ""
 
@@ -2058,6 +2238,9 @@ msgid "Factory calibration was not applied."
 msgstr ""
 
 msgid "Factory partition extraction and calibration data generation tool for H3C HM2004-DU."
+msgstr ""
+
+msgid "Factory partition only"
 msgstr ""
 
 msgid "Failed"
@@ -2079,6 +2262,9 @@ msgid "Failed to save interface setting:"
 msgstr ""
 
 msgid "Faults"
+msgstr ""
+
+msgid "FiberHome AN4475-G2 Options"
 msgstr ""
 
 msgid "Field"
@@ -2258,6 +2444,12 @@ msgstr ""
 msgid "Groups"
 msgstr ""
 
+msgid "HL202 Console"
+msgstr ""
+
+msgid "HL202 Device Selection"
+msgstr ""
+
 msgid "HL202 Sub-Gateway Management"
 msgstr ""
 
@@ -2306,7 +2498,13 @@ msgstr ""
 msgid "Hardware"
 msgstr ""
 
+msgid "Hardware & Offload"
+msgstr ""
+
 msgid "Hardware Application"
+msgstr ""
+
+msgid "Hardware Offload"
 msgstr ""
 
 msgid "Hardware applied"
@@ -2319,6 +2517,9 @@ msgid "Hardware engine"
 msgstr ""
 
 msgid "Hardware epoch"
+msgstr ""
+
+msgid "Hardware latch register 0x27"
 msgstr ""
 
 msgid "Hardware matches saved settings"
@@ -2366,6 +2567,9 @@ msgstr ""
 msgid "High RX power"
 msgstr ""
 
+msgid "Historical stock sample"
+msgstr ""
+
 msgid "Historical stock sample match"
 msgstr ""
 
@@ -2403,6 +2607,9 @@ msgid "Idle"
 msgstr ""
 
 msgid "ImmortalWrt firmware repository for Realtek RTL9617C (Taurus) platforms including Tianyi TYFZA1."
+msgstr ""
+
+msgid "In UCI Configuration → Devices & Groups, add the registered ONU by optical serial number and choose its OMCI, ACS bootstrap, and provisioning adapters (or enable Allow unsupported ONUs as bridge for transparent G.988 L2 bridging)."
 msgstr ""
 
 msgid "In sync"
@@ -2456,6 +2663,9 @@ msgstr ""
 msgid "Inspect ONU / MIB"
 msgstr ""
 
+msgid "Inspect Source Report (Read-Only)"
+msgstr ""
+
 msgid "Inspect and verify the Tianyi TYFZA1 board-specific BOSA factory calibration table and live hardware signature."
 msgstr ""
 
@@ -2466,6 +2676,9 @@ msgid "Inspect source report (read-only)"
 msgstr ""
 
 msgid "Inspect, select, and reapply optical transceiver calibration data."
+msgstr ""
+
+msgid "Inspecting read-only MQTT source…"
 msgstr ""
 
 msgid "Inspector"
@@ -2534,6 +2747,9 @@ msgstr ""
 msgid "Invalid MIB snapshot size"
 msgstr ""
 
+msgid "Invalid calibration file: expected exactly 288 bytes (or 56 register bytes)."
+msgstr ""
+
 msgid "Invalid job chunk %d"
 msgstr ""
 
@@ -2547,6 +2763,9 @@ msgid "Inventory age"
 msgstr ""
 
 msgid "Inventory unavailable for this node."
+msgstr ""
+
+msgid "Isolated TR-069 Management Bridge (br-tr069)"
 msgstr ""
 
 msgid "Isolated TR-069 Management Bridge Details"
@@ -2627,6 +2846,9 @@ msgstr ""
 msgid "Laser Active (1490 nm)"
 msgstr ""
 
+msgid "Laser Bias"
+msgstr ""
+
 msgid "Laser Bias Current"
 msgstr ""
 
@@ -2637,6 +2859,9 @@ msgid "Last Inform"
 msgstr ""
 
 msgid "Last Inform: %s"
+msgstr ""
+
+msgid "Last Initialized Version"
 msgstr ""
 
 msgid "Last backend check result"
@@ -2771,6 +2996,9 @@ msgstr ""
 msgid "Loaded"
 msgstr ""
 
+msgid "Loading HL202 devices…"
+msgstr ""
+
 msgid "Loading RTL9617C hardware offload status…"
 msgstr ""
 
@@ -2802,6 +3030,9 @@ msgid "Local CWMP / ACS Listener"
 msgstr ""
 
 msgid "Local NAT (direct)"
+msgstr ""
+
+msgid "Local consistency checks scan templates, groups, devices, SSIDs, and networks for broken references or invalid values. Repairs are staged until you click Save & Apply."
 msgstr ""
 
 msgid "Local interfaces"
@@ -2844,6 +3075,9 @@ msgid "LuCI FTTR App"
 msgstr ""
 
 msgid "LuCI FTTR App (RTL9617C)"
+msgstr ""
+
+msgid "LuCI FTTR Control Center (RTL9617C)"
 msgstr ""
 
 msgid "LuCI FTTR Visual Cockpit (RTL9617C)"
@@ -2939,6 +3173,9 @@ msgstr ""
 msgid "Managed bridge interface for FTTR logical devices (default: %s)"
 msgstr ""
 
+msgid "Managed bridge interface:"
+msgstr ""
+
 msgid "Managed objects and lifecycle intent"
 msgstr ""
 
@@ -3026,6 +3263,12 @@ msgstr ""
 msgid "Matched"
 msgstr ""
 
+msgid "Matches Active"
+msgstr ""
+
+msgid "Max samples"
+msgstr ""
+
 msgid "Memory"
 msgstr ""
 
@@ -3089,6 +3332,9 @@ msgstr ""
 msgid "NPU"
 msgstr ""
 
+msgid "NPU Acceleration"
+msgstr ""
+
 msgid "NPU Engine"
 msgstr ""
 
@@ -3096,6 +3342,9 @@ msgid "NPU Hardware Acceleration"
 msgstr ""
 
 msgid "NPU Hardware Offload"
+msgstr ""
+
+msgid "NPU Hardware Offload Configuration"
 msgstr ""
 
 msgid "NPU Offload"
@@ -3168,6 +3417,9 @@ msgid "New template"
 msgstr ""
 
 msgid "Next retry"
+msgstr ""
+
+msgid "Next retry in %ds"
 msgstr ""
 
 msgid "Next self-healing retry in %d seconds"
@@ -3248,6 +3500,12 @@ msgstr ""
 msgid "No known sub-gateways in this snapshot."
 msgstr ""
 
+msgid "No local accounts returned by HL202."
+msgstr ""
+
+msgid "No local consistency issues detected across UCI sections."
+msgstr ""
+
 msgid "No logical FTTR switch ports exposed."
 msgstr ""
 
@@ -3272,6 +3530,9 @@ msgstr ""
 msgid "No output returned."
 msgstr ""
 
+msgid "No parsed calibration binary available."
+msgstr ""
+
 msgid "No problems were found by the local configuration checks. Use Check to see the backend result after Save & Apply."
 msgstr ""
 
@@ -3282,6 +3543,9 @@ msgid "No registered sub-gateways."
 msgstr ""
 
 msgid "No sub-gateways are currently registered."
+msgstr ""
+
+msgid "No sub-gateways enrolled in UCI yet. Add a device under Configuration → Devices & Groups."
 msgstr ""
 
 msgid "No sub-gateways enrolled in UCI yet. Add a device under FTTR Configuration → Devices & Groups."
@@ -3309,6 +3573,12 @@ msgid "Nominal PON rate"
 msgstr ""
 
 msgid "Nominal downstream / upstream"
+msgstr ""
+
+msgid "Non-empty FOE entries"
+msgstr ""
+
+msgid "Non-zero Hardware Counters"
 msgstr ""
 
 msgid "None"
@@ -3464,6 +3734,9 @@ msgstr ""
 msgid "ONU FEC monitoring details"
 msgstr ""
 
+msgid "ONU FPGA Slots & Modulo Deltas"
+msgstr ""
+
 msgid "ONU ID"
 msgstr ""
 
@@ -3572,7 +3845,13 @@ msgstr ""
 msgid "Offload"
 msgstr ""
 
+msgid "Offset"
+msgstr ""
+
 msgid "On"
+msgstr ""
+
+msgid "On Overview Cockpit or Hardware & Offload, confirm the optical controller master switch and 1490 nm GPON downstream emission are enabled and BOSA DDMI readings are normal."
 msgstr ""
 
 msgid "On the FTTR Visual Cockpit (Status) page, confirm the optical controller master switch and 1490 nm GPON downstream emission are enabled and BOSA DDMI readings are normal."
@@ -3584,6 +3863,12 @@ msgstr ""
 msgid "Online"
 msgstr ""
 
+msgid "Online & Managed ONUs"
+msgstr ""
+
+msgid "Online ONUs & Ports"
+msgstr ""
+
 msgid "Online Sub-Gateways"
 msgstr ""
 
@@ -3591,6 +3876,9 @@ msgid "Open Configuration → Devices & Groups, add the registered ONU by optica
 msgstr ""
 
 msgid "Open Configuration → Devices & groups, add the registered ONU by optical serial number, and choose its OMCI, ACS bootstrap, and provisioning adapters (or enable Allow unsupported ONUs as bridge for transparent G.988 L2 bridging)."
+msgstr ""
+
+msgid "Open Devices & Sync to apply the br-tr069 management bridge and CWMP plan, then monitor live throughput, optical budget, and downstream hosts in Overview Cockpit or Optical Topology."
 msgstr ""
 
 msgid "Open FTTR Hardware & Offload Studio"
@@ -3644,6 +3932,9 @@ msgstr ""
 msgid "Operation"
 msgstr ""
 
+msgid "Operation: %s (%s) · Started: %s · Attempts: %d"
+msgstr ""
+
 msgid "Optical & Data Path"
 msgstr ""
 
@@ -3686,6 +3977,9 @@ msgstr ""
 msgid "Optical TX power"
 msgstr ""
 
+msgid "Optical Topology"
+msgstr ""
+
 msgid "Optical Transceiver (BOSA)"
 msgstr ""
 
@@ -3696,6 +3990,9 @@ msgid "Optical calibration"
 msgstr ""
 
 msgid "Optical calibration is not supported by the selected platform."
+msgstr ""
+
+msgid "Optical calibration verified and applied successfully."
 msgstr ""
 
 msgid "Optical controller master switch"
@@ -3779,6 +4076,9 @@ msgstr ""
 msgid "Overview & Control"
 msgstr ""
 
+msgid "Overview Cockpit"
+msgstr ""
+
 msgid "Owner temperature compensation"
 msgstr ""
 
@@ -3806,6 +4106,9 @@ msgstr ""
 msgid "PONWrt Firmware"
 msgstr ""
 
+msgid "PPE Flow Snapshot"
+msgstr ""
+
 msgid "PPE debug logging"
 msgstr ""
 
@@ -3830,6 +4133,9 @@ msgstr ""
 msgid "Parent node"
 msgstr ""
 
+msgid "Parsed %s (%d bytes) successfully. Verify below and click Upload."
+msgstr ""
+
 msgid "Partial"
 msgstr ""
 
@@ -3846,6 +4152,9 @@ msgid "Password accepted and saved; web login permission is not verified."
 msgstr ""
 
 msgid "Password must be 8–63 bytes."
+msgstr ""
+
+msgid "Password updated."
 msgstr ""
 
 msgid "Password writes are accepted and saved by the device; this does not prove web login permission. Existing permission masks are preserved."
@@ -3917,10 +4226,22 @@ msgstr ""
 msgid "Plan Differences"
 msgstr ""
 
+msgid "Plan Management Network"
+msgstr ""
+
+msgid "Planned management network changes (%d)"
+msgstr ""
+
+msgid "Planning management network"
+msgstr ""
+
 msgid "Planning sync"
 msgstr ""
 
 msgid "Platform"
+msgstr ""
+
+msgid "Platform & About"
 msgstr ""
 
 msgid "Platform & Downstream Bridge"
@@ -3992,6 +4313,9 @@ msgstr ""
 msgid "Primary OLT · %s"
 msgstr ""
 
+msgid "Primary Temp"
+msgstr ""
+
 msgid "Primary temperature parameters (Temp)"
 msgstr ""
 
@@ -4055,7 +4379,16 @@ msgstr ""
 msgid "RTL9617C / Tianyi TYFZA1 · Configuration"
 msgstr ""
 
+msgid "RTL9617C / Tianyi TYFZA1 · Configuration & System"
+msgstr ""
+
+msgid "RTL9617C / Tianyi TYFZA1 · Devices & Sync"
+msgstr ""
+
 msgid "RTL9617C / Tianyi TYFZA1 · Hardware Diagnostics"
+msgstr ""
+
+msgid "RTL9617C / Tianyi TYFZA1 · Hardware Studio"
 msgstr ""
 
 msgid "RTL9617C / Tianyi TYFZA1 · Offload"
@@ -4199,6 +4532,9 @@ msgstr ""
 msgid "Read users"
 msgstr ""
 
+msgid "Read-Only"
+msgstr ""
+
 msgid "Read-only MQTT source"
 msgstr ""
 
@@ -4256,6 +4592,9 @@ msgstr ""
 msgid "Reapply Factory Optical Calibration"
 msgstr ""
 
+msgid "Reapply Optical Calibration"
+msgstr ""
+
 msgid "Reapply factory calibration"
 msgstr ""
 
@@ -4292,10 +4631,16 @@ msgstr ""
 msgid "Received packets"
 msgstr ""
 
+msgid "Reconcile"
+msgstr ""
+
 msgid "Reconcile (read-only)"
 msgstr ""
 
 msgid "Reconcile Required"
+msgstr ""
+
+msgid "Reconciling devices"
 msgstr ""
 
 msgid "Records"
@@ -4320,6 +4665,12 @@ msgid "Redirect installed"
 msgstr ""
 
 msgid "Redirect target"
+msgstr ""
+
+msgid "References a missing group."
+msgstr ""
+
+msgid "References a missing template."
 msgstr ""
 
 msgid "Refresh"
@@ -4353,6 +4704,9 @@ msgid "Register offset"
 msgstr ""
 
 msgid "Register-only file: telemetry coefficients are supplemented from built-in data; temperature compensation is disabled."
+msgstr ""
+
+msgid "Registered Optical Sub-Gateways"
 msgstr ""
 
 msgid "Registered Sub-Gateways"
@@ -4442,6 +4796,9 @@ msgstr ""
 msgid "Reset State"
 msgstr ""
 
+msgid "Reset Synchronization State"
+msgstr ""
+
 msgid "Reset pending"
 msgstr ""
 
@@ -4484,7 +4841,16 @@ msgstr ""
 msgid "Retrying identity"
 msgstr ""
 
+msgid "Retrying pending tasks"
+msgstr ""
+
 msgid "Reveal password"
+msgstr ""
+
+msgid "Review & Repair"
+msgstr ""
+
+msgid "Review & Repair Configuration"
 msgstr ""
 
 msgid "Review and repair configuration"
@@ -4494,6 +4860,9 @@ msgid "Revision"
 msgstr ""
 
 msgid "Revision: %s"
+msgstr ""
+
+msgid "Revision: %s · Triggers: %d"
 msgstr ""
 
 msgid "Role / Owner"
@@ -4524,6 +4893,9 @@ msgid "Running"
 msgstr ""
 
 msgid "Running downstream bridge"
+msgstr ""
+
+msgid "SHA-256"
 msgstr ""
 
 msgid "SHA-256 checksum"
@@ -4574,10 +4946,16 @@ msgstr ""
 msgid "Save & Apply"
 msgstr ""
 
+msgid "Save NPU Configuration"
+msgstr ""
+
 msgid "Save NPU configuration"
 msgstr ""
 
 msgid "Save Source"
+msgstr ""
+
+msgid "Save Source Selection"
 msgstr ""
 
 msgid "Save returned success, but configuration readback could not be confirmed. Refresh before retrying."
@@ -4592,6 +4970,9 @@ msgstr ""
 msgid "Saved / active count"
 msgstr ""
 
+msgid "Saved calibration binary (SHA-256: %s)."
+msgstr ""
+
 msgid "Saved configuration"
 msgstr ""
 
@@ -4599,6 +4980,9 @@ msgid "Saved custom values are retained when Connection Requests are disabled or
 msgstr ""
 
 msgid "Saved, but configuration reload or status refresh failed:"
+msgstr ""
+
+msgid "Saved. Refreshing driver readback…"
 msgstr ""
 
 msgid "Saved: %s · Hardware: %s"
@@ -4611,6 +4995,9 @@ msgid "Saved; applying hardware configuration…"
 msgstr ""
 
 msgid "Saved; waiting to load automatically"
+msgstr ""
+
+msgid "Saving NPU configuration…"
 msgstr ""
 
 msgid "Saving does not switch the source or apply hardware. Select Firmware explicitly, then apply the selected calibration when ready."
@@ -4659,6 +5046,9 @@ msgid "Select a supported authentication mode."
 msgstr ""
 
 msgid "Select a topology device"
+msgstr ""
+
+msgid "Select a wireless band (2g / 5g)."
 msgstr ""
 
 msgid "Select a wireless band."
@@ -4727,6 +5117,9 @@ msgstr ""
 msgid "Service IP / Netmask"
 msgstr ""
 
+msgid "Set Password"
+msgstr ""
+
 msgid "Set password"
 msgstr ""
 
@@ -4746,6 +5139,12 @@ msgid "Shell executes on the selected ONU. Timeout does not cancel execution. Ra
 msgstr ""
 
 msgid "Signature not verified"
+msgstr ""
+
+msgid "Simulated"
+msgstr ""
+
+msgid "Simulated DDMI readings"
 msgstr ""
 
 msgid "Simulated telemetry readings"
@@ -4835,7 +5234,13 @@ msgstr ""
 msgid "Standard %s bytes"
 msgstr ""
 
+msgid "Standard 288 bytes"
+msgstr ""
+
 msgid "Standby"
+msgstr ""
+
+msgid "Start Sampling"
 msgstr ""
 
 msgid "Start Sampling (2s)"
@@ -4862,10 +5267,16 @@ msgstr ""
 msgid "State"
 msgstr ""
 
+msgid "State updated."
+msgstr ""
+
 msgid "Status"
 msgstr ""
 
 msgid "Status / LOB"
+msgstr ""
+
+msgid "Status / LOB (Δ mod 65536)"
 msgstr ""
 
 msgid "Status refresh failed: %s"
@@ -4949,7 +5360,13 @@ msgstr ""
 msgid "Switch"
 msgstr ""
 
+msgid "Sync Now"
+msgstr ""
+
 msgid "Sync now"
+msgstr ""
+
+msgid "Sync target"
 msgstr ""
 
 msgid "Synchronization"
@@ -4971,6 +5388,9 @@ msgid "Synchronized"
 msgstr ""
 
 msgid "Syncing"
+msgstr ""
+
+msgid "Syncing %s"
 msgstr ""
 
 msgid "TR-069 (br-tr069)"
@@ -5001,6 +5421,9 @@ msgid "TX Off"
 msgstr ""
 
 msgid "TX Optical Power"
+msgstr ""
+
+msgid "TX Power"
 msgstr ""
 
 msgid "TX Power: %s · Temp: %s °C"
@@ -5042,6 +5465,9 @@ msgstr ""
 msgid "Target IPv4 / CIDR"
 msgstr ""
 
+msgid "Target ONU"
+msgstr ""
+
 msgid "Target TCP port"
 msgstr ""
 
@@ -5063,6 +5489,9 @@ msgstr ""
 msgid "Task"
 msgstr ""
 
+msgid "Task #%s"
+msgstr ""
+
 msgid "Telemetry unverified"
 msgstr ""
 
@@ -5076,6 +5505,9 @@ msgid "Temp %s · Vcc %s · Bias %s"
 msgstr ""
 
 msgid "Temperature"
+msgstr ""
+
+msgid "Temperature compensation (Mod_Lut_EN)"
 msgstr ""
 
 msgid "Temperature compensation table (84 entries, 10-bit hardware codes)"
@@ -5118,6 +5550,9 @@ msgid "The device replied without Digest authentication. Active wake-up is unver
 msgstr ""
 
 msgid "The device returned 401 after Digest authentication. Check its Connection Request username and password."
+msgstr ""
+
+msgid "The device returned 401 without a usable Digest challenge. Check the Connection Request port and Digest support."
 msgstr ""
 
 msgid "The device returned 401 without a usable Digest challenge. Check the Connection Request port and the device's Digest support."
@@ -5204,6 +5639,9 @@ msgstr ""
 msgid "This saves the configuration only. The current allocation stays unchanged until FTTR is restarted."
 msgstr ""
 
+msgid "Threshold %d °C"
+msgstr ""
+
 msgid "Threshold ≤ %s °C"
 msgstr ""
 
@@ -5214,6 +5652,9 @@ msgid "Tianyi TYFZA1 factory optical calibration"
 msgstr ""
 
 msgid "Timeout"
+msgstr ""
+
+msgid "Timeout (s)"
 msgstr ""
 
 msgid "Timeout in seconds"
@@ -5327,6 +5768,9 @@ msgstr ""
 msgid "Typical raw simulated value"
 msgstr ""
 
+msgid "UCI Configuration"
+msgstr ""
+
 msgid "US GEM (Δ)"
 msgstr ""
 
@@ -5357,7 +5801,19 @@ msgstr ""
 msgid "Uncorrectable code words"
 msgstr ""
 
+msgid "Unenrolled / Pending Devices"
+msgstr ""
+
 msgid "Unexpected MIB response"
+msgstr ""
+
+msgid "Unified BOSA DDMI & optical control, RTL9617C L3FE/PE offload, TYFZA1 factory calibration, OMCI FEC PM, and Pango P2GL FPGA diagnostics."
+msgstr ""
+
+msgid "Unified optical transceiver control, hardware offload, calibration workbench, OMCI FEC monitoring, and FPGA register diagnostics."
+msgstr ""
+
+msgid "Unified sub-gateway inventory, CWMP TR-069 & br-tr069 synchronization, OMCI/MIB inspection, and HL202 management."
 msgstr ""
 
 msgid "Unknown"
@@ -5396,10 +5852,31 @@ msgstr ""
 msgid "Updated"
 msgstr ""
 
+msgid "Updated / Task"
+msgstr ""
+
 msgid "Updated at %s"
 msgstr ""
 
+msgid "Updating account state…"
+msgstr ""
+
+msgid "Updating password…"
+msgstr ""
+
 msgid "Uplink PHY rate"
+msgstr ""
+
+msgid "Upload & Save"
+msgstr ""
+
+msgid "Upload Calibration (.bin)"
+msgstr ""
+
+msgid "Upload Calibration Binary (/lib/firmware/modified_UX3326.bin)"
+msgstr ""
+
+msgid "Upload Preview: %s"
 msgstr ""
 
 msgid "Upload a new UX3326 calibration file"
@@ -5427,6 +5904,9 @@ msgid "Upload incomplete"
 msgstr ""
 
 msgid "Upload write failed"
+msgstr ""
+
+msgid "Uploading calibration binary…"
 msgstr ""
 
 msgid "Uploading to %s..."
@@ -5744,6 +6224,9 @@ msgstr ""
 msgid "Yes"
 msgstr ""
 
+msgid "Zero-build 5-pillar native LuCI data-visualization interface for RTL9617C / TYFZA1, based on upstream LazuliKao/luci-app-fttr."
+msgstr ""
+
 msgid "Zero-build native LuCI data-visualization interface adapted for RTL9617C / TYFZA1, based on upstream LazuliKao/luci-app-fttr."
 msgstr ""
 
@@ -5763,6 +6246,9 @@ msgid "bit 28"
 msgstr ""
 
 msgid "calibration file extracted from the factory backup to"
+msgstr ""
+
+msgid "enrolled"
 msgstr ""
 
 msgid "nftables redirect rules"
