@@ -61,8 +61,41 @@ function ensureCss() {
 	document.head.appendChild(E('link', {
 		id: id,
 		rel: 'stylesheet',
-		href: L.resource('fttr/common.css') + '?v=20261202b'
+		href: L.resource('fttr/common.css') + '?v=20261202c'
 	}));
+}
+
+function renderHash(hash) {
+	if (!hash) return E('span', { class: 'ft-note' }, ['—']);
+	var s = String(hash);
+	var shortTxt = s.length > 20 ? (s.slice(0, 10) + '…' + s.slice(-8)) : s;
+	var el = E('code', {
+		class: 'ft-mono',
+		style: 'cursor:pointer;padding:2px 6px;border-radius:4px;background:var(--ft-inset);border:1px solid var(--ft-border)',
+		title: s + '\n(' + _('Click to copy full SHA-256') + ')',
+		click: function(ev) {
+			ev.stopPropagation();
+			if (navigator.clipboard && navigator.clipboard.writeText) {
+				navigator.clipboard.writeText(s);
+				var prev = el.textContent;
+				el.textContent = _('Copied!');
+				window.setTimeout(function() { el.textContent = prev; }, 1200);
+			}
+		}
+	}, [shortTxt]);
+	return el;
+}
+
+function initialTabFromHash(allowed, fallback) {
+	var h = String(window.location.hash || '').replace(/^#/, '');
+	return allowed.indexOf(h) >= 0 ? h : fallback;
+}
+
+function setTabHash(id) {
+	try {
+		if (window.history && window.history.replaceState)
+			window.history.replaceState(null, '', '#' + id);
+	} catch (e) {}
 }
 
 function svgEl(tag, attrs, children) {
@@ -503,6 +536,9 @@ return baseclass.extend({
 	VIZ_COLORS: VIZ_COLORS,
 	api: api,
 	ensureCss: ensureCss,
+	renderHash: renderHash,
+	initialTabFromHash: initialTabFromHash,
+	setTabHash: setTabHash,
 	svgEl: svgEl,
 	createTooltip: createTooltip,
 	badge: badge,

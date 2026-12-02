@@ -2,6 +2,7 @@
 'require view';
 'require fttr.common as fttr';
 'require fttr.widgets as widgets';
+'require fttr.calibration-panel as calPanel';
 
 function renderDdmiMeasurements(tr) {
 	var m = (tr && tr.measurements) || {};
@@ -74,8 +75,10 @@ return view.extend({
 			fttr.api.getPlatformInfo().catch(function() { return null; }),
 			fttr.api.getStatus().catch(function() { return null; }),
 			fttr.api.opticalStatus().catch(function() { return null; }),
+			fttr.api.getCalibration().catch(function() { return null; }),
 			fttr.api.getRtl9617cPonStatus().catch(function() { return null; }),
-			fttr.api.getRtl9617cPeStatus().catch(function() { return null; })
+			fttr.api.getRtl9617cPeStatus().catch(function() { return null; }),
+			fttr.api.npuStatus().catch(function() { return null; })
 		]);
 	},
 
@@ -83,40 +86,42 @@ return view.extend({
 		fttr.ensureCss();
 		var platform = initial[0];
 		var isTyfza1 = platform && platform.platform_id === 'tianyi-tyfza1';
-		var tip = fttr.createTooltip();
+		var supportsNpu = Boolean(platform && platform.operations && platform.operations.npu_offload);
+		var supportsFpga = Boolean(platform && platform.operations && platform.operations.fpga_diagnostics);
 
-		var activeTab = 'controller';
+		var allowedTabs = ['optical', 'offload', 'calibration'];
+		if (supportsFpga) allowedTabs.push('fpga');
+		var activeTab = fttr.initialTabFromHash(allowedTabs, 'optical');
+
 		var opticalCtrl = widgets.createOpticalControl(platform);
-		var fpgaPanel = (platform && platform.operations && platform.operations.fpga_diagnostics)
-			? widgets.createFpgaSampler(platform) : null;
+		var npuCtrl = supportsNpu ? widgets.createNpuPanel() : null;
+		var calCtrl = calPanel.createCalibrationPanel(platform, initial[3], initial[1]);
+		var fpgaEl = supportsFpga ? widgets.createFpgaSampler(platform) : null;
 
 		var kpiMount = E('div', { class: 'ft-grid' });
 		var tabsMount = E('div', {});
-		var controllerMount = E('div', {});
-		var offloadMount = E('div', {});
-		var onuMount = E('div', {});
-		var fpgaMount = E('div', {}, fpgaPanel ? [fpgaPanel] : []);
-		var latest = null;
+		var opticalMount = E('div', {});
+		var offloadMount = E('div', {}, npuCtrl ? [npuCtrl.element] : []);
+		var calMount = E('div', {}, [calCtrl.element]);
+		var fpgaMount = E('div', {}, fpgaEl ? [fpgaEl] : []);
 
 		function switchTab(id) {
 			activeTab = id;
-			controllerMount.style.display = id === 'controller' ? '' : 'none';
+			fttr.setTabHash(id);
+			opticalMount.style.display = id === 'optical' ? '' : 'none';
 			offloadMount.style.display = id === 'offload' ? '' : 'none';
-			onuMount.style.display = id === 'onus' ? '' : 'none';
+			calMount.style.display = id === 'calibration' ? '' : 'none';
 			fpgaMount.style.display = id === 'fpga' ? '' : 'none';
-			if (latest) renderTabs(latest);
+			renderTabs();
 		}
 
-		function renderTabs(data) {
+		function renderTabs() {
 			var defs = [
-				['controller', _('Controller & BOSA DDMI')]
+				['optical', _('BOSA & Optical')],
+				['offload', isTyfza1 ? _('RTL9617C Offload & PE') : (supportsNpu ? _('NPU Acceleration') : _('Hardware Offload'))],
+				['calibration', _('Optical Calibration')]
 			];
-			if (isTyfza1 || data.ponStatus || data.peStatus)
-				defs.push(['offload', _('RTL9617C Offload & PE')]);
-			defs.push(['onus', _('Sub-Gateways & FEC PM')]);
-			if (fpgaPanel)
-				defs.push(['fpga', _('FPGA Diagnostics')]);
-
+			if (supportsFpga) defs.push(['fpga', _('FPGA Diagnostics')]);
 			tabsMount.replaceChildren(E('div', { class: 'ft-tabs' }, defs.map(function(d) {
 				return E('button', {
 					type: 'button',
@@ -127,18 +132,19 @@ return view.extend({
 		}
 
 		function renderAll(data) {
-			latest = data;
 			var status = data.status || {};
 			var optical = data.optical || null;
 			var ponStatus = data.ponStatus || null;
 			var peStatus = data.peStatus || null;
+			var npuStatus = data.npuStatus || null;
 			var tr = status.optical_transceiver || {};
 			var onus = status.sub_gateways || [];
-			var online = onus.filter(function(o) { return o.state === 'o5_operation'; });
 			var ipc = status.ipc || {};
 			var jobs = status.jobs || {};
 
 			if (optical) opticalCtrl.update(optical);
+			calCtrl.updateStatus(status);
+			if (npuCtrl && npuStatus) npuCtrl.update(npuStatus);
 
 			var kpiCards = [
 				fttr.card(_('Optical Transceiver (BOSA)'), fttr.badge(tr.calibration_applied ? _('Calibrated') : _('Uncalibrated'), tr.calibration_applied ? 'good' : 'warn'), [
@@ -180,17 +186,21 @@ return view.extend({
 						_('Bindings: %s · PE cores: %d (%s)').format(fttr.text(fe.bindings), cores.length, fttr.text(peStatus && peStatus.mode))
 					])
 				]));
+			} else if (supportsNpu && npuStatus) {
+				kpiCards.push(fttr.card(_('NPU Engine'), fttr.badge(npuStatus.engine_attached ? _('Attached') : _('Detached'), npuStatus.engine_attached ? 'good' : 'warn'), [
+					E('div', { class: 'ft-kpi' }, [_('%d bound flows').format(npuStatus.bound_entries || 0)]),
+					E('p', { class: 'ft-note' }, [_('Bridge: %s').format(fttr.text(npuStatus.bridge))])
+				]));
 			}
 
 			kpiMount.replaceChildren.apply(kpiMount, kpiCards);
-			renderTabs(data);
 
-			controllerMount.replaceChildren(
+			opticalMount.replaceChildren(
 				E('div', { class: 'ft-grid-2' }, [
 					fttr.card(_('BOSA DDMI Live Telemetry & Provenance'), fttr.badge(tr.tx_enabled ? _('TX Active') : _('TX Disabled'), tr.tx_enabled ? 'good' : 'warn'), [
 						renderDdmiMeasurements(tr),
-						tr.calibration_sha256 ? E('p', { class: 'ft-note ft-mono', style: 'margin-top:10px' }, [
-							_('Calibration SHA-256: %s').format(tr.calibration_sha256)
+						tr.calibration_sha256 ? E('p', { class: 'ft-note', style: 'margin-top:10px' }, [
+							_('Calibration SHA-256: '), fttr.renderHash(tr.calibration_sha256)
 						]) : null
 					]),
 					fttr.card(_('Platform & Downstream Bridge'), fttr.badge(platform ? (platform.vendor + ' ' + platform.model) : 'FTTR', 'info'), [
@@ -204,52 +214,48 @@ return view.extend({
 						])
 					])
 				]),
-				opticalCtrl.element
-			);
-
-			offloadMount.replaceChildren(widgets.renderRtl9617cOffload(ponStatus, peStatus, tip));
-
-			onuMount.replaceChildren(
-				fttr.card(_('Registered Sub-Gateways'), fttr.badge(_('%d online').format(online.length), online.length ? 'good' : ''), [
-					widgets.renderOnuTable(onus)
-				]),
+				opticalCtrl.element,
 				fttr.card(_('Downstream OMCI FEC Performance Monitoring (15-min interval)'), fttr.badge('G.988 ME 312', 'info'), [
 					renderFecPmTable(onus)
-				]),
-				fttr.card(_('Logical Switch Ports'), fttr.badge(_('%d ports').format((status.switch_ports || []).length), 'info'), [
-					widgets.renderPortMatrix(status.switch_ports, status.downstream, onus, tip)
 				])
 			);
+
+			if (!npuCtrl) {
+				offloadMount.replaceChildren(widgets.renderRtl9617cOffload(ponStatus, peStatus));
+			}
 		}
 
-		var liveMount = E('div', {}, [kpiMount, tabsMount, controllerMount, offloadMount, onuMount, fpgaMount]);
-		switchTab('controller');
+		var liveMount = E('div', {}, [kpiMount, tabsMount, opticalMount, offloadMount, calMount, fpgaMount]);
+		switchTab(activeTab);
 
 		return fttr.setupLivePage(
-			_('FTTR Hardware & Offload Studio'),
+			_('FTTR Hardware, Offload & Diagnostics'),
 			isTyfza1
-				? _('Controller BOSA DDMI registers, RTL9617C L3FE flow offload, Taroko PE coprocessors, OMCI FEC PM, and live Pango P2GL FPGA register diagnostics.')
-				: _('Controller transceiver telemetry, optical hardware controls, OMCI FEC monitoring, and FPGA register diagnostics.'),
+				? _('Unified BOSA DDMI & optical control, RTL9617C L3FE/PE offload, TYFZA1 factory calibration, OMCI FEC PM, and Pango P2GL FPGA diagnostics.')
+				: _('Unified optical transceiver control, hardware offload, calibration workbench, OMCI FEC monitoring, and FPGA register diagnostics.'),
 			liveMount,
 			renderAll,
 			null,
 			{
-				eyebrow: isTyfza1 ? _('RTL9617C / Tianyi TYFZA1 · Hardware Diagnostics') : _('FTTR · Hardware Diagnostics'),
+				eyebrow: isTyfza1 ? _('RTL9617C / Tianyi TYFZA1 · Hardware Studio') : _('FTTR · Hardware Studio'),
 				interval: 3,
 				initialData: {
 					status: initial[1],
 					optical: initial[2],
-					ponStatus: initial[3],
-					peStatus: initial[4]
+					ponStatus: initial[4],
+					peStatus: initial[5],
+					npuStatus: initial[6]
 				},
 				fetcher: function() {
-					return Promise.all([
+					var tasks = [
 						fttr.api.getStatus(),
 						fttr.api.opticalStatus().catch(function() { return null; }),
 						fttr.api.getRtl9617cPonStatus().catch(function() { return null; }),
 						fttr.api.getRtl9617cPeStatus().catch(function() { return null; })
-					]).then(function(res) {
-						return { status: res[0], optical: res[1], ponStatus: res[2], peStatus: res[3] };
+					];
+					if (supportsNpu) tasks.push(fttr.api.npuStatus().catch(function() { return null; }));
+					return Promise.all(tasks).then(function(res) {
+						return { status: res[0], optical: res[1], ponStatus: res[2], peStatus: res[3], npuStatus: res[4] || null };
 					});
 				}
 			}

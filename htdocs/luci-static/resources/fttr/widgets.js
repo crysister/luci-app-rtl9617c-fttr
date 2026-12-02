@@ -207,7 +207,7 @@ function renderOnuTable(onus, opts) {
 				var isSel = filterSn && filterSn === o.serial_number;
 				var rxBps = dp.current_rx_kbps != null ? Number(dp.current_rx_kbps) * 1000 : null;
 				var txBps = dp.current_tx_kbps != null ? Number(dp.current_tx_kbps) * 1000 : null;
-				var tr = E('tr', {
+				return E('tr', {
 					class: 'ft-row-click' + (isSel ? ' ft-row-hi' : ''),
 					click: function() {
 						if (onFilter) onFilter(o.serial_number);
@@ -257,7 +257,6 @@ function renderOnuTable(onus, opts) {
 						}, [_('Details / MIB')])
 					])
 				]);
-				return tr;
 			}))
 		])
 	]);
@@ -316,7 +315,7 @@ function renderPortMatrix(switchPorts, downstream, onus, tip) {
 	}));
 }
 
-function renderRtl9617cOffload(ponStatus, peStatus, tip) {
+function renderRtl9617cOffload(ponStatus, peStatus) {
 	var fe = (ponStatus && ponStatus.fe) || null;
 	var res = (ponStatus && ponStatus.fe_resources) || null;
 	var paths = (ponStatus && ponStatus.fe_paths) || null;
@@ -329,7 +328,7 @@ function renderRtl9617cOffload(ponStatus, peStatus, tip) {
 		]);
 	}
 
-	var l3feNodes = [];
+	var cards = [];
 	if (fe) {
 		var feEnabled = String(fe.enabled) === '1' && String(fe.prepared) === '1';
 		var flows = Number(fe.flows || 0);
@@ -364,7 +363,7 @@ function renderRtl9617cOffload(ponStatus, peStatus, tip) {
 			brFlows > 0 ? E('div', { class: 'ft-stack-seg', style: 'width:' + (brFlows / totPath * 100).toFixed(1) + '%;background:#11cdef', title: _('Bridge: %d').format(brFlows) }) : null
 		]);
 
-		l3feNodes.push(fttr.card(_('RTL9617C L3FE / L2FE ASIC Flow Engine'), fttr.badge(feEnabled ? _('Prepared & Attached') : _('Inactive'), feEnabled ? 'good' : 'warn'), [
+		cards.push(fttr.card(_('RTL9617C L3FE / L2FE ASIC Flow Engine'), fttr.badge(feEnabled ? _('Prepared & Attached') : _('Inactive'), feEnabled ? 'good' : 'warn'), [
 			E('div', { class: 'ft-kpi' }, [_('%d active flows').format(flows)]),
 			E('p', { class: 'ft-note' }, [
 				_('Bindings: %s · Installs: %s · Deletes: %s · Rejected: %s · Capacity: %s').format(
@@ -416,7 +415,7 @@ function renderRtl9617cOffload(ponStatus, peStatus, tip) {
 			]);
 		});
 
-		l3feNodes.push(fttr.card(_('Taroko MIPS PE0/PE1 Coprocessors'), fttr.badge(modeLabel, 'info'), [
+		cards.push(fttr.card(_('Taroko MIPS PE0/PE1 Coprocessors'), fttr.badge(modeLabel, 'info'), [
 			E('div', { class: 'ft-table-wrap' }, [
 				E('table', { class: 'ft-table' }, [
 					E('thead', {}, [E('tr', {}, [
@@ -441,20 +440,163 @@ function renderRtl9617cOffload(ponStatus, peStatus, tip) {
 		]));
 	}
 
-	return E('div', { class: 'ft-grid-2' }, l3feNodes);
+	return E('div', { class: 'ft-grid-2' }, cards);
+}
+
+function createNpuPanel() {
+	var latest = null;
+	var busy = false;
+	var dirty = false;
+
+	var enabledChk = E('input', { type: 'checkbox', id: 'ft-npu-en', change: function() { dirty = true; } });
+	var bridgeInp = E('input', { type: 'text', class: 'cbi-input-text', maxlength: 15, placeholder: 'br-lan', input: function() { dirty = true; } });
+	var wanUpChk = E('input', { type: 'checkbox', id: 'ft-npu-up', change: function() { dirty = true; } });
+	var wanDnChk = E('input', { type: 'checkbox', id: 'ft-npu-dn', change: function() { dirty = true; } });
+	var onuBrChk = E('input', { type: 'checkbox', id: 'ft-npu-br', change: function() { dirty = true; } });
+	var upLbl = E('span', {}, [_('Enable WAN upstream offload (experimental)')]);
+	var dnLbl = E('span', {}, [_('Enable WAN downstream offload (experimental)')]);
+	var feedback = E('span', { class: 'ft-note' });
+	var statusMount = E('div', {});
+	var saveBtn = E('button', { type: 'button', class: 'btn cbi-button cbi-button-apply ft-btn-sm', disabled: true }, [_('Save NPU Configuration')]);
+
+	function syncControls() {
+		var dis = busy || !L.hasViewPermission() || !latest || !latest.supported || latest.config_valid !== true;
+		enabledChk.disabled = bridgeInp.disabled = wanUpChk.disabled = wanDnChk.disabled = onuBrChk.disabled = saveBtn.disabled = dis;
+	}
+
+	function flagBadge(val, valid, yes, no) {
+		if (valid !== true) return fttr.badge(_('Unknown'), '');
+		return fttr.badge(val ? yes : no, val ? 'good' : 'warn');
+	}
+
+	function renderNpu(npu) {
+		latest = npu;
+		syncControls();
+		if (!npu || !npu.supported) {
+			statusMount.replaceChildren(fttr.card(_('NPU Hardware Acceleration'), fttr.badge(_('Unsupported'), ''), [
+				E('p', { class: 'ft-note' }, [_('NPU hardware acceleration is not compiled or unsupported on this target.')])
+			]));
+			return;
+		}
+		var dirOnly = npu.admission_model === 'direction_only';
+		upLbl.textContent = dirOnly ? _('Enable ONU to external offload') : _('Enable WAN upstream offload (experimental)');
+		dnLbl.textContent = dirOnly ? _('Enable external to ONU offload') : _('Enable WAN downstream offload (experimental)');
+		if (!dirty && npu.config_valid) {
+			enabledChk.checked = Boolean(npu.bridge_offload_enabled);
+			bridgeInp.value = npu.bridge || 'br-lan';
+			wanUpChk.checked = Boolean(npu.wan_upstream);
+			wanDnChk.checked = Boolean(npu.wan_downstream);
+			onuBrChk.checked = Boolean(npu.onu_bridge);
+		}
+		var flows = npu.bound_flows || [];
+		statusMount.replaceChildren(
+			(npu.errors && npu.errors.length) ? E('div', { class: 'ft-alert is-warn' }, [npu.errors.join('; ')]) : null,
+			E('div', { class: 'ft-grid-2' }, [
+				fttr.card(_('Engine & Admission Status'), flagBadge(npu.engine_attached, npu.engine_valid, _('Attached'), _('Detached')), [
+					fttr.kvRows([
+						[_('Saved configuration'), flagBadge(npu.bridge_offload_enabled, npu.config_valid, _('Enabled'), _('Disabled'))],
+						[_('Managed bridge'), E('code', { class: 'ft-mono' }, [npu.config_valid ? fttr.text(npu.bridge) : '—'])],
+						[_('Eligible / Admitted ports'), (npu.active_ports || []).join(', ') || _('None')],
+						[_('Firewall hooks'), flagBadge(npu.fw4_hooks_ready, npu.hooks_valid, _('Ready'), _('Not ready'))]
+					])
+				]),
+				fttr.card(_('PPE Flow Snapshot'), fttr.badge(npu.flows_valid ? _('%d bound').format(npu.bound_entries || 0) : _('Unavailable'), npu.flows_valid ? 'info' : 'warn'), [
+					fttr.kvRows([
+						[_('Bound hardware flows'), npu.flows_valid ? String(npu.bound_entries || 0) : '—'],
+						[_('Non-empty FOE entries'), npu.entries_valid ? String(npu.total_entries || 0) : '—'],
+						[_('Bound-flow packets'), npu.counters_valid ? fttr.text(npu.total_packets_exact) : '—'],
+						[_('Bound-flow bytes'), npu.counters_valid ? fttr.text(npu.total_bytes_exact) : '—']
+					])
+				])
+			]),
+			fttr.card(_('Active Hardware Offload Flows (PPE FOE Bound)'), fttr.badge(_('%d entries').format(flows.length), 'info'), [
+				flows.length ? E('div', { class: 'ft-table-wrap' }, [
+					E('table', { class: 'ft-table' }, [
+						E('thead', {}, [E('tr', {}, [
+							E('th', {}, [_('Index')]), E('th', {}, [_('Type')]),
+							E('th', {}, [_('Original endpoints')]), E('th', {}, [_('Translated endpoints')]),
+							E('th', {}, [_('VLAN')]), E('th', {}, [_('Packets')]), E('th', {}, [_('Bytes')])
+						])]),
+						E('tbody', {}, flows.slice(0, 120).map(function(f) {
+							return E('tr', {}, [
+								E('td', { class: 'ft-mono' }, [String(f.index)]),
+								E('td', {}, [fttr.text(f.pkt_type)]),
+								E('td', { class: 'ft-mono' }, [fttr.text(f.orig_tuple)]),
+								E('td', { class: 'ft-mono' }, [fttr.text(f.new_tuple)]),
+								E('td', { class: 'ft-mono' }, [fttr.text(f.vlan)]),
+								E('td', { class: 'ft-mono' }, [f.counters_valid ? fttr.text(f.packets_exact) : '—']),
+								E('td', { class: 'ft-mono' }, [f.counters_valid ? fttr.text(f.bytes_exact) : '—'])
+							]);
+						}))
+					])
+				]) : E('p', { class: 'ft-note' }, [_('No bound hardware flows in this snapshot.')])
+			])
+		);
+	}
+
+	saveBtn.addEventListener('click', function() {
+		var name = (bridgeInp.value || '').trim();
+		if (!/^[a-zA-Z0-9_.-]{1,15}$/.test(name)) {
+			feedback.textContent = _('Enter a valid Linux bridge name (1–15 characters).');
+			return;
+		}
+		busy = true;
+		feedback.textContent = _('Saving NPU configuration…');
+		syncControls();
+		fttr.api.npuSet(enabledChk.checked, name, wanUpChk.checked, wanDnChk.checked, onuBrChk.checked).then(function(res) {
+			if (!res || res.status !== 'success')
+				throw new Error((res && res.error) || _('Failed to save NPU configuration'));
+			dirty = false;
+			feedback.textContent = _('Saved. Refreshing driver readback…');
+			return fttr.api.npuStatus().then(renderNpu);
+		}).catch(function(err) {
+			feedback.textContent = err && err.message ? err.message : String(err);
+		}).finally(function() {
+			busy = false;
+			syncControls();
+		});
+	});
+
+	var cfgCard = fttr.card(_('NPU Hardware Offload Configuration'), fttr.badge('PPE / NPU', 'info'), [
+		E('div', { class: 'ft-opt-grid' }, [
+			E('div', { class: 'ft-opt-tile' }, [
+				E('div', { class: 'ft-opt-head' }, [E('label', { for: 'ft-npu-en' }, [_('Enable FTTR hardware offload')]), enabledChk]),
+				E('div', { class: 'ft-note' }, [_('Managed bridge interface:')]),
+				bridgeInp
+			]),
+			E('div', { class: 'ft-opt-tile' }, [
+				E('div', { class: 'ft-opt-head' }, [E('label', { for: 'ft-npu-up' }, [upLbl]), wanUpChk]),
+				E('div', { class: 'ft-opt-head', style: 'margin-top:6px' }, [E('label', { for: 'ft-npu-dn' }, [dnLbl]), wanDnChk]),
+				E('div', { class: 'ft-opt-head', style: 'margin-top:6px' }, [E('label', { for: 'ft-npu-br' }, [_('Enable ONU bridge offload')]), onuBrChk])
+			])
+		]),
+		E('div', { class: 'ft-toolbar', style: 'margin-bottom:0' }, [saveBtn, feedback])
+	]);
+
+	var root = E('div', {}, [cfgCard, statusMount]);
+	return { element: root, update: renderNpu };
 }
 
 function createFpgaSampler(platform) {
 	var samples = [];
 	var timer = null;
 	var busy = false;
-	var maxSamples = 60;
 	var mount = E('div', {});
 	var statusEl = E('span', { class: 'ft-note' }, [_('Click Sample Once or Start Sampling to read live FPGA registers and GEM slot counters.')]);
+
+	var targetSel = E('select', { class: 'cbi-input-select', 'aria-label': _('Target ONU') }, [
+		E('option', { value: 'all' }, [_('All ONU slots')])
+	].concat(((platform && platform.onus) || []).map(function(o) {
+		return E('option', { value: String(o.onu_id) }, ['ONU ' + o.onu_id + (o.interface ? (' (' + o.interface + ')') : '')]);
+	})));
+	var countInp = E('input', { type: 'number', min: 2, max: 120, value: 20, style: 'width:76px', title: _('Max samples') });
+	var intervalInp = E('input', { type: 'number', min: 500, max: 30000, step: 500, value: 2000, style: 'width:88px', title: _('Interval (ms)') });
+
 	var sampleBtn = E('button', { type: 'button', class: 'btn cbi-button cbi-button-apply ft-btn-sm' }, [_('Sample Once')]);
-	var streamBtn = E('button', { type: 'button', class: 'btn cbi-button cbi-button-action ft-btn-sm' }, [_('Start Sampling (2s)')]);
+	var streamBtn = E('button', { type: 'button', class: 'btn cbi-button cbi-button-action ft-btn-sm' }, [_('Start Sampling')]);
 	var clearBtn = E('button', { type: 'button', class: 'btn cbi-button ft-btn-sm', disabled: true }, [_('Clear')]);
-	var exportBtn = E('button', { type: 'button', class: 'btn cbi-button ft-btn-sm', disabled: true }, [_('Export NDJSON')]);
+	var jsonBtn = E('button', { type: 'button', class: 'btn cbi-button ft-btn-sm', disabled: true }, [_('Export JSON')]);
+	var ndjsonBtn = E('button', { type: 'button', class: 'btn cbi-button ft-btn-sm', disabled: true }, [_('Export NDJSON')]);
 
 	function modDelta(cur, prev, bits) {
 		if (cur == null || prev == null) return null;
@@ -463,8 +605,7 @@ function createFpgaSampler(platform) {
 	}
 
 	function renderSamples() {
-		clearBtn.disabled = samples.length === 0;
-		exportBtn.disabled = samples.length === 0;
+		clearBtn.disabled = jsonBtn.disabled = ndjsonBtn.disabled = samples.length === 0;
 		if (!samples.length) {
 			mount.replaceChildren(E('p', { class: 'ft-note' }, [_('No FPGA samples captured yet.')]));
 			return;
@@ -477,78 +618,113 @@ function createFpgaSampler(platform) {
 		var counters = snap.counters || {};
 		var prevCounters = (prevSnap && prevSnap.counters) || {};
 		var onus = snap.onus || [];
+		var prevOnus = (prevSnap && prevSnap.onus) || [];
+		var isPango = Boolean(snap.limitations && String(snap.limitations).indexOf('Pango') >= 0);
 
-		var maxGem = 1;
-		var slotSummary = [];
-		for (var i = 0; i < 16; i++) {
-			var k = String(i).padStart(2, '0');
-			var ds = Number(counters['slot_' + k + '_ds_gem'] || 0);
-			var us = Number(counters['slot_' + k + '_us_gem'] || 0);
-			var dDs = prevSnap ? modDelta(ds, prevCounters['slot_' + k + '_ds_gem'], 32) : null;
-			var dUs = prevSnap ? modDelta(us, prevCounters['slot_' + k + '_us_gem'], 32) : null;
-			var o = onus.find(function(x) { return x.slot === i; });
-			var active = Boolean(o && (o.generation || o.lob || o.bip || (o.business && o.business.enabled_bit28)));
-			if (ds + us > maxGem) maxGem = ds + us;
-			if (active || ds > 0 || us > 0 || i === 0)
-				slotSummary.push({ slot: i, ds: ds, us: us, dDs: dDs, dUs: dUs, o: o, active: active });
-		}
+		var slotRows = [];
+		onus.forEach(function(o) {
+			var pO = prevOnus.find(function(x) { return x.slot === o.slot; });
+			var k = String(o.slot).padStart(2, '0');
+			var ds = counters['slot_' + k + '_ds_gem'];
+			var us = counters['slot_' + k + '_us_gem'];
+			var active = Boolean(o.generation || o.lob || o.bip || (o.business && o.business.enabled_bit28) || ds > 0 || us > 0 || o.slot === 0);
+			if (!active && targetSel.value === 'all') return;
+			var dLob = pO ? modDelta(o.lob, pO.lob, 16) : null;
+			var dBip = pO ? modDelta(o.bip, pO.bip, 16) : null;
+			var dDs = (prevSnap && ds != null) ? modDelta(ds, prevCounters['slot_' + k + '_ds_gem'], 32) : null;
+			var dUs = (prevSnap && us != null) ? modDelta(us, prevCounters['slot_' + k + '_us_gem'], 32) : null;
+			var biz = o.business || {};
+			slotRows.push(E('tr', {}, [
+				E('td', { class: 'ft-mono' }, ['fttr' + (o.slot + 1) + ' (slot ' + o.slot + ')']),
+				E('td', { class: 'ft-mono' }, [fttr.text(o.generation)]),
+				E('td', { class: 'ft-mono' }, [
+					(isPango ? ('0x' + Number(o.lob || 0).toString(16).padStart(4, '0')) : String(o.lob || 0)) +
+					(dLob != null ? (' (Δ' + dLob + ')') : '')
+				]),
+				E('td', { class: 'ft-mono' }, [String(o.bip || 0) + (dBip != null ? (' (Δ' + dBip + ')') : '')]),
+				E('td', {}, [biz.enabled_bit28 ? fttr.badge(String(biz.bandwidth || 0), 'good') : fttr.badge(_('Off'), '')]),
+				E('td', { class: 'ft-mono' }, [ds != null ? (String(ds) + (dDs != null ? (' (+' + dDs + ')') : '')) : '—']),
+				E('td', { class: 'ft-mono' }, [us != null ? (String(us) + (dUs != null ? (' (+' + dUs + ')') : '')) : '—'])
+			]));
+		});
 
-		var metaCard = fttr.card(_('FPGA Hardware Snapshot'), fttr.badge(snap.main_bandwidth_enabled ? _('Bandwidth Enabled') : _('Bandwidth Disabled'), snap.main_bandwidth_enabled ? 'good' : 'warn'), [
-			fttr.kvRows([
-				[_('Hardware epoch'), E('code', { class: 'ft-mono' }, [fttr.text(snap.hardware_epoch)])],
-				[_('Daemon instance'), E('code', { class: 'ft-mono' }, [fttr.text(snap.daemon_instance)])],
-				[_('Main bandwidth raw'), E('code', { class: 'ft-mono' }, [snap.main_bandwidth_raw != null ? ('0x' + Number(snap.main_bandwidth_raw).toString(16)) : '—'])],
-				[_('Samples captured'), String(samples.length) + ' / ' + maxSamples],
-				[_('Notes / architecture'), snap.limitations || '—']
-			])
-		]);
+		var counterRows = descs.filter(function(d) {
+			var v = counters[d.key];
+			var dv = prevSnap ? modDelta(v, prevCounters[d.key], d.width_bits || 32) : null;
+			return (v != null && Number(v) > 0) || (dv != null && dv > 0);
+		}).map(function(d) {
+			var v = counters[d.key];
+			var dv = prevSnap ? modDelta(v, prevCounters[d.key], d.width_bits || 32) : null;
+			return E('tr', {}, [
+				E('td', {}, [d.label || d.key]),
+				E('td', { class: 'ft-mono' }, [fttr.text(d.address)]),
+				E('td', { class: 'ft-mono' }, [fttr.text(d.scope)]),
+				E('td', { class: 'ft-mono' }, [fttr.text(v)]),
+				E('td', { class: 'ft-mono' }, [dv != null ? ('+' + dv) : '—'])
+			]);
+		});
 
-		var slotTable = fttr.card(_('Active ONU FPGA Slots & 32-bit GEM Counters'), fttr.badge(_('%d slots shown').format(slotSummary.length), 'info'), [
-			E('div', { class: 'ft-table-wrap' }, [
-				E('table', { class: 'ft-table' }, [
-					E('thead', {}, [E('tr', {}, [
-						E('th', {}, [_('Slot')]),
-						E('th', {}, [_('Gen')]),
-						E('th', {}, [_('Status / LOB')]),
-						E('th', {}, [_('EqD / BIP')]),
-						E('th', {}, [_('Business BW')]),
-						E('th', {}, [_('DS GEM (Δ)')]),
-						E('th', {}, [_('US GEM (Δ)')])
-					])]),
-					E('tbody', {}, slotSummary.map(function(s) {
-						var o = s.o || {};
-						var biz = o.business || {};
-						return E('tr', {}, [
-							E('td', { class: 'ft-mono' }, ['fttr' + (s.slot + 1) + ' (slot ' + s.slot + ')']),
-							E('td', { class: 'ft-mono' }, [fttr.text(o.generation)]),
-							E('td', { class: 'ft-mono' }, [o.lob ? ('0x' + Number(o.lob).toString(16).padStart(4, '0')) : '0x0000']),
-							E('td', { class: 'ft-mono' }, [String(o.bip || 0)]),
-							E('td', {}, [
-								biz.enabled_bit28 ? fttr.badge(String(biz.bandwidth || 0), 'good') : fttr.badge(_('Off'), '')
-							]),
-							E('td', { class: 'ft-mono' }, [String(s.ds) + (s.dDs != null ? (' (+' + s.dDs + ')') : '')]),
-							E('td', { class: 'ft-mono' }, [String(s.us) + (s.dUs != null ? (' (+' + s.dUs + ')') : '')])
-						]);
-					}))
+		mount.replaceChildren(
+			fttr.card(_('FPGA Hardware Snapshot'), fttr.badge(snap.main_bandwidth_enabled ? _('Bandwidth Enabled') : _('Bandwidth Disabled'), snap.main_bandwidth_enabled ? 'good' : 'warn'), [
+				fttr.kvRows([
+					[_('Hardware epoch'), E('code', { class: 'ft-mono' }, [fttr.text(snap.hardware_epoch)])],
+					[_('Daemon instance'), E('code', { class: 'ft-mono' }, [fttr.text(snap.daemon_instance)])],
+					[_('Main bandwidth raw'), E('code', { class: 'ft-mono' }, [snap.main_bandwidth_raw != null ? ('0x' + Number(snap.main_bandwidth_raw).toString(16)) : '—'])],
+					[_('Samples captured'), String(samples.length)],
+					[_('Notes / architecture'), snap.limitations || '—']
 				])
 			]),
-			E('details', { style: 'margin-top:10px' }, [
-				E('summary', { class: 'ft-note', style: 'cursor:pointer' }, [_('All counter descriptors & raw registers (%d)').format(descs.length)]),
-				E('pre', { class: 'ft-pre' }, [JSON.stringify({ counter_descriptors: descs, raw_registers: snap.raw_registers || null }, null, 2)])
+			fttr.card(_('ONU FPGA Slots & Modulo Deltas'), fttr.badge(_('%d slots shown').format(slotRows.length), 'info'), [
+				E('div', { class: 'ft-table-wrap' }, [
+					E('table', { class: 'ft-table' }, [
+						E('thead', {}, [E('tr', {}, [
+							E('th', {}, [_('Slot')]), E('th', {}, [_('Gen')]),
+							E('th', {}, [_('Status / LOB (Δ mod 65536)')]), E('th', {}, [_('EqD / BIP (Δ mod 65536)')]),
+							E('th', {}, [_('Business BW')]), E('th', {}, [_('DS GEM (Δ)')]), E('th', {}, [_('US GEM (Δ)')])
+						])]),
+						E('tbody', {}, slotRows)
+					])
+				]),
+				counterRows.length ? E('div', { style: 'margin-top:12px' }, [
+					E('h4', { class: 'ft-note', style: 'font-weight:700' }, [_('Non-zero Hardware Counters')]),
+					E('div', { class: 'ft-table-wrap' }, [
+						E('table', { class: 'ft-table' }, [
+							E('thead', {}, [E('tr', {}, [
+								E('th', {}, [_('Counter')]), E('th', {}, [_('Address')]), E('th', {}, [_('Scope')]), E('th', {}, [_('Value')]), E('th', {}, [_('Delta')])
+							])]),
+							E('tbody', {}, counterRows)
+						])
+					])
+				]) : null,
+				E('details', { style: 'margin-top:10px' }, [
+					E('summary', { class: 'ft-note', style: 'cursor:pointer' }, [_('All counter descriptors & raw registers (%d)').format(descs.length)]),
+					E('pre', { class: 'ft-pre' }, [JSON.stringify({ counter_descriptors: descs, raw_registers: snap.raw_registers || null }, null, 2)])
+				])
 			])
-		]);
+		);
+	}
 
-		mount.replaceChildren(metaCard, slotTable);
+	function stopStream() {
+		if (timer) {
+			window.clearInterval(timer);
+			timer = null;
+		}
+		streamBtn.textContent = _('Start Sampling');
+		streamBtn.classList.remove('cbi-button-negative');
+		streamBtn.classList.add('cbi-button-action');
+		targetSel.disabled = countInp.disabled = intervalInp.disabled = false;
 	}
 
 	function takeSample() {
 		if (busy) return Promise.resolve();
 		busy = true;
 		sampleBtn.disabled = true;
+		var onuId = targetSel.value === 'all' ? null : Number(targetSel.value);
 		statusEl.textContent = _('Reading FPGA diagnostic registers…');
-		return fttr.api.fpgaDiagnostic(null).then(function(res) {
-			samples.push({ ts: new Date().toISOString(), snapshot: res.snapshot || res });
-			if (samples.length > maxSamples) samples.shift();
+		return fttr.api.fpgaDiagnostic(onuId).then(function(res) {
+			var maxKeep = Math.max(2, Math.min(200, Number(countInp.value || 20)));
+			samples.push({ ts: new Date().toISOString(), request: onuId == null ? {} : { onu_id: onuId }, snapshot: res.snapshot || res });
+			if (samples.length > maxKeep) samples.shift();
 			statusEl.textContent = _('Last sample at %s (%d captured)').format(new Date().toTimeString().slice(0, 8), samples.length);
 			renderSamples();
 		}).catch(function(err) {
@@ -560,53 +736,52 @@ function createFpgaSampler(platform) {
 		});
 	}
 
-	function stopStream() {
-		if (timer) {
-			window.clearInterval(timer);
-			timer = null;
-		}
-		streamBtn.textContent = _('Start Sampling (2s)');
-		streamBtn.classList.remove('cbi-button-negative');
-		streamBtn.classList.add('cbi-button-action');
+	function downloadSamples(asNdjson) {
+		if (!samples.length) return;
+		var payload = asNdjson
+			? samples.map(function(s) { return JSON.stringify(s); }).join('\n') + '\n'
+			: JSON.stringify(samples, null, 2);
+		var blob = new Blob([payload], { type: asNdjson ? 'application/x-ndjson' : 'application/json' });
+		var url = URL.createObjectURL(blob);
+		var a = document.createElement('a');
+		a.href = url;
+		a.download = 'fttr-fpga-diagnostics.' + (asNdjson ? 'ndjson' : 'json');
+		a.click();
+		window.setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
 	}
 
 	sampleBtn.addEventListener('click', takeSample);
 	streamBtn.addEventListener('click', function() {
-		if (timer) {
-			stopStream();
-			return;
-		}
+		if (timer) { stopStream(); return; }
+		var ms = Math.max(500, Math.min(30000, Number(intervalInp.value || 2000)));
+		var targetCount = Math.max(2, Math.min(200, Number(countInp.value || 20)));
+		var remaining = targetCount - 1;
 		streamBtn.textContent = _('Stop Sampling');
 		streamBtn.classList.remove('cbi-button-action');
 		streamBtn.classList.add('cbi-button-negative');
+		targetSel.disabled = countInp.disabled = intervalInp.disabled = true;
 		takeSample();
 		timer = window.setInterval(function() {
-			if (!wrapper.isConnected) {
-				stopStream();
-				return;
-			}
-			if (!document.hidden) takeSample();
-		}, 2000);
+			if (!wrapper.isConnected || remaining <= 0) { stopStream(); return; }
+			if (!document.hidden) { remaining--; takeSample(); }
+		}, ms);
 	});
 	clearBtn.addEventListener('click', function() {
 		samples = [];
 		renderSamples();
 		statusEl.textContent = _('Samples cleared.');
 	});
-	exportBtn.addEventListener('click', function() {
-		if (!samples.length) return;
-		var ndjson = samples.map(function(s) { return JSON.stringify(s); }).join('\n') + '\n';
-		var blob = new Blob([ndjson], { type: 'application/x-ndjson' });
-		var url = URL.createObjectURL(blob);
-		var a = document.createElement('a');
-		a.href = url;
-		a.download = 'fttr-fpga-' + (platform && platform.platform_id ? platform.platform_id : 'diag') + '.ndjson';
-		a.click();
-		window.setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
-	});
+	jsonBtn.addEventListener('click', function() { downloadSamples(false); });
+	ndjsonBtn.addEventListener('click', function() { downloadSamples(true); });
 
 	var wrapper = E('div', {}, [
-		E('div', { class: 'ft-toolbar' }, [sampleBtn, streamBtn, clearBtn, exportBtn, statusEl]),
+		E('div', { class: 'ft-toolbar' }, [
+			targetSel,
+			E('label', { class: 'ft-note', style: 'display:inline-flex;align-items:center;gap:5px;margin:0' }, [_('Count'), countInp]),
+			E('label', { class: 'ft-note', style: 'display:inline-flex;align-items:center;gap:5px;margin:0' }, [_('Interval (ms)'), intervalInp]),
+			sampleBtn, streamBtn, clearBtn, jsonBtn, ndjsonBtn
+		]),
+		E('div', { style: 'margin-bottom:10px' }, [statusEl]),
 		mount
 	]);
 	renderSamples();
@@ -618,5 +793,6 @@ return baseclass.extend({
 	renderOnuTable: renderOnuTable,
 	renderPortMatrix: renderPortMatrix,
 	renderRtl9617cOffload: renderRtl9617cOffload,
+	createNpuPanel: createNpuPanel,
 	createFpgaSampler: createFpgaSampler
 });

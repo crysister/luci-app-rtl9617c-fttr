@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
-"Project-Id-Version: luci-app-fttr 2.0.1\n"
-"PO-Revision-Date: 2026-12-02 12:00+0800\n"
+"Project-Id-Version: luci-app-fttr 3.0.0\n"
+"PO-Revision-Date: 2026-12-02 12:20+0800\n"
 "Last-Translator: crysister\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_Hans\n"
@@ -15,6 +15,9 @@ msgstr "# 输入要在所选从网关上执行的 Shell 命令（Ctrl + Enter �
 
 msgid "# Waiting for commands..."
 msgstr "# 等待命令..."
+
+msgid "%d / %d optical slots active"
+msgstr "已激活 %d / %d 个光槽位"
 
 msgid "%d / %d ports attached"
 msgstr "%d / %d 个端口已加入网桥"
@@ -43,6 +46,12 @@ msgstr "%d 个在线"
 msgid "%d active flows"
 msgstr "%d 条活跃流"
 
+msgid "%d bound"
+msgstr "已绑定 %d 条"
+
+msgid "%d bound flows"
+msgstr "%d 条已绑定流"
+
 msgid "%d clients"
 msgstr "%d 个终端"
 
@@ -57,6 +66,9 @@ msgstr "%d 天"
 
 msgid "%d days ago"
 msgstr "%d 天前"
+
+msgid "%d detected"
+msgstr "发现 %d 台"
 
 msgid "%d entries"
 msgstr "%d 条记录"
@@ -241,6 +253,9 @@ msgstr "ACS 与 MQTT 网桥"
 msgid "ACS Connection Request"
 msgstr "ACS 主动连接请求"
 
+msgid "ACS Connection Request: "
+msgstr "ACS 连接请求："
+
 msgid "ACS Redirect Rules"
 msgstr "ACS 重定向规则"
 
@@ -258,6 +273,9 @@ msgstr "ACS 重定向规则（FTTR ONU）"
 
 msgid "ACS: %s · MQTT: %s"
 msgstr "ACS：%s · MQTT：%s"
+
+msgid "ADC Polynomial Coefficients (0x40 ~ 0x5F)"
+msgstr "ADC 多项式转换系数（0x40 ~ 0x5F）"
 
 msgid "ADC diagnostic polynomial conversion coefficients (offsets %s)"
 msgstr "ADC 诊断多项式转换系数（偏移 %s）"
@@ -283,6 +301,9 @@ msgstr "可接收任务"
 msgid "Access mode"
 msgstr "接入模式"
 
+msgid "Account"
+msgstr "账号"
+
 msgid "Account data is unavailable."
 msgstr "账户数据不可用。"
 
@@ -295,11 +316,17 @@ msgstr "操作"
 msgid "Active"
 msgstr "已启用"
 
+msgid "Active / Candidate Calibration Parameters"
+msgstr "当前生效 / 候选校准参数"
+
 msgid "Active Board"
 msgstr "当前硬件平台"
 
 msgid "Active Bound Hardware Flows"
 msgstr "当前已绑定硬件流"
+
+msgid "Active Hardware Offload Flows (PPE FOE Bound)"
+msgstr "活跃硬件卸载流（PPE FOE Bound）"
 
 msgid "Active Hardware Platform"
 msgstr "当前硬件平台"
@@ -342,6 +369,9 @@ msgstr "活跃端口：%s"
 
 msgid "Active redirect rules (%d)"
 msgstr "生效的重定向规则（%d）"
+
+msgid "Active redirect rules (%d) & nftables"
+msgstr "生效重定向规则（%d）与 nftables"
 
 msgid "Active rules"
 msgstr "生效规则"
@@ -421,6 +451,9 @@ msgstr "全部"
 msgid "All FTTR ports aggregate"
 msgstr "全部 FTTR 光口汇总"
 
+msgid "All ONU slots"
+msgstr "全部 ONU 槽位"
+
 msgid "All available"
 msgstr "全部可用"
 
@@ -430,8 +463,14 @@ msgstr "全部计数器描述与原始寄存器（%d）"
 msgid "All devices"
 msgstr "所有设备"
 
+msgid "All enrolled devices"
+msgstr "全部已纳管设备"
+
 msgid "All listed VLANs share one management bridge and DHCP pool. Retain an existing listed management VLAN; the first VLAN is the fallback."
 msgstr "所有列出的 VLAN 共享同一个管理网桥和 DHCP 地址池。请保留已列出的管理 VLAN；第一个 VLAN 将作为回退默认值。"
+
+msgid "All online FTTR ONUs"
+msgstr "全部在线 FTTR ONU"
 
 msgid "All online FTTR ONUs (fttrN / br-tr069)"
 msgstr "全部在线 FTTR ONU（fttrN / br-tr069）"
@@ -493,6 +532,9 @@ msgstr "应用配置差异"
 msgid "Apply Management Network"
 msgstr "应用管理网络"
 
+msgid "Apply Selected Calibration"
+msgstr "应用所选校准"
+
 msgid "Apply differences"
 msgstr "应用差异变更"
 
@@ -508,6 +550,9 @@ msgstr "应用选定校准"
 msgid "Apply the br-tr069 management network and synchronization plan on the Synchronization page, then monitor live throughput, optical budget, and clients in Visual Cockpit or Interactive Topology."
 msgstr "在“配置同步”页应用 br-tr069 独立管理网络与同步计划，随后即可在“可视化驾驶舱”或“交互拓扑”中实时监测速率、光功率预算与终端流向。"
 
+msgid "Applying BOSA calibration temporarily stops ONU service, disables 1490 nm downstream transmission, verifies the live chip signature, writes the checked I2C sequence, and restores saved optical settings. The factory partition is never modified."
+msgstr "应用 BOSA 光路校准将短暂停止 ONU 服务并关闭 1490 nm 下行激光，校验实时芯片签名后按序写入校验 I2C 序列并恢复已保存光路配置，绝不会改写原厂分区。"
+
 msgid "Applying differences"
 msgstr "正在应用配置差异"
 
@@ -516,6 +561,9 @@ msgstr "正在通过校验 I2C 事务应用原厂光路校准…"
 
 msgid "Applying management network"
 msgstr "正在应用管理网络"
+
+msgid "Applying optical calibration through checked I2C transactions…"
+msgstr "正在通过校验 I2C 事务写入光路校准…"
 
 msgid "Applying optical control settings…"
 msgstr "正在应用光路控制设置…"
@@ -577,8 +625,14 @@ msgstr "认证模式"
 msgid "Authorize and apply management settings"
 msgstr "授权并应用管理设置"
 
+msgid "Authorizes recovery of child ACS settings after management drift or service restart."
+msgstr "授权在管理通道漂移或服务重启后自动恢复从网关 ACS 设置。"
+
 msgid "Authorizes recovery of the child ACS settings after management drift or service restart. Business synchronization uses its own transport readiness."
 msgstr "授权在管理漂移或服务重启后恢复子 ACS 设置。业务同步使用其自身的传输就绪状态。"
+
+msgid "Authorizing management settings"
+msgstr "正在授权并应用管理设置"
 
 msgid "Auto"
 msgstr "自动"
@@ -613,6 +667,9 @@ msgstr "等待应用"
 msgid "Awaiting OMCI preparation"
 msgstr "等待OMCI准备"
 
+msgid "BOSA & Optical"
+msgstr "光模块与光路"
+
 msgid "BOSA Chip Discriminator"
 msgstr "BOSA 芯片识别码"
 
@@ -621,6 +678,9 @@ msgstr "BOSA DDMI 实时遥测与寄存器溯源"
 
 msgid "BOSA Optical Diagnostics"
 msgstr "光模块（BOSA）诊断"
+
+msgid "BOSA Register Table (0x00 ~ 0x37; 0x27 is hardware latch)"
+msgstr "BOSA 初始化寄存器表（0x00 ~ 0x37；0x27 为硬件锁存寄存器）"
 
 msgid "BOSA TX (%s)"
 msgstr "光模块发光（%s）"
@@ -669,6 +729,9 @@ msgstr "基础 %s 字节（缺少 ADC 系数）"
 
 msgid "Basic & Bridge"
 msgstr "基础与网桥"
+
+msgid "Basic 56 bytes"
+msgstr "基础 56 字节"
 
 msgid "Basic display only; raw records are preserved."
 msgstr "仅进行基础展示；原始记录已完整保留。"
@@ -721,6 +784,12 @@ msgstr "已绑定 PPE 流"
 msgid "Bound hardware flows"
 msgstr "硬件绑定流数"
 
+msgid "Bound-flow bytes"
+msgstr "绑定流累计字节"
+
+msgid "Bound-flow packets"
+msgstr "绑定流累计报文"
+
 msgid "Bridge"
 msgstr "桥接"
 
@@ -771,6 +840,9 @@ msgstr "桥接模式 MQTT 重定向"
 
 msgid "Bridge-mode MQTT access"
 msgstr "桥接模式 MQTT 定向接入"
+
+msgid "Bridge-mode MQTT access (%s)"
+msgstr "桥接模式 MQTT 接入（%s）"
 
 msgid "Bridge: %d"
 msgstr "桥接：%d"
@@ -838,6 +910,9 @@ msgstr "CPU 使用率（原始）"
 msgid "CWMP"
 msgstr "CWMP"
 
+msgid "CWMP & Config Sync"
+msgstr "CWMP 与配置同步"
+
 msgid "CWMP / Offload"
 msgstr "CWMP / 卸载"
 
@@ -883,11 +958,20 @@ msgstr "校准读数"
 msgid "Calibration"
 msgstr "校准"
 
+msgid "Calibration Parameters"
+msgstr "校准参数解析"
+
 msgid "Calibration SHA-256"
 msgstr "校准 SHA-256"
 
+msgid "Calibration SHA-256: "
+msgstr "校准表 SHA-256："
+
 msgid "Calibration SHA-256: %s"
 msgstr "校准表 SHA-256：%s"
+
+msgid "Calibration Source Selection"
+msgstr "校准数据来源选择"
 
 msgid "Calibration application failed"
 msgstr "校准应用失败"
@@ -916,6 +1000,9 @@ msgstr "校准方案"
 msgid "Calibration source"
 msgstr "校准源"
 
+msgid "Calibration source saved."
+msgstr "校准来源已保存。"
+
 msgid "Calibration status refreshed successfully."
 msgstr "校准状态刷新成功。"
 
@@ -924,6 +1011,9 @@ msgstr "取消"
 
 msgid "Cancel the fixed interface for this device?"
 msgstr "确定取消此设备的固定接口？"
+
+msgid "Candidate (Next Enable / Apply)"
+msgstr "候选版本（下次启用/应用）"
 
 msgid "Candidate (next enable / apply)"
 msgstr "候选（下次启用/应用）"
@@ -1012,8 +1102,14 @@ msgstr "清除筛选"
 msgid "Clear old tasks and managed-object records after a device factory reset. The next preview or apply reads the device again."
 msgstr "设备恢复出厂设置后，清除旧任务和受管对象记录。下次预览或应用时将重新读取设备。"
 
+msgid "Clear old tasks and managed-object records for %s (%s) after a factory reset? The next preview or apply reads the device again."
+msgstr "确认清除 %s（%s）的历史同步任务与托管对象记录（常用于从网关恢复出厂后）？下次预览或应用将重新读取设备。"
+
 msgid "Clear output"
 msgstr "清空输出"
+
+msgid "Click Load Accounts to manage HL202 local accounts over MQTT."
+msgstr "点击“加载账号”通过 MQTT 管理 HL202 本地账号。"
 
 msgid "Click Load Accounts to query HL202 local accounts over MQTT."
 msgstr "点击“加载账号”通过 MQTT 读取 HL202 本地账号信息。"
@@ -1050,6 +1146,9 @@ msgstr "点击选择或将 %s 文件拖放到此处"
 
 msgid "Client"
 msgstr "客户端"
+
+msgid "Client IP / MAC"
+msgstr "客户端 IP / MAC"
 
 msgid "Client IPv4"
 msgstr "客户端 IPv4"
@@ -1114,6 +1213,9 @@ msgstr "配置模板"
 msgid "Configuration Validation & Service Control"
 msgstr "配置校验与服务控制"
 
+msgid "Configuration Validation, Repair & Service Control"
+msgstr "配置校验、修复与服务控制"
+
 msgid "Configuration changed"
 msgstr "配置发生变更"
 
@@ -1138,6 +1240,12 @@ msgstr "配置已保存。请查看驱动准入回读；启用可能需要数秒
 msgid "Configure FTTR controller bridge, CWMP ACS listener, isolated management network, sub-gateway devices, and provisioning templates."
 msgstr "配置 FTTR 下行网桥、本地 CWMP ACS、独立管理网络、从网关设备与业务配置模板。"
 
+msgid "Configure FTTR controller bridge, CWMP ACS listener, management network, enrolled sub-gateways, templates, and view platform documentation."
+msgstr "配置 FTTR 下行网桥、本地 CWMP ACS、独立管理网络、已纳管从网关与模板，并查看平台说明。"
+
+msgid "Configure Tianyi TYFZA1 downstream bridge (br-lan), TR-069 VLAN, enrolled ONUs, Wi-Fi/VLAN templates, repair consistency issues, and view platform documentation."
+msgstr "配置天翼 TYFZA1 下行网桥（br-lan）、TR-069 VLAN、已纳管从网关、Wi-Fi/VLAN 模板、修复配置一致性并查看平台说明。"
+
 msgid "Configure downstream bridge attachment (br-lan), TR-069 management VLAN, enrolled sub-gateways, OMCI authentication, and Wi-Fi/VLAN templates on Tianyi TYFZA1."
 msgstr "配置天翼 TYFZA1 下行网桥（br-lan）、TR-069 独立管理 VLAN、已纳管从网关、OMCI 认证与 Wi-Fi/VLAN 模板。"
 
@@ -1159,6 +1267,9 @@ msgstr "确认"
 msgid "Confirm & Apply"
 msgstr "确认并应用"
 
+msgid "Confirm Reset"
+msgstr "确认重置"
+
 msgid "Conflicting values; inspect observations"
 msgstr "存在冲突数值；请检查观测记录"
 
@@ -1179,6 +1290,9 @@ msgstr "已连接设备"
 
 msgid "Connection type (raw)"
 msgstr "连接类型（原始）"
+
+msgid "Contract: %s"
+msgstr "契约：%s"
 
 msgid "Controller"
 msgstr "控制器"
@@ -1249,6 +1363,9 @@ msgstr "转换公式"
 msgid "Copied to clipboard"
 msgstr "已复制到剪贴板"
 
+msgid "Copied!"
+msgstr "已复制！"
+
 msgid "Coprocessor architecture"
 msgstr "协处理器架构"
 
@@ -1291,6 +1408,12 @@ msgstr "已纠正码字"
 msgid "Could not complete the Connection Request. Check the management network and port."
 msgstr "未能完成连接请求。请检查管理网络和端口。"
 
+msgid "Count"
+msgstr "采样次数"
+
+msgid "Counter"
+msgstr "计数器"
+
 msgid "Counter slots"
 msgstr "计数器槽位"
 
@@ -1329,6 +1452,9 @@ msgstr "当前注册状态"
 
 msgid "Current rev"
 msgstr "当前配置版本"
+
+msgid "Custom calibration"
+msgstr "自定义校准数据"
 
 msgid "Custom calibration data"
 msgstr "自定义校准数据"
@@ -1387,6 +1513,9 @@ msgstr "仅默认路径"
 msgid "Definition"
 msgstr "定义"
 
+msgid "Delete Entry"
+msgstr "删除此项"
+
 msgid "Delete WLAN object"
 msgstr "删除多余 WLAN 对象"
 
@@ -1407,6 +1536,9 @@ msgstr "已删除"
 
 msgid "Deleting an unused template also deletes its SSIDs and networks."
 msgstr "删除未被使用的模板时，也会删除其下的 SSID 和网络配置。"
+
+msgid "Delta"
+msgstr "增量"
 
 msgid "Denied"
 msgstr "已拒绝"
@@ -1482,6 +1614,9 @@ msgstr "从网关设备"
 
 msgid "Devices & Groups"
 msgstr "设备与分组"
+
+msgid "Devices & Sync"
+msgstr "设备与同步"
 
 msgid "Devices & groups"
 msgstr "设备与分组"
@@ -1642,6 +1777,9 @@ msgstr "编辑 ACS 重定向规则"
 msgid "Edit Configuration"
 msgstr "编辑配置"
 
+msgid "Edit to Repair"
+msgstr "编辑并修复"
+
 msgid "Edit to repair"
 msgstr "编辑修复"
 
@@ -1650,6 +1788,9 @@ msgstr "有效 SHA-256"
 
 msgid "Effective data size: %s bytes"
 msgstr "有效数据大小：%s 字节"
+
+msgid "Eligible / Admitted ports"
+msgstr "符合条件 / 已准入端口"
 
 msgid "Eligible ports"
 msgstr "可用端口"
@@ -1711,6 +1852,9 @@ msgstr "启用规则"
 msgid "Enabled"
 msgstr "已启用"
 
+msgid "Engine & Admission Status"
+msgstr "引擎与准入状态"
+
 msgid "Engine and admission status"
 msgstr "引擎与准入状态"
 
@@ -1744,6 +1888,9 @@ msgstr "请输入非空密码。"
 msgid "Enter a valid IPv4 address."
 msgstr "请输入有效的 IPv4 地址。"
 
+msgid "Enter a valid Linux bridge name (1–15 characters)."
+msgstr "请输入有效的 Linux 网桥名（1–15 个字符）。"
+
 msgid "Enter a valid Linux interface name (up to 15 characters)."
 msgstr "输入有效的 Linux 接口名称（最多 15 个字符）。"
 
@@ -1755,6 +1902,9 @@ msgstr "请至少输入一个 1–4094 之间的 VLAN ID。"
 
 msgid "Enter printable ASCII credentials within the supported length."
 msgstr "请输入长度符合限制的可打印 ASCII 认证凭据。"
+
+msgid "Enter shell commands to execute on selected HL202 (Ctrl+Enter to run)…"
+msgstr "输入要在所选 HL202 上执行的 Shell 命令（Ctrl+Enter 快捷执行）…"
 
 msgid "Enter this CPE's existing Connection Request credentials, not the ACS inbound HTTP Basic credentials. No custom credential defaults are assumed."
 msgstr "请输入此 CPE 现有的连接请求凭据，而非 ACS 入站 HTTP Basic 凭据。自定义凭据无预设默认值。"
@@ -1779,6 +1929,9 @@ msgstr "均衡时延 EqD（低 16 位）"
 
 msgid "EqD / BIP"
 msgstr "EqD / BIP"
+
+msgid "EqD / BIP (Δ mod 65536)"
+msgstr "EqD / BIP（Δ mod 65536）"
 
 msgid "EqD: %d bits"
 msgstr "均衡延时：%d bits"
@@ -1879,8 +2032,14 @@ msgstr "退出码"
 msgid "Expected LOID"
 msgstr "期望 LOID"
 
+msgid "Expected LOID must be 1–24 printable ASCII characters."
+msgstr "预期 LOID 必须为 1–24 个可打印 ASCII 字符。"
+
 msgid "Expected password"
 msgstr "期望密码"
+
+msgid "Expected password must be 1–12 printable ASCII characters."
+msgstr "预期密码必须为 1–12 个可打印 ASCII 字符。"
 
 msgid "Explicit wildcard (* — any valid path)"
 msgstr "显式通配（* — 任意合法路径）"
@@ -1942,6 +2101,9 @@ msgstr "FTTR"
 msgid "FTTR Configuration"
 msgstr "FTTR 配置"
 
+msgid "FTTR Configuration & System"
+msgstr "FTTR 配置与系统"
+
 msgid "FTTR Configuration Synchronization"
 msgstr "FTTR 配置同步"
 
@@ -1951,11 +2113,17 @@ msgstr "FTTR 主网关控制器"
 msgid "FTTR Controller · Visual Optical Cockpit"
 msgstr "FTTR 主网关 · 光网可视化驾驶舱"
 
+msgid "FTTR Devices & Synchronization"
+msgstr "FTTR 设备与配置同步"
+
 msgid "FTTR Direction Traffic Share"
 msgstr "FTTR 双向流量占比"
 
 msgid "FTTR Hardware & Offload Studio"
 msgstr "FTTR 硬件与卸载工作室"
+
+msgid "FTTR Hardware, Offload & Diagnostics"
+msgstr "FTTR 光路、硬件卸载与诊断"
 
 msgid "FTTR Interactive Optical Topology"
 msgstr "FTTR 交互式光网拓扑"
@@ -2020,11 +2188,20 @@ msgstr "FTTR · 关于"
 msgid "FTTR · Configuration"
 msgstr "FTTR · 配置管理"
 
+msgid "FTTR · Configuration & System"
+msgstr "FTTR · 配置与系统"
+
+msgid "FTTR · Devices & Sync"
+msgstr "FTTR · 设备与同步"
+
 msgid "FTTR · HL202 Console"
 msgstr "FTTR · HL202 控制台"
 
 msgid "FTTR · Hardware Diagnostics"
 msgstr "FTTR · 硬件诊断"
+
+msgid "FTTR · Hardware Studio"
+msgstr "FTTR · 光路与硬件工作室"
 
 msgid "FTTR · NPU"
 msgstr "FTTR · NPU 加速"
@@ -2047,6 +2224,9 @@ msgstr "原厂 NVMEM 校准表（带 XOR 校验）"
 msgid "Factory Optical Calibration Metadata"
 msgstr "原厂光路校准元数据"
 
+msgid "Factory Partition Parameters (0x2200)"
+msgstr "1MB Factory 分区校准参数（0x2200）"
+
 msgid "Factory Tool"
 msgstr "原厂工具"
 
@@ -2064,6 +2244,9 @@ msgstr "原厂校准未成功应用。"
 
 msgid "Factory partition extraction and calibration data generation tool for H3C HM2004-DU."
 msgstr "适用于新华三 H3C HM2004-DU 的原厂分区提取与校准数据生成工具。"
+
+msgid "Factory partition only"
+msgstr "仅使用 Factory 分区"
 
 msgid "Failed"
 msgstr "失败"
@@ -2085,6 +2268,9 @@ msgstr "保存接口设置失败："
 
 msgid "Faults"
 msgstr "异常数"
+
+msgid "FiberHome AN4475-G2 Options"
+msgstr "烽火 AN4475-G2 专属选项"
 
 msgid "Field"
 msgstr "字段"
@@ -2263,6 +2449,12 @@ msgstr "该组仍被设备使用。请先将这些设备分配到其他组，再
 msgid "Groups"
 msgstr "分组管理"
 
+msgid "HL202 Console"
+msgstr "HL202 控制台"
+
+msgid "HL202 Device Selection"
+msgstr "HL202 设备选择"
+
 msgid "HL202 Sub-Gateway Management"
 msgstr "HL202 从网关管理"
 
@@ -2311,8 +2503,14 @@ msgstr "硬件转发已验证"
 msgid "Hardware"
 msgstr "硬件"
 
+msgid "Hardware & Offload"
+msgstr "光路与硬件"
+
 msgid "Hardware Application"
 msgstr "硬件写入状态"
+
+msgid "Hardware Offload"
+msgstr "硬件卸载"
 
 msgid "Hardware applied"
 msgstr "硬件已应用"
@@ -2325,6 +2523,9 @@ msgstr "硬件引擎"
 
 msgid "Hardware epoch"
 msgstr "硬件上下文代次"
+
+msgid "Hardware latch register 0x27"
+msgstr "硬件锁存寄存器 0x27"
 
 msgid "Hardware matches saved settings"
 msgstr "硬件运行状态与已保存配置一致"
@@ -2371,6 +2572,9 @@ msgstr "检测到收光偏强"
 msgid "High RX power"
 msgstr "收光过高"
 
+msgid "Historical stock sample"
+msgstr "匹配历史原厂样本"
+
 msgid "Historical stock sample match"
 msgstr "历史库存样本匹配"
 
@@ -2409,6 +2613,9 @@ msgstr "空闲"
 
 msgid "ImmortalWrt firmware repository for Realtek RTL9617C (Taurus) platforms including Tianyi TYFZA1."
 msgstr "面向 Realtek RTL9617C (Taurus) 平台（含天翼 TYFZA1）的 ImmortalWrt 固件仓库。"
+
+msgid "In UCI Configuration → Devices & Groups, add the registered ONU by optical serial number and choose its OMCI, ACS bootstrap, and provisioning adapters (or enable Allow unsupported ONUs as bridge for transparent G.988 L2 bridging)."
+msgstr "在“核心配置 → 设备与分组”中按光序列号添加已注册 ONU 并选择对应 OMCI、ACS 引导与业务下发适配器（或开启“允许未适配 ONU 作为桥接”实现标准 G.988 透明二层桥接）。"
 
 msgid "In sync"
 msgstr "同步中"
@@ -2461,6 +2668,9 @@ msgstr "查看详情与 OMCI MIB"
 msgid "Inspect ONU / MIB"
 msgstr "查看 ONU / MIB"
 
+msgid "Inspect Source Report (Read-Only)"
+msgstr "查看来源报告（只读）"
+
 msgid "Inspect and verify the Tianyi TYFZA1 board-specific BOSA factory calibration table and live hardware signature."
 msgstr "查看并校验天翼 TYFZA1 机身原厂 BOSA 光路校准表与实时芯片签名。"
 
@@ -2472,6 +2682,9 @@ msgstr "查看来源报告（只读）"
 
 msgid "Inspect, select, and reapply optical transceiver calibration data."
 msgstr "查看、选择并重新应用光模块校准数据。"
+
+msgid "Inspecting read-only MQTT source…"
+msgstr "正在读取只读 MQTT 来源报告…"
 
 msgid "Inspector"
 msgstr "详情栏"
@@ -2539,6 +2752,9 @@ msgstr "无效的 MIB 快照数据分片"
 msgid "Invalid MIB snapshot size"
 msgstr "无效的 MIB 快照大小"
 
+msgid "Invalid calibration file: expected exactly 288 bytes (or 56 register bytes)."
+msgstr "无效的校准文件：要求严格为 288 字节（或 56 字节寄存器文件）。"
+
 msgid "Invalid job chunk %d"
 msgstr "无效的任务分片 #%d"
 
@@ -2553,6 +2769,9 @@ msgstr "清单采集时间"
 
 msgid "Inventory unavailable for this node."
 msgstr "此节点的库存不可用。"
+
+msgid "Isolated TR-069 Management Bridge (br-tr069)"
+msgstr "独立 TR-069 管理网桥（br-tr069）"
 
 msgid "Isolated TR-069 Management Bridge Details"
 msgstr "独立 TR-069 管理网桥详情"
@@ -2632,6 +2851,9 @@ msgstr "LUT 表索引"
 msgid "Laser Active (1490 nm)"
 msgstr "1490 nm 激光发射中"
 
+msgid "Laser Bias"
+msgstr "激光偏置电流"
+
 msgid "Laser Bias Current"
 msgstr "激光偏置电流"
 
@@ -2643,6 +2865,9 @@ msgstr "最后通知"
 
 msgid "Last Inform: %s"
 msgstr "最后通知：%s"
+
+msgid "Last Initialized Version"
+msgstr "最近已初始化版本"
 
 msgid "Last backend check result"
 msgstr "上次后端检查结果"
@@ -2776,6 +3001,9 @@ msgstr "加载更多"
 msgid "Loaded"
 msgstr "已加载"
 
+msgid "Loading HL202 devices…"
+msgstr "正在加载 HL202 设备列表…"
+
 msgid "Loading RTL9617C hardware offload status…"
 msgstr "正在加载 RTL9617C 硬件卸载状态…"
 
@@ -2808,6 +3036,9 @@ msgstr "本地 CWMP / ACS 监听器"
 
 msgid "Local NAT (direct)"
 msgstr "本地 NAT（直连）"
+
+msgid "Local consistency checks scan templates, groups, devices, SSIDs, and networks for broken references or invalid values. Repairs are staged until you click Save & Apply."
+msgstr "本地一致性校验将扫描模板、分组、设备、SSID 与网络中的失效引用或非法值；修复更改暂存在 LuCI 中，点击“保存并应用”后生效。"
 
 msgid "Local interfaces"
 msgstr "本地接口"
@@ -2850,6 +3081,9 @@ msgstr "LuCI FTTR 管理界面"
 
 msgid "LuCI FTTR App (RTL9617C)"
 msgstr "LuCI FTTR 管理界面（RTL9617C）"
+
+msgid "LuCI FTTR Control Center (RTL9617C)"
+msgstr "LuCI FTTR 控制中心（RTL9617C）"
 
 msgid "LuCI FTTR Visual Cockpit (RTL9617C)"
 msgstr "LuCI FTTR 可视化驾驶舱（RTL9617C）"
@@ -2944,6 +3178,9 @@ msgstr "管理桥接接口"
 msgid "Managed bridge interface for FTTR logical devices (default: %s)"
 msgstr "FTTR 逻辑接口挂载的目标网桥（默认：%s）"
 
+msgid "Managed bridge interface:"
+msgstr "受管网桥接口："
+
 msgid "Managed objects and lifecycle intent"
 msgstr "受管对象与生命周期意图"
 
@@ -3031,6 +3268,12 @@ msgstr "FTTR 端口 NPU 硬件加速与流表绑定的总准入开关"
 msgid "Matched"
 msgstr "已匹配"
 
+msgid "Matches Active"
+msgstr "与当前生效一致"
+
+msgid "Max samples"
+msgstr "最大保留样本数"
+
 msgid "Memory"
 msgstr "内存"
 
@@ -3094,6 +3337,9 @@ msgstr "更多身份信息"
 msgid "NPU"
 msgstr "NPU"
 
+msgid "NPU Acceleration"
+msgstr "NPU 硬件加速"
+
 msgid "NPU Engine"
 msgstr "NPU 引擎"
 
@@ -3102,6 +3348,9 @@ msgstr "NPU 硬件加速"
 
 msgid "NPU Hardware Offload"
 msgstr "NPU 硬件卸载"
+
+msgid "NPU Hardware Offload Configuration"
+msgstr "NPU 硬件卸载配置"
 
 msgid "NPU Offload"
 msgstr "NPU 硬件卸载"
@@ -3174,6 +3423,9 @@ msgstr "新建模板"
 
 msgid "Next retry"
 msgstr "下次重试"
+
+msgid "Next retry in %ds"
+msgstr "%d 秒后自动重试"
 
 msgid "Next self-healing retry in %d seconds"
 msgstr "%d 秒后进行下次自愈重试"
@@ -3253,6 +3505,12 @@ msgstr "该 ME 类无实体记录。"
 msgid "No known sub-gateways in this snapshot."
 msgstr "此快照中无已知子网关。"
 
+msgid "No local accounts returned by HL202."
+msgstr "HL202 未返回本地账号列表。"
+
+msgid "No local consistency issues detected across UCI sections."
+msgstr "本地 UCI 配置一致性校验未发现任何问题。"
+
 msgid "No logical FTTR switch ports exposed."
 msgstr "未暴露逻辑 FTTR 交换机端口。"
 
@@ -3277,6 +3535,9 @@ msgstr "暂无已注册的光从网关，请将 FTTR 从网关接入下行分光
 msgid "No output returned."
 msgstr "未返回输出。"
 
+msgid "No parsed calibration binary available."
+msgstr "暂无可解析的校准二进制数据。"
+
 msgid "No problems were found by the local configuration checks. Use Check to see the backend result after Save & Apply."
 msgstr "本地配置检查未发现问题。请在“保存并应用”后点击“检查”，确认后端检查结果。"
 
@@ -3288,6 +3549,9 @@ msgstr "无已注册的从网关。"
 
 msgid "No sub-gateways are currently registered."
 msgstr "当前没有已注册的从网关。"
+
+msgid "No sub-gateways enrolled in UCI yet. Add a device under Configuration → Devices & Groups."
+msgstr "UCI 中尚未添加从网关，请前往“配置 → 设备与分组”添加。"
 
 msgid "No sub-gateways enrolled in UCI yet. Add a device under FTTR Configuration → Devices & Groups."
 msgstr "UCI 中尚未添加从网关设备，请前往“配置 → 设备与分组”添加。"
@@ -3315,6 +3579,12 @@ msgstr "标称下行 / 上行速率"
 
 msgid "Nominal downstream / upstream"
 msgstr "标称下行 / 上行"
+
+msgid "Non-empty FOE entries"
+msgstr "非空 FOE 表项"
+
+msgid "Non-zero Hardware Counters"
+msgstr "非零硬件计数器"
 
 msgid "None"
 msgstr "无"
@@ -3469,6 +3739,9 @@ msgstr "ONU FEC 监测"
 msgid "ONU FEC monitoring details"
 msgstr "ONU FEC监测详情"
 
+msgid "ONU FPGA Slots & Modulo Deltas"
+msgstr "ONU FPGA 槽位与模增量统计"
+
 msgid "ONU ID"
 msgstr "ONU ID"
 
@@ -3577,8 +3850,14 @@ msgstr "原始值 0x5980 处的离线样本："
 msgid "Offload"
 msgstr "卸载"
 
+msgid "Offset"
+msgstr "偏移地址"
+
 msgid "On"
 msgstr "开启"
+
+msgid "On Overview Cockpit or Hardware & Offload, confirm the optical controller master switch and 1490 nm GPON downstream emission are enabled and BOSA DDMI readings are normal."
+msgstr "在“总览驾驶舱”或“光路与硬件”页面确认光路主控与 1490 nm 下行激光均已开启，且 BOSA DDMI 读数正常。"
 
 msgid "On the FTTR Visual Cockpit (Status) page, confirm the optical controller master switch and 1490 nm GPON downstream emission are enabled and BOSA DDMI readings are normal."
 msgstr "在“状态（FTTR 可视化驾驶舱）”页面确认光路主控与 1490 nm 下行激光均已启用，且 BOSA DDMI 温度/电压/偏流/发光读数正常。"
@@ -3589,6 +3868,12 @@ msgstr "在“状态”页面确认光路控制器总开关与 GPON 下行发光
 msgid "Online"
 msgstr "在线"
 
+msgid "Online & Managed ONUs"
+msgstr "在线与已纳管从网关"
+
+msgid "Online ONUs & Ports"
+msgstr "在线从网关与光口"
+
 msgid "Online Sub-Gateways"
 msgstr "在线从网关"
 
@@ -3597,6 +3882,9 @@ msgstr "进入“配置 → 设备与分组”，按光序列号添加已注册�
 
 msgid "Open Configuration → Devices & groups, add the registered ONU by optical serial number, and choose its OMCI, ACS bootstrap, and provisioning adapters (or enable Allow unsupported ONUs as bridge for transparent G.988 L2 bridging)."
 msgstr "前往“配置 → 设备与分组”，按光路序列号添加已注册 ONU 并选择对应的 OMCI、ACS 引导与业务下发适配器（或开启“允许未支持 ONU 作为桥接”以自动建立 G.988 透明二层桥接）。"
+
+msgid "Open Devices & Sync to apply the br-tr069 management bridge and CWMP plan, then monitor live throughput, optical budget, and downstream hosts in Overview Cockpit or Optical Topology."
+msgstr "前往“设备与同步”应用 br-tr069 管理网桥与 CWMP 计划，随后即可在“总览驾驶舱”或“光网拓扑”中实时监测速率、光功率预算与下挂终端。"
 
 msgid "Open FTTR Hardware & Offload Studio"
 msgstr "打开 FTTR 硬件与卸载工作室"
@@ -3649,6 +3937,9 @@ msgstr "聚合 FTTR、PON 控制、PE 协处理器、智能硬件 QoS v2 与系�
 msgid "Operation"
 msgstr "操作"
 
+msgid "Operation: %s (%s) · Started: %s · Attempts: %d"
+msgstr "操作：%s（%s）· 开始：%s · 尝试：%d 次"
+
 msgid "Optical & Data Path"
 msgstr "光路与数据通路"
 
@@ -3691,6 +3982,9 @@ msgstr "光从网关（ONU）"
 msgid "Optical TX power"
 msgstr "发送光功率"
 
+msgid "Optical Topology"
+msgstr "光网拓扑"
+
 msgid "Optical Transceiver (BOSA)"
 msgstr "控制器光模块（BOSA）"
 
@@ -3702,6 +3996,9 @@ msgstr "光路校准"
 
 msgid "Optical calibration is not supported by the selected platform."
 msgstr "当前平台不支持光路校准。"
+
+msgid "Optical calibration verified and applied successfully."
+msgstr "光路校准已校验并成功写入硬件。"
 
 msgid "Optical controller master switch"
 msgstr "光控制器总开关"
@@ -3784,6 +4081,9 @@ msgstr "收光过强（> -3 dBm）"
 msgid "Overview & Control"
 msgstr "概览与控制"
 
+msgid "Overview Cockpit"
+msgstr "总览驾驶舱"
+
 msgid "Owner temperature compensation"
 msgstr "所有者温度补偿"
 
@@ -3811,6 +4111,9 @@ msgstr "PON 模式"
 msgid "PONWrt Firmware"
 msgstr "PONWrt 固件"
 
+msgid "PPE Flow Snapshot"
+msgstr "PPE 硬件流快照"
+
 msgid "PPE debug logging"
 msgstr "PPE 调试日志"
 
@@ -3835,6 +4138,9 @@ msgstr "父网关"
 msgid "Parent node"
 msgstr "上级节点"
 
+msgid "Parsed %s (%d bytes) successfully. Verify below and click Upload."
+msgstr "已成功解析 %s（%d 字节），核对下方参数无误后点击上传保存。"
+
 msgid "Partial"
 msgstr "部分解析"
 
@@ -3852,6 +4158,9 @@ msgstr "密码已被接受并保存；尚未验证 Web 登录权限。"
 
 msgid "Password must be 8–63 bytes."
 msgstr "密码长度必须为 8–63 字节。"
+
+msgid "Password updated."
+msgstr "密码已更新。"
 
 msgid "Password writes are accepted and saved by the device; this does not prove web login permission. Existing permission masks are preserved."
 msgstr "设备接受并保存密码写入，但这不代表具备 Web 登录权限。现有权限掩码将保持不变。"
@@ -3922,11 +4231,23 @@ msgstr "固定 ONU ID"
 msgid "Plan Differences"
 msgstr "预览同步计划"
 
+msgid "Plan Management Network"
+msgstr "预览管理网络计划"
+
+msgid "Planned management network changes (%d)"
+msgstr "待应用的管理网络变更（%d）"
+
+msgid "Planning management network"
+msgstr "正在规划管理网络变更"
+
 msgid "Planning sync"
 msgstr "正在生成同步计划"
 
 msgid "Platform"
 msgstr "平台"
+
+msgid "Platform & About"
+msgstr "平台与关于"
 
 msgid "Platform & Downstream Bridge"
 msgstr "硬件平台与下行网桥"
@@ -3997,6 +4318,9 @@ msgstr "FTTR 主网关（OLT）"
 msgid "Primary OLT · %s"
 msgstr "主网关 OLT · %s"
 
+msgid "Primary Temp"
+msgstr "主温度通道"
+
 msgid "Primary temperature parameters (Temp)"
 msgstr "主温度参数（Temp）"
 
@@ -4060,8 +4384,17 @@ msgstr "RTL9617C / 天翼 TYFZA1 · 原厂光路校准"
 msgid "RTL9617C / Tianyi TYFZA1 · Configuration"
 msgstr "RTL9617C / 天翼 TYFZA1 · 配置管理"
 
+msgid "RTL9617C / Tianyi TYFZA1 · Configuration & System"
+msgstr "RTL9617C / 天翼 TYFZA1 · 配置与系统"
+
+msgid "RTL9617C / Tianyi TYFZA1 · Devices & Sync"
+msgstr "RTL9617C / 天翼 TYFZA1 · 设备与同步"
+
 msgid "RTL9617C / Tianyi TYFZA1 · Hardware Diagnostics"
 msgstr "RTL9617C / 天翼 TYFZA1 · 硬件诊断"
+
+msgid "RTL9617C / Tianyi TYFZA1 · Hardware Studio"
+msgstr "RTL9617C / 天翼 TYFZA1 · 光路与硬件工作室"
 
 msgid "RTL9617C / Tianyi TYFZA1 · Offload"
 msgstr "RTL9617C / 天翼 TYFZA1 · 硬件卸载"
@@ -4204,6 +4537,9 @@ msgstr "读取快照"
 msgid "Read users"
 msgstr "读取用户列表"
 
+msgid "Read-Only"
+msgstr "只读"
+
 msgid "Read-only MQTT source"
 msgstr "只读 MQTT 来源"
 
@@ -4261,6 +4597,9 @@ msgstr "重新应用原厂校准"
 msgid "Reapply Factory Optical Calibration"
 msgstr "重新应用原厂光路校准"
 
+msgid "Reapply Optical Calibration"
+msgstr "重新应用光路校准"
+
 msgid "Reapply factory calibration"
 msgstr "重新应用原厂校准"
 
@@ -4297,11 +4636,17 @@ msgstr "接收组播包数"
 msgid "Received packets"
 msgstr "接收数据包数"
 
+msgid "Reconcile"
+msgstr "对账修复"
+
 msgid "Reconcile (read-only)"
 msgstr "调谐（只读）"
 
 msgid "Reconcile Required"
 msgstr "需要调谐"
+
+msgid "Reconciling devices"
+msgstr "正在执行全量对账"
 
 msgid "Records"
 msgstr "记录"
@@ -4326,6 +4671,12 @@ msgstr "已安装重定向"
 
 msgid "Redirect target"
 msgstr "重定向目标"
+
+msgid "References a missing group."
+msgstr "引用了不存在的设备分组。"
+
+msgid "References a missing template."
+msgstr "引用了不存在的配置模板。"
 
 msgid "Refresh"
 msgstr "刷新"
@@ -4359,6 +4710,9 @@ msgstr "寄存器偏移"
 
 msgid "Register-only file: telemetry coefficients are supplemented from built-in data; temperature compensation is disabled."
 msgstr "仅注册文件：遥测系数由内置数据补充；温度补偿已禁用。"
+
+msgid "Registered Optical Sub-Gateways"
+msgstr "已注册光从网关"
 
 msgid "Registered Sub-Gateways"
 msgstr "已注册光从网关"
@@ -4447,6 +4801,9 @@ msgstr "按光纤序列号预留接口，设备离线时仍保留。修改在重
 msgid "Reset State"
 msgstr "重置状态"
 
+msgid "Reset Synchronization State"
+msgstr "重置同步状态"
+
 msgid "Reset pending"
 msgstr "待重置"
 
@@ -4489,8 +4846,17 @@ msgstr "正在重试待处理任务"
 msgid "Retrying identity"
 msgstr "正在重试采集设备标识"
 
+msgid "Retrying pending tasks"
+msgstr "正在重试待处理任务"
+
 msgid "Reveal password"
 msgstr "显示密码"
+
+msgid "Review & Repair"
+msgstr "检查与修复"
+
+msgid "Review & Repair Configuration"
+msgstr "检查与修复配置"
 
 msgid "Review and repair configuration"
 msgstr "检查并修复配置"
@@ -4500,6 +4866,9 @@ msgstr "版本"
 
 msgid "Revision: %s"
 msgstr "配置版本：%s"
+
+msgid "Revision: %s · Triggers: %d"
+msgstr "版本：%s · 触发条件：%d 项"
 
 msgid "Role / Owner"
 msgstr "角色 / 占用者"
@@ -4530,6 +4899,9 @@ msgstr "运行中"
 
 msgid "Running downstream bridge"
 msgstr "运行中的下行桥接"
+
+msgid "SHA-256"
+msgstr "SHA-256"
 
 msgid "SHA-256 checksum"
 msgstr "SHA-256 校验和"
@@ -4579,11 +4951,17 @@ msgstr "采样失败，保留的样本可能已过期。"
 msgid "Save & Apply"
 msgstr "保存并应用"
 
+msgid "Save NPU Configuration"
+msgstr "保存 NPU 配置"
+
 msgid "Save NPU configuration"
 msgstr "保存 NPU 配置"
 
 msgid "Save Source"
 msgstr "保存校准来源"
+
+msgid "Save Source Selection"
+msgstr "保存来源选择"
 
 msgid "Save returned success, but configuration readback could not be confirmed. Refresh before retrying."
 msgstr "保存操作返回成功，但配置回读未能确认。请刷新后再重试。"
@@ -4597,6 +4975,9 @@ msgstr "已保存"
 msgid "Saved / active count"
 msgstr "已保存/活动数量"
 
+msgid "Saved calibration binary (SHA-256: %s)."
+msgstr "校准固件已保存（SHA-256：%s）。"
+
 msgid "Saved configuration"
 msgstr "已保存配置"
 
@@ -4605,6 +4986,9 @@ msgstr "禁用连接请求或选择后端默认值时，已保存的自定义值
 
 msgid "Saved, but configuration reload or status refresh failed:"
 msgstr "已保存，但配置重载或状态刷新失败："
+
+msgid "Saved. Refreshing driver readback…"
+msgstr "已保存，正在刷新驱动回读…"
 
 msgid "Saved: %s · Hardware: %s"
 msgstr "已保存：%s · 硬件实际：%s"
@@ -4617,6 +5001,9 @@ msgstr "已保存，正在下发硬件配置…"
 
 msgid "Saved; waiting to load automatically"
 msgstr "已保存，等待自动加载"
+
+msgid "Saving NPU configuration…"
+msgstr "正在保存 NPU 配置…"
 
 msgid "Saving does not switch the source or apply hardware. Select Firmware explicitly, then apply the selected calibration when ready."
 msgstr "保存不会切换源或应用硬件。请明确选择固件，然后在准备好时应用所选的校准。"
@@ -4665,6 +5052,9 @@ msgstr "请选择支持的认证模式。"
 
 msgid "Select a topology device"
 msgstr "选择拓扑设备"
+
+msgid "Select a wireless band (2g / 5g)."
+msgstr "请选择无线频段（2g / 5g）。"
 
 msgid "Select a wireless band."
 msgstr "请选择无线频段。"
@@ -4732,6 +5122,9 @@ msgstr "正在发送连接请求…"
 msgid "Service IP / Netmask"
 msgstr "服务 IP / 子网掩码"
 
+msgid "Set Password"
+msgstr "修改密码"
+
 msgid "Set password"
 msgstr "设置密码"
 
@@ -4752,6 +5145,12 @@ msgstr "Shell 命令在所选 ONU 上执行。超时不会取消执行。原始�
 
 msgid "Signature not verified"
 msgstr "芯片签名未验证"
+
+msgid "Simulated"
+msgstr "模拟读数"
+
+msgid "Simulated DDMI readings"
+msgstr "典型原始值模拟 DDMI 读数"
 
 msgid "Simulated telemetry readings"
 msgstr "模拟遥测读数"
@@ -4840,8 +5239,14 @@ msgstr "标准模式"
 msgid "Standard %s bytes"
 msgstr "标准 %s 字节"
 
+msgid "Standard 288 bytes"
+msgstr "标准 288 字节"
+
 msgid "Standby"
 msgstr "待机"
+
+msgid "Start Sampling"
+msgstr "开始连续采样"
 
 msgid "Start Sampling (2s)"
 msgstr "连续采样（2s）"
@@ -4867,11 +5272,17 @@ msgstr "正在启动 OMCI MIB 上传…"
 msgid "State"
 msgstr "状态"
 
+msgid "State updated."
+msgstr "状态已更新。"
+
 msgid "Status"
 msgstr "状态"
 
 msgid "Status / LOB"
 msgstr "状态 / LOB"
+
+msgid "Status / LOB (Δ mod 65536)"
+msgstr "状态 / LOB（Δ mod 65536）"
 
 msgid "Status refresh failed: %s"
 msgstr "状态刷新失败：%s"
@@ -4954,8 +5365,14 @@ msgstr "支持连接请求"
 msgid "Switch"
 msgstr "开关"
 
+msgid "Sync Now"
+msgstr "立即同步"
+
 msgid "Sync now"
 msgstr "立即同步"
+
+msgid "Sync target"
+msgstr "同步目标"
 
 msgid "Synchronization"
 msgstr "配置同步"
@@ -4977,6 +5394,9 @@ msgstr "已同步"
 
 msgid "Syncing"
 msgstr "同步中"
+
+msgid "Syncing %s"
+msgstr "正在同步 %s"
 
 msgid "TR-069 (br-tr069)"
 msgstr "TR-069（br-tr069）"
@@ -5006,6 +5426,9 @@ msgid "TX Off"
 msgstr "发射关闭"
 
 msgid "TX Optical Power"
+msgstr "发射光功率"
+
+msgid "TX Power"
 msgstr "发射光功率"
 
 msgid "TX Power: %s · Temp: %s °C"
@@ -5047,6 +5470,9 @@ msgstr "目标 FTTR ONU"
 msgid "Target IPv4 / CIDR"
 msgstr "目标 IPv4 / CIDR"
 
+msgid "Target ONU"
+msgstr "目标 ONU"
+
 msgid "Target TCP port"
 msgstr "目标 TCP 端口"
 
@@ -5068,6 +5494,9 @@ msgstr "Taroko PE 协处理器与 Wi-Fi WFO"
 msgid "Task"
 msgstr "任务"
 
+msgid "Task #%s"
+msgstr "任务 #%s"
+
 msgid "Telemetry unverified"
 msgstr "遥测未验证"
 
@@ -5082,6 +5511,9 @@ msgstr "温度 %s · 电压 %s · 偏流 %s"
 
 msgid "Temperature"
 msgstr "温度"
+
+msgid "Temperature compensation (Mod_Lut_EN)"
+msgstr "温度补偿表（Mod_Lut_EN）"
 
 msgid "Temperature compensation table (84 entries, 10-bit hardware codes)"
 msgstr "温度补偿表（84 个条目，10 位硬件代码）"
@@ -5124,6 +5556,9 @@ msgstr "设备在未进行 Digest 认证时直接返回成功，主动唤醒尚�
 
 msgid "The device returned 401 after Digest authentication. Check its Connection Request username and password."
 msgstr "设备在收到 Digest 认证请求后仍返回 401。请检查连接请求用户名和密码。"
+
+msgid "The device returned 401 without a usable Digest challenge. Check the Connection Request port and Digest support."
+msgstr "设备返回 401 但未包含有效的 Digest 质询，请检查连接请求端口及设备 Digest 支持。"
 
 msgid "The device returned 401 without a usable Digest challenge. Check the Connection Request port and the device's Digest support."
 msgstr "设备返回 401，但没有提供可用的 Digest 质询。请检查连接请求端口和设备是否支持 Digest。"
@@ -5209,6 +5644,9 @@ msgstr "此操作将删除选中的配置条目，并按现有规则检查引用
 msgid "This saves the configuration only. The current allocation stays unchanged until FTTR is restarted."
 msgstr "本操作将保存配置，当前分配保持不变，重启 FTTR 后生效。"
 
+msgid "Threshold %d °C"
+msgstr "分段阈值 %d °C"
+
 msgid "Threshold ≤ %s °C"
 msgstr "阈值 ≤ %s °C"
 
@@ -5220,6 +5658,9 @@ msgstr "天翼 TYFZA1 原厂光路校准"
 
 msgid "Timeout"
 msgstr "超时"
+
+msgid "Timeout (s)"
+msgstr "超时（秒）"
 
 msgid "Timeout in seconds"
 msgstr "超时时间（秒）"
@@ -5332,6 +5773,9 @@ msgstr "类型"
 msgid "Typical raw simulated value"
 msgstr "典型原始值模拟结果"
 
+msgid "UCI Configuration"
+msgstr "核心配置"
+
 msgid "US GEM (Δ)"
 msgstr "上行 GEM（增量）"
 
@@ -5362,8 +5806,20 @@ msgstr "不可纠错码字"
 msgid "Uncorrectable code words"
 msgstr "不可纠正码字"
 
+msgid "Unenrolled / Pending Devices"
+msgstr "未纳管 / 待处理设备"
+
 msgid "Unexpected MIB response"
 msgstr "异常的 MIB 响应"
+
+msgid "Unified BOSA DDMI & optical control, RTL9617C L3FE/PE offload, TYFZA1 factory calibration, OMCI FEC PM, and Pango P2GL FPGA diagnostics."
+msgstr "集 BOSA DDMI 与光路控制、RTL9617C L3FE/PE 硬件卸载、TYFZA1 原厂光路校准、OMCI FEC 监控与紫光 P2GL FPGA 诊断于一体。"
+
+msgid "Unified optical transceiver control, hardware offload, calibration workbench, OMCI FEC monitoring, and FPGA register diagnostics."
+msgstr "集光模块控制、硬件卸载、光路校准工作台、OMCI FEC 监控与 FPGA 寄存器诊断于一体。"
+
+msgid "Unified sub-gateway inventory, CWMP TR-069 & br-tr069 synchronization, OMCI/MIB inspection, and HL202 management."
+msgstr "统一管理光从网关清单、CWMP TR-069 与 br-tr069 同步、OMCI/MIB 深度检视及 HL202 专属控制。"
 
 msgid "Unknown"
 msgstr "未知"
@@ -5401,11 +5857,32 @@ msgstr "更新校准文件"
 msgid "Updated"
 msgstr "更新时间"
 
+msgid "Updated / Task"
+msgstr "更新时间 / 任务"
+
 msgid "Updated at %s"
 msgstr "更新于 %s"
 
+msgid "Updating account state…"
+msgstr "正在更新账号启用状态…"
+
+msgid "Updating password…"
+msgstr "正在修改密码…"
+
 msgid "Uplink PHY rate"
 msgstr "上行物理层速率"
+
+msgid "Upload & Save"
+msgstr "上传并保存"
+
+msgid "Upload Calibration (.bin)"
+msgstr "上传校准文件（.bin）"
+
+msgid "Upload Calibration Binary (/lib/firmware/modified_UX3326.bin)"
+msgstr "上传光路校准文件（/lib/firmware/modified_UX3326.bin）"
+
+msgid "Upload Preview: %s"
+msgstr "上传参数预览：%s"
 
 msgid "Upload a new UX3326 calibration file"
 msgstr "上传新的 UX3326 校准文件"
@@ -5433,6 +5910,9 @@ msgstr "上传未完成"
 
 msgid "Upload write failed"
 msgstr "上传写入失败"
+
+msgid "Uploading calibration binary…"
+msgstr "正在上传校准二进制文件…"
 
 msgid "Uploading to %s..."
 msgstr "正在上传至 %s..."
@@ -5749,6 +6229,9 @@ msgstr "写入中"
 msgid "Yes"
 msgstr "是"
 
+msgid "Zero-build 5-pillar native LuCI data-visualization interface for RTL9617C / TYFZA1, based on upstream LazuliKao/luci-app-fttr."
+msgstr "面向 RTL9617C / TYFZA1 的零构建五大模块原生 LuCI 可视化控制中心，基于上游 LazuliKao/luci-app-fttr 全面重构。"
+
 msgid "Zero-build native LuCI data-visualization interface adapted for RTL9617C / TYFZA1, based on upstream LazuliKao/luci-app-fttr."
 msgstr "面向 RTL9617C / TYFZA1 的零构建原生 LuCI 数据可视化界面，基于上游 LazuliKao/luci-app-fttr 重构。"
 
@@ -5769,6 +6252,9 @@ msgstr "第 28 位"
 
 msgid "calibration file extracted from the factory backup to"
 msgstr "校准文件（从原厂备份中提取）至"
+
+msgid "enrolled"
+msgstr "台已纳管"
 
 msgid "nftables redirect rules"
 msgstr "nftables 重定向规则"
