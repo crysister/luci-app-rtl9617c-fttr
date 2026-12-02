@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
-"Project-Id-Version: luci-app-fttr 2.0.0\n"
-"PO-Revision-Date: 2026-12-02 02:15+0800\n"
+"Project-Id-Version: luci-app-fttr 2.0.1\n"
+"PO-Revision-Date: 2026-12-02 12:00+0800\n"
 "Last-Translator: crysister\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_Hans\n"
@@ -30,6 +30,9 @@ msgstr "%d 次 I2C 写入"
 
 msgid "%d L3FE flows"
 msgstr "%d 条 L3FE 流"
+
+msgid "%d PON logical link(s) active"
+msgstr "%d 条 PON 逻辑光链路已激活"
 
 msgid "%d SSIDs · %d Networks · %d Groups"
 msgstr "%d 个 SSID · %d 个网络 · %d 个分组"
@@ -60,6 +63,9 @@ msgstr "%d 条记录"
 
 msgid "%d flows"
 msgstr "%d 条流"
+
+msgid "%d host"
+msgstr "%d 台主机"
 
 msgid "%d hour ago"
 msgstr "%d 小时前"
@@ -126,6 +132,9 @@ msgstr "显示 %d 个槽位"
 
 msgid "%d sources"
 msgstr "%d 个来源"
+
+msgid "%d total"
+msgstr "共 %d 个"
 
 msgid "%d total FOE"
 msgstr "共 %d 条 FOE"
@@ -295,6 +304,9 @@ msgstr "当前已绑定硬件流"
 msgid "Active Hardware Platform"
 msgstr "当前硬件平台"
 
+msgid "Active Interfaces (%d)"
+msgstr "活跃网络接口（%d）"
+
 msgid "Active ONU FPGA Slots & 32-bit GEM Counters"
 msgstr "活跃 ONU FPGA 槽位与 32 位 GEM 计数器"
 
@@ -390,6 +402,9 @@ msgstr "受影响条目"
 
 msgid "Age"
 msgstr "采样时间"
+
+msgid "Aggregate Optical Flow"
+msgstr "光链路实时总流量"
 
 msgid "Airoha NPU acceleration does not apply to Realtek RTL9617C (Tianyi TYFZA1). Hardware forwarding on this SoC is provided by the RTL9617C L3FE/L2FE ASIC flow engine and Taroko PE0/PE1 coprocessors."
 msgstr "达发（Airoha）NPU 加速不适用于 Realtek RTL9617C（天翼 TYFZA1）。本平台硬件转发由 RTL9617C L3FE/L2FE ASIC 流引擎与 Taroko PE0/PE1 协处理器提供。"
@@ -604,6 +619,12 @@ msgstr "BOSA 芯片识别码"
 msgid "BOSA DDMI Live Telemetry & Provenance"
 msgstr "BOSA DDMI 实时遥测与寄存器溯源"
 
+msgid "BOSA Optical Diagnostics"
+msgstr "光模块（BOSA）诊断"
+
+msgid "BOSA TX (%s)"
+msgstr "光模块发光（%s）"
+
 msgid "BOSA Temperature"
 msgstr "BOSA 温度"
 
@@ -615,6 +636,9 @@ msgstr "BOSA 硬件寄存器初始化表（前 %s 字节，%s）"
 
 msgid "BOSA: %s"
 msgstr "光模块：%s"
+
+msgid "BOSA: %s · TX %s"
+msgstr "光模块：%s · 发光 %s"
 
 msgid "Backend"
 msgstr "后端"
@@ -925,6 +949,12 @@ msgstr "候选使用内置的历史校准样本"
 msgid "Carrier"
 msgstr "载波"
 
+msgid "Carrier DOWN"
+msgstr "载波断开"
+
+msgid "Carrier UP"
+msgstr "载波连接"
+
 msgid "Carrier down"
 msgstr "载波断开"
 
@@ -942,6 +972,9 @@ msgstr "检查"
 
 msgid "Check Config"
 msgstr "校验配置"
+
+msgid "Check Optical Power"
+msgstr "请关注光功率"
 
 msgid "Check management differences (read-only)"
 msgstr "检查管理配置差异（只读）"
@@ -1002,6 +1035,15 @@ msgstr "单击筛选 · 双击查看 OMCI/MIB"
 
 msgid "Click to inspect ONU / OMCI MIB"
 msgstr "点击查看从网关详情与 OMCI MIB"
+
+msgid "Click to inspect controller diagnostics"
+msgstr "点击查看主网关控制器诊断详情"
+
+msgid "Click to inspect optical link details"
+msgstr "点击查看光链路与衰耗详情"
+
+msgid "Click to inspect · Double-click for OMCI/MIB"
+msgstr "单击查看详情 · 双击打开 OMCI/MIB"
 
 msgid "Click to select or drag a %s file here"
 msgstr "点击选择或将 %s 文件拖放到此处"
@@ -1156,6 +1198,9 @@ msgstr "控制器 BOSA DDMI 寄存器溯源、RTL9617C L3FE 硬件流卸载、Ta
 msgid "Controller BOSA TX · %s"
 msgstr "主网关 BOSA 发光 · %s"
 
+msgid "Controller TX"
+msgstr "主网关发光"
+
 msgid "Controller TX Power"
 msgstr "控制器发射光功率"
 
@@ -1261,6 +1306,9 @@ msgstr "请先在这里创建 SSID，再到网络配置中选择。每个 SSID �
 msgid "Create a template first, then add its SSIDs and networks in their tabs. Each editor changes one item. Confirm stages changes; Save & Apply applies the page configuration."
 msgstr "先创建模板，再到“SSID 列表”和“网络配置”标签页添加其内容。每次只编辑一个条目。弹窗确认会暂存更改；“保存并应用”才会应用整页配置。"
 
+msgid "Cumulative bytes"
+msgstr "累计流量"
+
 msgid "Cumulative: ↓ %s · ↑ %s"
 msgstr "累计流量：↓ %s · ↑ %s"
 
@@ -1308,6 +1356,9 @@ msgstr "守护进程 IPC 与任务队列"
 
 msgid "Daemon instance"
 msgstr "守护进程实例"
+
+msgid "Data Path & Hardware Offload"
+msgstr "数据通路与硬件卸载"
 
 msgid "Data VLAN"
 msgstr "数据 VLAN"
@@ -1386,6 +1437,9 @@ msgstr "设备分组"
 
 msgid "Device Identification"
 msgstr "设备标识"
+
+msgid "Device Identity"
+msgstr "设备身份"
 
 msgid "Device Selection"
 msgstr "设备选择"
@@ -1489,6 +1543,9 @@ msgstr "发现中"
 msgid "Discovering management WAN"
 msgstr "发现管理 WAN"
 
+msgid "Discovery source"
+msgstr "发现来源"
+
 msgid "Dispatching to %s (timeout: %s s)..."
 msgstr "正在下发至 %s（超时：%s 秒）..."
 
@@ -1519,6 +1576,12 @@ msgstr "下行 FEC 硬件状态"
 msgid "Downstream FEC support"
 msgstr "下行 FEC 开关支持"
 
+msgid "Downstream Host"
+msgstr "下挂主机"
+
+msgid "Downstream Learned Hosts (%d)"
+msgstr "下挂学习主机（%d）"
+
 msgid "Downstream OMCI FEC Performance Monitoring (15-min interval)"
 msgstr "下行 OMCI FEC 性能监控（15 分钟周期）"
 
@@ -1545,6 +1608,9 @@ msgstr "拖动模式"
 
 msgid "Drag to pan · Wheel or pinch to zoom · Click to inspect · Double-click node to focus / canvas to fit"
 msgstr "拖拽平移 · 滚轮或双指缩放 · 点击检查 · 双击节点聚焦 / 画布适配"
+
+msgid "Drag to pan · Wheel to zoom · Double-click ONU for OMCI/MIB"
+msgstr "拖拽平移 · 滚轮缩放 · 双击从网关查看 OMCI/MIB"
 
 msgid "Driver"
 msgstr "驱动"
@@ -1735,6 +1801,9 @@ msgstr "错误"
 msgid "Error reading file: %s"
 msgstr "读取文件出错：%s"
 
+msgid "Estimated loss"
+msgstr "估算光路衰耗"
+
 msgid "Estimated optical link loss: %s"
 msgstr "估算光路衰耗：%s"
 
@@ -1801,6 +1870,9 @@ msgstr "挂载 fttr1..fttrN 光口的现有 Linux 网桥名称（默认 br-lan�
 msgid "Exists (%s bytes)"
 msgstr "已存在（%s 字节）"
 
+msgid "Exit Fullscreen"
+msgstr "退出全屏"
+
 msgid "Exit code"
 msgstr "退出码"
 
@@ -1825,6 +1897,12 @@ msgstr "扩展的 RTL9617C PE/PON 遥测需要安装 luci-app-rtl9617c-pe 和 lu
 msgid "External"
 msgstr "外部"
 
+msgid "Extra addresses"
+msgstr "附加地址"
+
+msgid "FDB / Wi-Fi"
+msgstr "FDB / 无线"
+
 msgid "FEC Seconds"
 msgstr "FEC 纠错秒数"
 
@@ -1848,6 +1926,9 @@ msgstr "FPGA总开关"
 
 msgid "FPGA sample failed: %s"
 msgstr "FPGA 采样失败：%s"
+
+msgid "FPGA status"
+msgstr "FPGA 状态"
 
 msgid "FPGA version SHA-256"
 msgstr "FPGA 版本 SHA-256"
@@ -1875,6 +1956,9 @@ msgstr "FTTR 双向流量占比"
 
 msgid "FTTR Hardware & Offload Studio"
 msgstr "FTTR 硬件与卸载工作室"
+
+msgid "FTTR Interactive Optical Topology"
+msgstr "FTTR 交互式光网拓扑"
 
 msgid "FTTR ONU to a non-FTTR port, including Ethernet on the same bridge"
 msgstr "FTTR ONU 到非 FTTR 端口，包括同一桥接上的以太网"
@@ -1950,6 +2034,9 @@ msgstr "FTTR · NPU 硬件加速"
 
 msgid "FTTR · Optical Calibration"
 msgstr "FTTR · 光路校准"
+
+msgid "FTTR · Optical Topology Studio"
+msgstr "FTTR · 光网拓扑工作室"
 
 msgid "FTTR · Synchronization"
 msgstr "FTTR · 配置同步"
@@ -2074,6 +2161,9 @@ msgstr "流表不可用。读取失败不应被视为空表。"
 msgid "Flows"
 msgstr "流数量"
 
+msgid "Focus device"
+msgstr "定位设备"
+
 msgid "For managed CWMP or Wi-Fi provisioning, apply the management network and synchronization plan on the Synchronization page, then verify forwarding and observed clients in Topology."
 msgstr "如需托管 CWMP 或 Wi-Fi 配置下发，请在“配置同步”页面应用管理网络与同步计划，随后在“拓扑”页面确认转发状态及终端设备。"
 
@@ -2097,6 +2187,9 @@ msgstr "来自 ONU（控制器接收）"
 
 msgid "Frontend"
 msgstr "前端"
+
+msgid "Fullscreen"
+msgstr "全屏"
 
 msgid "G.988 encoded field values"
 msgstr "G.988 编码字段值"
@@ -2281,8 +2374,17 @@ msgstr "收光过高"
 msgid "Historical stock sample match"
 msgstr "历史库存样本匹配"
 
+msgid "Host Identity"
+msgstr "终端身份"
+
+msgid "Hostname"
+msgstr "主机名"
+
 msgid "How to Add Sub-Gateways"
 msgstr "如何添加从网关"
+
+msgid "IP: %s"
+msgstr "IP：%s"
 
 msgid "IPC handled: %d · Stored jobs: %d/%d"
 msgstr "已处理 IPC：%d · 缓存任务：%d/%d"
@@ -2335,6 +2437,9 @@ msgstr "索引"
 msgid "Index %s → Code %s"
 msgstr "索引 %s → 代码 %s"
 
+msgid "Ingress interface"
+msgstr "入向接口"
+
 msgid "Inherit global policy"
 msgstr "继承全局策略"
 
@@ -2368,11 +2473,20 @@ msgstr "查看来源报告（只读）"
 msgid "Inspect, select, and reapply optical transceiver calibration data."
 msgstr "查看、选择并重新应用光模块校准数据。"
 
+msgid "Inspector"
+msgstr "详情栏"
+
 msgid "Installs / Deletes / Rejected"
 msgstr "安装 / 删除 / 拒绝"
 
+msgid "Interactive FTTR optical topology with pan/zoom canvas, optical link telemetry, downstream hosts, and live node inspector."
+msgstr "交互式 FTTR 光网拓扑画布，支持拖拽缩放、光链路遥测、下挂主机展开与节点详情检查。"
+
 msgid "Interactive Topology"
 msgstr "全屏交互拓扑"
+
+msgid "Interactive optical link map, real-time BOSA & ONU power health, learned downstream hosts, and one-click OMCI/MIB inspection on Tianyi TYFZA1."
+msgstr "天翼 TYFZA1 交互式光链路拓扑，实时展示 BOSA/从网关光功率健康度、下挂主机与一键 OMCI/MIB 检视。"
 
 msgid "Interface / Source MAC / MTU pools"
 msgstr "接口 / 源 MAC / MTU 资源池"
@@ -2458,6 +2572,9 @@ msgstr "任务执行失败"
 msgid "Job payload size overflow"
 msgstr "任务载荷长度溢出"
 
+msgid "Jump to node…"
+msgstr "快速定位节点…"
+
 msgid "Keep current key"
 msgstr "保持当前密钥"
 
@@ -2466,6 +2583,9 @@ msgstr "内核日志"
 
 msgid "Known ONUs"
 msgstr "已知子网关"
+
+msgid "L2 FDB host"
+msgstr "二层 FDB 学习主机"
 
 msgid "L2FE bridge offload"
 msgstr "L2FE 桥接卸载"
@@ -2569,6 +2689,12 @@ msgstr "同一网桥下从网关之间的二层硬件桥接"
 msgid "Learned"
 msgstr "已学习"
 
+msgid "Learned Downstream Host"
+msgstr "网桥学习下挂主机"
+
+msgid "Learned Host"
+msgstr "已学习主机"
+
 msgid "Learned behind gateway"
 msgstr "网关下游学习对象"
 
@@ -2626,11 +2752,17 @@ msgstr "已验证在线芯片签名"
 msgid "Live hardware status is unavailable. The displayed data may be stale."
 msgstr "实时硬件状态不可用。显示的数据可能已过时。"
 
+msgid "Live rate"
+msgstr "实时速率"
+
 msgid "Live status is unavailable. The displayed data may be stale."
 msgstr "实时状态不可用。显示的数据可能已过时。"
 
 msgid "Live transceiver measurements are not supported by this platform. Module identity and PHY rates remain available."
 msgstr "此平台尚不支持光模块实时测量，仍可查看模块标识与 PHY 速率。"
+
+msgid "Live: ↓ %s · ↑ %s"
+msgstr "实时：↓ %s · ↑ %s"
 
 msgid "Load"
 msgstr "负载"
@@ -2736,6 +2868,9 @@ msgstr "MAC"
 
 msgid "MAC address"
 msgstr "MAC 地址"
+
+msgid "MAC: %s"
+msgstr "MAC：%s"
 
 msgid "MIB query timed out; retry."
 msgstr "MIB 查询超时；请重试。"
@@ -2905,6 +3040,9 @@ msgstr "内存使用量 (原始)"
 msgid "Method"
 msgstr "方法"
 
+msgid "Minimap"
+msgstr "缩略图"
+
 msgid "Missing path (edit required)"
 msgstr "缺少路径（需编辑补全）"
 
@@ -3061,6 +3199,9 @@ msgstr "未发现 HL202 设备。"
 msgid "No HL202 optical devices were found."
 msgstr "未找到 HL202 光设备。"
 
+msgid "No IP address observed in neighbor/DHCP cache (L2 FDB entry only)."
+msgstr "邻居表与 DHCP 缓存中暂未观测到 IP 地址（仅存在二层 FDB 记录）。"
+
 msgid "No MQTT report has been parsed yet."
 msgstr "尚未解析任何 MQTT 报告。"
 
@@ -3099,6 +3240,9 @@ msgstr "此设备尚未配置待下发的业务同步项。"
 
 msgid "No device detected"
 msgstr "未检测到设备"
+
+msgid "No downstream hosts learned yet."
+msgstr "暂未学习到下挂主机。"
 
 msgid "No downstream ports are reported by the selected platform."
 msgstr "所选平台未报告任何下行端口。"
@@ -3160,8 +3304,14 @@ msgstr "没有已验证的默认凭据。请关闭后端默认凭据，填写此
 msgid "Node and link details"
 msgstr "节点与链路详情"
 
+msgid "Nominal PON"
+msgstr "标称 PON 速率"
+
 msgid "Nominal PON capacity"
 msgstr "标称 PON 容量"
+
+msgid "Nominal PON rate"
+msgstr "标称下行 / 上行速率"
 
 msgid "Nominal downstream / upstream"
 msgstr "标称下行 / 上行"
@@ -3256,6 +3406,9 @@ msgstr "O5 运行"
 msgid "O5 Active"
 msgstr "O5 运行中"
 
+msgid "O5 Healthy"
+msgstr "O5 状态健康"
+
 msgid "O5 Online"
 msgstr "O5 在线"
 
@@ -3319,11 +3472,29 @@ msgstr "ONU FEC监测详情"
 msgid "ONU ID"
 msgstr "ONU ID"
 
+msgid "ONU Identity"
+msgstr "从网关标识"
+
+msgid "ONU RX / TX"
+msgstr "从网关收光 / 发光"
+
+msgid "ONU RX Power"
+msgstr "从网关收光功率"
+
+msgid "ONU RX: %s · TX: %s"
+msgstr "从网关收光：%s · 发光：%s"
+
+msgid "ONU Receive (RX)"
+msgstr "从网关收光（RX）"
+
 msgid "ONU Receive power: %s (%s)"
 msgstr "从网关收光功率：%s（%s）"
 
 msgid "ONU Rx"
 msgstr "从网关收光"
+
+msgid "ONU Transmit (TX)"
+msgstr "从网关发光（TX）"
 
 msgid "ONU Transmit power: %s"
 msgstr "从网关发光功率：%s"
@@ -3346,6 +3517,9 @@ msgstr "子网关光路诊断"
 msgid "ONU slot"
 msgstr "ONU 槽位"
 
+msgid "ONU-ID / Port"
+msgstr "ONU-ID / 光口"
+
 msgid "ONU-reported LOID"
 msgstr "子猫实际上报的 LOID"
 
@@ -3363,6 +3537,12 @@ msgstr "对象不可用"
 
 msgid "Observation interface"
 msgstr "观测接口"
+
+msgid "Observed Downstream Hosts"
+msgstr "观测下挂主机"
+
+msgid "Observed IP Addresses"
+msgstr "观测到的 IP 地址"
 
 msgid "Observed TYFZA1 FPGA MAC / SerDes / per-slot GEM counters read directly over SPI."
 msgstr "通过 SPI 直接读取的 TYFZA1 FPGA MAC / SerDes 与各槽位 GEM 观测计数器。"
@@ -3427,6 +3607,9 @@ msgstr "打开 FTTR 配置"
 msgid "Open FTTR hardware status"
 msgstr "打开 FTTR 硬件状态"
 
+msgid "Open Full Details / OMCI MIB"
+msgstr "打开完整详情与 OMCI MIB"
+
 msgid "Open Hardware Offload"
 msgstr "打开 RTL9617C 硬件卸载"
 
@@ -3472,6 +3655,9 @@ msgstr "光路与数据通路"
 msgid "Optical & link status"
 msgstr "光路与链路状态"
 
+msgid "Optical Budget & Ranging"
+msgstr "光功率预算与测距"
+
 msgid "Optical Calibration"
 msgstr "光路校准"
 
@@ -3496,6 +3682,9 @@ msgstr "光模块序列号（SN）"
 msgid "Optical State"
 msgstr "光链路状态"
 
+msgid "Optical Sub-Gateways"
+msgstr "光从网关"
+
 msgid "Optical Sub-Gateways (ONU)"
 msgstr "光从网关（ONU）"
 
@@ -3516,6 +3705,9 @@ msgstr "当前平台不支持光路校准。"
 
 msgid "Optical controller master switch"
 msgstr "光控制器总开关"
+
+msgid "Optical health"
+msgstr "光功率健康度"
 
 msgid "Optical module"
 msgstr "光模块"
@@ -3604,8 +3796,14 @@ msgstr "PE 协处理器面板"
 msgid "PON / NI binding"
 msgstr "PON / NI 引擎绑定"
 
+msgid "PON Link · %s"
+msgstr "PON 光链路 · %s"
+
 msgid "PON MAC & FPGA Owner"
 msgstr "PON MAC 与 FPGA 主控"
+
+msgid "PON Optical Link"
+msgstr "PON 逻辑光链路"
 
 msgid "PON mode"
 msgstr "PON 模式"
@@ -3633,6 +3831,9 @@ msgstr "待上传参数预览：%s"
 
 msgid "Parent gateway"
 msgstr "父网关"
+
+msgid "Parent node"
+msgstr "上级节点"
 
 msgid "Partial"
 msgstr "部分解析"
@@ -3784,8 +3985,17 @@ msgstr "旧版配置"
 msgid "Previous snapshot retained"
 msgstr "保留的历史快照"
 
+msgid "Primary Gateway"
+msgstr "主网关"
+
+msgid "Primary IP"
+msgstr "主管理 IP"
+
 msgid "Primary OLT Gateway"
 msgstr "FTTR 主网关（OLT）"
+
+msgid "Primary OLT · %s"
+msgstr "主网关 OLT · %s"
 
 msgid "Primary temperature parameters (Temp)"
 msgstr "主温度参数（Temp）"
@@ -3856,6 +4066,9 @@ msgstr "RTL9617C / 天翼 TYFZA1 · 硬件诊断"
 msgid "RTL9617C / Tianyi TYFZA1 · Offload"
 msgstr "RTL9617C / 天翼 TYFZA1 · 硬件卸载"
 
+msgid "RTL9617C / Tianyi TYFZA1 · Optical Topology Studio"
+msgstr "RTL9617C / 天翼 TYFZA1 · 光网拓扑工作室"
+
 msgid "RTL9617C / Tianyi TYFZA1 · Synchronization"
 msgstr "RTL9617C / 天翼 TYFZA1 · 配置同步"
 
@@ -3907,8 +4120,14 @@ msgstr "RTL9617C 硬件卸载与 PE 协处理器"
 msgid "RX / TX Power"
 msgstr "收光 / 发光功率"
 
+msgid "RX sample age"
+msgstr "收光采样时间"
+
 msgid "RX wavelength"
 msgstr "接收波长"
+
+msgid "RX: %s · EqD: %s bits"
+msgstr "收光：%s · 均衡延时：%s bits"
 
 msgid "RX: %s · TX: %s"
 msgstr "收光：%s · 发光：%s"
@@ -4420,6 +4639,9 @@ msgstr "作用域与 FTTR ONU"
 msgid "Search ME name or Class ID…"
 msgstr "搜索 ME 名称或 Class ID…"
 
+msgid "Search model, SN, MAC, IP, port…"
+msgstr "按型号、序列号、MAC、IP 或光口搜索…"
+
 msgid "Security"
 msgstr "安全加密"
 
@@ -4431,6 +4653,9 @@ msgstr "请选择属于此网络模板的 SSID。"
 
 msgid "Select a device to inspect reports and run operations."
 msgstr "请选择设备以查看报告并执行操作。"
+
+msgid "Select a node or optical link to inspect details."
+msgstr "点击画布中的节点或光链路查看详细信息。"
 
 msgid "Select a registered O5 device first."
 msgstr "请先选择已进入 O5 状态的设备。"
@@ -4551,6 +4776,9 @@ msgstr "数据快照"
 
 msgid "Snapshot expired. Refresh the topology to continue."
 msgstr "快照已过期。刷新拓扑以继续。"
+
+msgid "Snapshot: %s"
+msgstr "快照时间：%s"
 
 msgid "SoC Acceleration"
 msgstr "SoC 硬件加速"
@@ -4846,6 +5074,9 @@ msgstr "遥测未验证"
 msgid "Telemetry verified"
 msgstr "遥测已验证"
 
+msgid "Temp %s °C · Bias %s mA"
+msgstr "温度 %s °C · 偏流 %s mA"
+
 msgid "Temp %s · Vcc %s · Bias %s"
 msgstr "温度 %s · 电压 %s · 偏流 %s"
 
@@ -5031,6 +5262,9 @@ msgstr "总码字"
 
 msgid "Traffic (RX / TX)"
 msgstr "累计流量（上/下行）"
+
+msgid "Traffic (↓ / ↑)"
+msgstr "累计流量（下/上行）"
 
 msgid "Traffic: %s (%s%%)"
 msgstr "流量：%s（%s%%）"
@@ -5308,6 +5542,9 @@ msgstr "数值超出允许范围。"
 msgid "Vendor"
 msgstr "供应商"
 
+msgid "Vendor / Model"
+msgstr "厂商 / 型号"
+
 msgid "Verified"
 msgstr "已校验"
 
@@ -5334,6 +5571,9 @@ msgstr "查看 OMCI / MIB 详情"
 
 msgid "View all observed objects"
 msgstr "查看全部观测对象"
+
+msgid "Visual Cockpit"
+msgstr "可视化驾驶舱"
 
 msgid "Visual FTTR Studio"
 msgstr "可视化工作室"
@@ -5434,6 +5674,9 @@ msgstr "等待重试"
 msgid "Waiting transport"
 msgstr "等待传输"
 
+msgid "Wavelength (TX / RX)"
+msgstr "发射 / 接收波长"
+
 msgid "Wavelength: %s / %s nm"
 msgstr "波长：%s / %s nm"
 
@@ -5481,6 +5724,12 @@ msgstr "有线 PE 能力"
 
 msgid "Wired PE offload engines:"
 msgstr "有线 PE 硬件卸载引擎："
+
+msgid "Wireless"
+msgstr "无线关联"
+
+msgid "Wireless Client"
+msgstr "无线终端"
 
 msgid "Wireless association"
 msgstr "无线关联"

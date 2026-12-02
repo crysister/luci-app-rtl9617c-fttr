@@ -616,10 +616,96 @@ html[data-argon-mode] .fttr-app .ft-form .cbi-tabmenu { display: flex; flex-wrap
 .ft-viz-tip strong { color: #ffffff; display: block; margin-bottom: 2px; }
 .ft-viz-tip .ft-tip-sub { color: #cbd5e1; font-size: 11px; }
 
+/* Interactive SVG Topology Studio */
+.fttr-app .ft-topo-bar {
+	display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+	padding: 10px 14px; border-bottom: 1px solid var(--ft-border);
+	background: var(--ft-surface);
+}
+.fttr-app .ft-topo-bar input[type="search"],
+.fttr-app .ft-topo-bar select {
+	height: auto !important; min-height: 32px !important; line-height: 1.4 !important;
+	padding: 5px 10px !important; margin: 0 !important;
+	border-radius: var(--ft-radius-ctl); border: 1px solid var(--ft-border-2);
+	background-color: var(--ft-surface-2); color: var(--ft-text); font-size: 12.5px;
+	vertical-align: middle;
+}
+.fttr-app .ft-topo-bar select { padding-right: 28px !important; max-width: 240px; }
+.fttr-app .ft-topo-bar input[type="search"] { flex: 1 1 200px; min-width: 150px; max-width: 300px; }
+.fttr-app .ft-topo-sep { width: 1px; height: 22px; background: var(--ft-border); margin: 0 2px; }
+.fttr-app .ft-topo-shell {
+	border: 1px solid var(--ft-border); border-radius: var(--ft-radius);
+	background: var(--ft-surface); box-shadow: var(--ft-shadow);
+	overflow: hidden; display: flex; flex-direction: column;
+}
+.fttr-app .ft-topo-shell.is-fullscreen {
+	position: fixed; inset: 0; z-index: 9500; border-radius: 0; border: 0;
+}
+.fttr-app .ft-topo-body {
+	display: grid; grid-template-columns: minmax(0, 1fr) 360px;
+	min-height: 540px; height: 64vh; max-height: 760px;
+}
+.fttr-app .ft-topo-shell.is-fullscreen .ft-topo-body {
+	height: calc(100vh - 56px); max-height: none;
+}
+.fttr-app .ft-topo-body.no-inspector { grid-template-columns: minmax(0, 1fr); }
+.fttr-app .ft-topo-stage {
+	position: relative; overflow: hidden; min-width: 0;
+	background-color: var(--ft-inset);
+	background-image: radial-gradient(circle, var(--ft-border-2) 1px, transparent 1px);
+	background-size: 22px 22px;
+	cursor: grab; touch-action: none; user-select: none;
+}
+.fttr-app .ft-topo-stage.is-panning { cursor: grabbing; }
+.fttr-app .ft-topo-svg { width: 100%; height: 100%; display: block; }
+@keyframes ft-flow-dash {
+	from { stroke-dashoffset: 28; }
+	to { stroke-dashoffset: 0; }
+}
+.fttr-app .ft-topo-flow {
+	stroke-dasharray: 6 8;
+	animation: ft-flow-dash 1.35s linear infinite;
+	pointer-events: none;
+}
+.fttr-app .ft-topo-node { cursor: pointer; transition: opacity .16s ease; }
+.fttr-app .ft-topo-node.is-dim { opacity: .28; }
+.fttr-app .ft-topo-link { cursor: pointer; transition: opacity .16s ease; }
+.fttr-app .ft-topo-link.is-dim { opacity: .18; }
+.fttr-app .ft-topo-legend {
+	position: absolute; left: 12px; bottom: 12px; z-index: 4;
+	display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+	padding: 6px 11px; border-radius: var(--v-r, 8px);
+	background: var(--ft-surface); border: 1px solid var(--ft-border);
+	box-shadow: var(--ft-shadow); font-size: 11px; color: var(--ft-muted);
+	pointer-events: none;
+}
+.fttr-app .ft-topo-minimap {
+	position: absolute; right: 12px; bottom: 12px; z-index: 4;
+	width: 176px; height: 110px; border-radius: var(--v-r, 8px);
+	background: var(--ft-surface); border: 1px solid var(--ft-border-2);
+	box-shadow: var(--ft-shadow); overflow: hidden; padding: 4px;
+}
+.fttr-app .ft-topo-inspector {
+	border-left: 1px solid var(--ft-border); background: var(--ft-surface);
+	overflow-y: auto; padding: 14px 16px; display: flex; flex-direction: column; gap: 12px;
+	min-width: 0;
+}
+.fttr-app .ft-topo-insp-card {
+	padding: 12px 14px; border-radius: var(--v-r, 8px);
+	border: 1px solid var(--ft-border); background: var(--ft-inset);
+}
+.fttr-app .ft-topo-insp-title {
+	margin: 0 0 8px; font-size: 12px; font-weight: 700;
+	text-transform: uppercase; letter-spacing: .04em; color: var(--ft-muted);
+}
+
 /* Responsive Breakpoints */
 @media (max-width: 1080px) {
 	.fttr-app .ft-viz-grid,
 	.fttr-app .ft-grid-2 { grid-template-columns: minmax(0, 1fr); }
+	.fttr-app .ft-topo-body { grid-template-columns: minmax(0, 1fr); height: auto; max-height: none; }
+	.fttr-app .ft-topo-stage { height: 420px; }
+	.fttr-app .ft-topo-inspector { border-left: 0; border-top: 1px solid var(--ft-border); max-height: 460px; }
 }
 @media (max-width: 768px) {
 	.fttr-app .ft-header { flex-direction: column; }
