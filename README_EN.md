@@ -31,7 +31,7 @@
 
 ### 1. Multi-Branch Optical Power Budget Matrix, Quad BOSA Precision Gauges & Pulse Spectrum
 <div align="center">
-  <img src="docs/images/fttr-cockpit.png" alt="FTTR Optical Power Budget Matrix & BOSA GN25L99 Quad Gauges" width="95%" />
+  <img src="docs/images/en/fttr-cockpit.png" alt="FTTR Optical Power Budget Matrix & BOSA GN25L99 Quad Gauges" width="95%" />
   <br />
   <sub>Live Tianyi TYFZA1 capture: 16-slot PON optical budget matrix, GN25L99 quad precision gauges (Temperature, TX Power, Laser Bias, Vcc) with verified calibration, and dual-axis pulse spectrum</sub>
 </div>
@@ -40,11 +40,11 @@
 <table>
   <tr>
     <td width="50%">
-      <img src="docs/images/fttr-topology.png" alt="FTTR Interactive Optical Topology Studio" width="100%" />
+      <img src="docs/images/en/fttr-topology.png" alt="FTTR Interactive Optical Topology Studio" width="100%" />
       <p align="center"><sub>Pure native SVG pan/zoom topology canvas, live minimap & right-side GN25L99 inspector</sub></p>
     </td>
     <td width="50%">
-      <img src="docs/images/fttr-hardware.png" alt="FTTR Optical Hardware, Offload & Diagnostics" width="100%" />
+      <img src="docs/images/en/fttr-hardware.png" alt="FTTR Optical Hardware, Offload & Diagnostics" width="100%" />
       <p align="center"><sub>BOSA DDMI I2C register provenance, RTL9617C PE/WFO offload status & factory calibration</sub></p>
     </td>
   </tr>
