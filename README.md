@@ -4,6 +4,8 @@
 
 **面向 Realtek RTL9617C（天邑 TYFZA1）与 `openwrt-fttr` 平台的五维一体零构建原生 LuCI FTTR 全光组网控制中心**
 
+**简体中文** | [English](README_EN.md)
+
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
 [![Target: RTL9617C / TYFZA1](https://img.shields.io/badge/Platform-RTL9617C%20TYFZA1%20%7C%20openwrt--fttr-brightgreen.svg)](https://github.com/crysister/rtl9617c-packages)
 [![Zero Build: Native LuCI](https://img.shields.io/badge/Frontend-Zero--Node%20Native%20LuCI%20SVG-blueviolet.svg)](#核心卖点)
