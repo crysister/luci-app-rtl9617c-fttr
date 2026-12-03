@@ -1,22 +1,82 @@
-# luci-app-rtl9617c-fttr (v3.0)
+<div align="center">
 
-Re-architected **5-pillar zero-build native LuCI FTTR Control Center** for **Realtek RTL9617C / Tianyi TYFZA1** and upstream `openwrt-fttr` platforms — 100% compatible with the unmodified `openwrt-fttr` backend with zero feature loss.
+# 🔆 luci-app-rtl9617c-fttr (v3.3)
 
-## 5-Pillar Architecture
+**面向 Realtek RTL9617C（天邑 TYFZA1）与 `openwrt-fttr` 平台的五维一体零构建原生 LuCI FTTR 全光组网控制中心**
 
-1. **Overview Cockpit (`admin/network/fttr/status`)**: Hero card + 4 live KPIs + 2×2 interactive SVG Visual Studio (dual-area live throughput curve, `-30..+2 dBm` optical power budget scale & BOSA DDMI sparklines, traffic composition donut, 3-column optical & client Sankey) + optical quick control + 16-port live matrix.
-2. **Optical Topology (`admin/network/fttr/topology`)**: Pure native SVG pan/zoom/fit/fullscreen topology studio with live minimap, animated optical links color-coded by RX health, expandable learned/wireless downstream hosts, and live right-side inspector with one-click OMCI/MIB inspection.
-3. **Devices & Sync (`admin/network/fttr/sync`)**: Unified CWMP TR-069 & `br-tr069` synchronization center (`plan`, `apply`, `reconcile`, `retry`, `management_plan`, `management_apply`, `reset`, 13-state ACS wake guidance, CWMP contracts, ACS/MQTT redirect bridges + `nftables` rules), online ONU inventory & OMCI/MIB explorer, and dynamically enabled HL202 management console (MQTT report, account password/enable editor, command console, read-only source inspector).
-4. **Hardware & Offload (`admin/network/fttr/hardware`)**: BOSA DDMI I2C provenance & optical control, OMCI FEC PM, platform-aware hardware offload (RTL9617C L3FE/L2FE + Taroko PE0/PE1 & WFO on TYFZA1; Airoha NPU config & PPE flows on AN7581), optical calibration workbench (TYFZA1 factory NVMEM table & full HM2004 288B/56B upload/ADC/register inspector), and live FPGA modulo-delta diagnostics sampler with JSON/NDJSON export.
-5. **Configuration (`admin/network/fttr/config`)**: Complete native LuCI UCI `fttr` editor, local consistency checker & interactive Review/Repair modal, daemon check/reload/restart controls, plus integrated Platform & About onboarding guide.
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache--2.0-blue.svg)](LICENSE)
+[![Target: RTL9617C / TYFZA1](https://img.shields.io/badge/Platform-RTL9617C%20TYFZA1%20%7C%20openwrt--fttr-brightgreen.svg)](https://github.com/crysister/rtl9617c-packages)
+[![Zero Build: Native LuCI](https://img.shields.io/badge/Frontend-Zero--Node%20Native%20LuCI%20SVG-blueviolet.svg)](#核心卖点)
+[![i18n: 中文 / EN](https://img.shields.io/badge/i18n-简体中文%20%7C%20English-orange.svg)](#五大功能支柱)
 
-## Related Repositories
+*彻底告别笨重前端打包链，采用纯原生 LuCI JS + SVG 打造仪表级 FTTR 光功率预算矩阵、可缩放光网络拓扑工作室与 TR-069 / OMCI 全栈同步管理中心，100% 兼容上游 `openwrt-fttr` 后端零特性损失。*
 
-- [crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt)
-- [lyq1996/rtl9617c-openwrt](https://github.com/lyq1996/rtl9617c-openwrt)
-- [crysister/rtl9617c-packages](https://github.com/crysister/rtl9617c-packages)
-- [LazuliKao/openwrt-fttr](https://github.com/LazuliKao/openwrt-fttr)
+</div>
 
-## License
+---
 
-Apache-2.0
+## ✨ 核心卖点
+
+- **⚡ 零 Node.js 构建依赖，首屏秒开**：`package` 分支直接提供纯原生 LuCI 视图，不依赖 Webpack/Vite 编译，深度融合 RTL9617C 视觉规范，原生适配 Argon / Vantage / Bootstrap（深色与浅色模式）。
+- **📐 多分支光功率预算与衰减矩阵（1–16 路从光猫）**：直观呈现主光猫 TX 光功率、全部在线从光猫（如 `K251e`）RX 收光区间（最佳 / 告警 / 过载）、链路估测光衰（dB）以及 GN25L99 FPGA-I2C 寄存器溯源，一眼揪出弯曲或劣质分光器。
+- **🗺️ 纯原生 SVG 交互式全光拓扑工作室**：支持鼠标拖拽平移、滚轮缩放、全屏自适应、实时鹰眼小地图（Minimap）、按收光健康度着色的动态光路连线、可展开下游有线/无线学习主机，点击任意节点即刻弹出右侧光诊断与 OMCI/MIB 检查器。
+- **🔄 一体化 CWMP TR-069 同步与子系统总开关**：支持主/从光猫 Wi-Fi 漫游与管理面同步（`plan` / `apply` / `reconcile` / `retry`）、13 状态 ACS 唤醒指引、HL202 管理终端，并在 v3.3 新增 **FTTR 子系统一键总开关** 与 `br-lan` 下 16 路 `fttr1..16` 接口自动折叠美化。
+- **🛠️ 面向天邑 TYFZA1 的硬件深度联动**：联动展示 RTL9617C L3FE/L2FE、Taroko PE0/PE1 与 WFO 无线卸载状态，内置 TYFZA1 出厂 NVMEM 光校准工作台与 Cane 2.5G FPGA 实时诊断采样（支持 JSON/NDJSON 导出）。
+
+---
+
+## 🏗️ 五大功能支柱
+
+```mermaid
+flowchart TD
+    ROOT["FTTR 全光控制中心<br/>(网络 → FTTR)"]
+    ROOT --> P1["1. 光网络驾驶舱<br/>admin/network/fttr/status<br/>多分支光功率矩阵 · 2×2 SVG 可视化 · 16口矩阵"]
+    ROOT --> P2["2. 光网络拓扑工作室<br/>admin/network/fttr/topology<br/>原生 SVG 缩放/小地图 · 光路着色 · OMCI 检查器"]
+    ROOT --> P3["3. 设备与同步中心<br/>admin/network/fttr/sync<br/>CWMP TR-069 · 在线 ONU · OMCI/MIB · HL202"]
+    ROOT --> P4["4. 硬件与卸载工作台<br/>admin/network/fttr/hardware<br/>BOSA DDMI · L3FE/PE/WFO · 光校准 · FPGA 采样"]
+    ROOT --> P5["5. 配置与自检中心<br/>admin/network/fttr/config<br/>UCI 编辑 · 一致性校验修复 · 子系统总开关"]
+```
+
+| 路由路径 | 模块名称 | 核心功能 |
+| :--- | :--- | :--- |
+| `admin/network/fttr/status` | **光网络驾驶舱** | Hero 总览卡 + 4 项实时 KPI + 2×2 原生 SVG 可视化（双面积吞吐曲线、`-30..+2 dBm` 多分支光功率预算、流量环形图、3 列光路桑基图）+ 16 路光口状态矩阵 |
+| `admin/network/fttr/topology` | **光网络拓扑** | 纯原生 SVG 平移/缩放/适配/全屏画布 + 实时小地图 + 光衰着色链路 + 下游主机展开 + 右侧详情与一键 OMCI/MIB 透视 |
+| `admin/network/fttr/sync` | **设备与同步** | CWMP TR-069 与 `br-tr069` 同步控制（`plan/apply/reconcile/retry/reset`）、在线从光猫资产表、OMCI/MIB 浏览器与 HL202 管理台 |
+| `admin/network/fttr/hardware` | **硬件与卸载** | BOSA DDMI I2C 溯源、OMCI FEC 性能监控、平台感知硬件卸载（TYFZA1 RTL9617C L3FE/PE/WFO；AN7581 Airoha NPU）、出厂光校准与 FPGA 诊断导出 |
+| `admin/network/fttr/config` | **配置管理** | 原生 LuCI UCI `fttr` 编辑器、本地一致性体检与一键修复弹窗、FTTR 守护进程启停与子系统总开关 |
+
+---
+
+## 🚀 安装与编译
+
+将统一软件源添加到 `feeds.conf.default`：
+
+```text
+src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git
+```
+
+更新并安装：
+
+```sh
+./scripts/feeds update rtl9617c
+./scripts/feeds install -a -p rtl9617c
+```
+
+在 `make menuconfig` 中勾选：
+- `Network → openwrt-fttr`（在 `TARGET_rtl9617c` 下自动选中 `tianyi-tyfza1` 后端与 `kmod-tyfza1-cane-fpga`）
+- `LuCI → Applications → luci-app-fttr`
+
+---
+
+## 🔗 关联仓库
+
+- 📦 统一软件源集合：[crysister/rtl9617c-packages](https://github.com/crysister/rtl9617c-packages)
+- 🦀 底层 Rust FTTR OLT 控制器与 FPGA 驱动：[LazuliKao/openwrt-fttr](https://github.com/LazuliKao/openwrt-fttr)（`feat/tianyi-tyfza1`）
+- 🏠 ImmortalWrt 主仓库：[crysister/rtl9617c-immortalwrt](https://github.com/crysister/rtl9617c-immortalwrt)
+- 🌐 OpenWrt 主仓库：[lyq1996/rtl9617c-openwrt](https://github.com/lyq1996/rtl9617c-openwrt)
+
+---
+
+## 📄 开源协议
+
+本仓库基于上游 [LazuliKao/luci-app-fttr](https://github.com/LazuliKao/luci-app-fttr) 二次架构与增强，遵循原项目 **Apache License 2.0** 协议，详见 [LICENSE](LICENSE)。
