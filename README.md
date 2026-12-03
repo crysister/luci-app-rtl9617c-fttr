@@ -25,6 +25,31 @@
 
 ---
 
+## 🖼️ 实机界面展示（天邑 TYFZA1）
+
+### 1. 多分支光功率预算矩阵、BOSA 四联精密仪表盘与镜像脉冲频谱仪
+<div align="center">
+  <img src="docs/images/fttr-cockpit.png" alt="FTTR 多分支光功率预算矩阵与 BOSA GN25L99 四联精密仪表盘" width="95%" />
+  <br />
+  <sub>天邑 TYFZA1 实机运行：16 路光功率预算矩阵、GN25L99 温度/发光功率/激光偏置电流/Vcc 四联仪表盘及校准验证</sub>
+</div>
+
+### 2. 纯原生 SVG 交互式全光拓扑工作室 & 光路硬件卸载诊断
+<table>
+  <tr>
+    <td width="50%">
+      <img src="docs/images/fttr-topology.png" alt="FTTR 交互式光网拓扑工作室" width="100%" />
+      <p align="center"><sub>纯原生 SVG 可缩放拓扑画布、鹰眼缩略图与右侧 BOSA 实时检查器</sub></p>
+    </td>
+    <td width="50%">
+      <img src="docs/images/fttr-hardware.png" alt="FTTR 光路、硬件卸载与诊断" width="100%" />
+      <p align="center"><sub>BOSA DDMI I2C 寄存器溯源、RTL9617C PE/WFO 联动与出厂光校准方案</sub></p>
+    </td>
+  </tr>
+</table>
+
+---
+
 ## 🏗️ 五大功能支柱
 
 ```mermaid
