@@ -84,11 +84,14 @@ return view.extend({
 		var svcState = initial[0] || { known: false, enabled: true, running: true };
 		var platform = initial[1];
 		var isTyfza1 = platform && platform.platform_id === 'tianyi-tyfza1';
+		var initHw = fttr.oltHardwareMeta(platform, initial[2]);
 
 		if (svcState.known && !svcState.running) {
 			return fttr.setupLivePage(
 				_('Optical & Hardware'),
-				_('Optical transceiver controls, RTL9617C hardware offload, optical calibration, and FPGA diagnostics.'),
+				initHw.isAsic
+					? _('Optical transceiver controls, RTL9617C hardware offload, optical calibration, and UMM1001M ASIC diagnostics.')
+					: _('Optical transceiver controls, RTL9617C hardware offload, optical calibration, and FPGA diagnostics.'),
 				fttr.renderStoppedPanel(svcState, function() { window.location.reload(); }),
 				null,
 				null,
@@ -113,7 +116,7 @@ return view.extend({
 		var opticalCtrl = widgets.createOpticalControl(platform);
 		var npuCtrl = supportsNpu ? widgets.createNpuPanel() : null;
 		var calCtrl = calPanel.createCalibrationPanel(platform, initial[3], initial[2]);
-		var fpgaEl = supportsFpga ? widgets.createFpgaSampler(platform) : null;
+		var fpgaEl = supportsFpga ? widgets.createFpgaSampler(platform, initial[2]) : null;
 		var latestPayload = {
 			status: initial[2],
 			optical: null,
@@ -142,12 +145,13 @@ return view.extend({
 		}
 
 		function renderTabs() {
+			var hw = fttr.oltHardwareMeta(platform, latestPayload && latestPayload.status);
 			var defs = [
 				['optical', _('BOSA & Optical')],
 				['offload', isTyfza1 ? _('RTL9617C Offload & PE') : (supportsNpu ? _('NPU Acceleration') : _('Hardware Offload'))],
 				['calibration', _('Optical Calibration')]
 			];
-			if (supportsFpga) defs.push(['fpga', _('FPGA Diagnostics')]);
+			if (supportsFpga) defs.push(['fpga', hw.diagTab]);
 			tabsMount.replaceChildren(E('div', { class: 'ft-tabs' }, defs.map(function(d) {
 				return E('button', {
 					type: 'button',
@@ -168,35 +172,50 @@ return view.extend({
 			var onus = status.sub_gateways || [];
 			var ipc = status.ipc || {};
 			var jobs = status.jobs || {};
+			var hw = fttr.oltHardwareMeta(platform, status);
+			var txNoEmit = fttr.isTxPowerAbnormal(tr);
 
 			if (optical) opticalCtrl.update(optical);
 			calCtrl.updateStatus(status);
 			if (npuCtrl && npuStatus) npuCtrl.update(npuStatus);
+			renderTabs();
 
 			var txOn = optical ? Boolean(optical.tx_enabled) : (tr.tx_enabled !== false);
 			var kpiCards = [
-				fttr.card(_('Optical Transceiver (BOSA)'), fttr.badge(tr.calibration_applied ? _('Calibrated') : _('Uncalibrated'), tr.calibration_applied ? 'good' : 'warn'), [
-					E('div', { class: 'ft-kpi' }, [fttr.text(tr.model)]),
-					E('p', { class: 'ft-note ft-mono' }, [
-						_('TX %s · %s/%s nm · %s/%s Gbps').format(
-							fttr.formatPower(tr.tx_power_dbm),
-							fttr.text(tr.wavelength_tx_nm), fttr.text(tr.wavelength_rx_nm),
-							tr.phy_rate_downlink_gbps != null ? Number(tr.phy_rate_downlink_gbps).toFixed(3) : '—',
-							tr.phy_rate_uplink_gbps != null ? Number(tr.phy_rate_uplink_gbps).toFixed(3) : '—'
-						)
-					])
-				]),
-				fttr.card(_('PON MAC & FPGA Owner'), fttr.badge(status.fpga_status === 'ready' ? _('Ready') : fttr.text(status.fpga_status), status.fpga_status === 'ready' ? 'good' : 'warn'), [
-					E('div', { class: 'ft-kpi' }, [txOn ? _('1490 nm TX On') : _('TX Off')]),
-					E('p', { class: 'ft-note' }, [
-						optical
-							? _('Actor: %s · Discovery: %s').format(
-								fttr.text(optical.actor_state),
-								optical.discovery_active ? _('Active') : _('Inactive')
+				fttr.card(
+					_('Optical Transceiver (BOSA)'),
+					txNoEmit
+						? fttr.badge(_('No Laser Emission'), 'danger')
+						: fttr.badge(tr.calibration_applied ? _('Calibrated') : _('Uncalibrated'), tr.calibration_applied ? 'good' : 'warn'),
+					[
+						E('div', { class: 'ft-kpi' }, [fttr.text(tr.model)]),
+						E('p', { class: 'ft-note ft-mono' }, [
+							_('TX %s · %s/%s nm · %s/%s Gbps').format(
+								fttr.formatPower(tr.tx_power_dbm),
+								fttr.text(tr.wavelength_tx_nm), fttr.text(tr.wavelength_rx_nm),
+								tr.phy_rate_downlink_gbps != null ? Number(tr.phy_rate_downlink_gbps).toFixed(3) : '—',
+								tr.phy_rate_uplink_gbps != null ? Number(tr.phy_rate_uplink_gbps).toFixed(3) : '—'
 							)
-							: _('Loading…')
-					])
-				]),
+						])
+					]
+				),
+				fttr.card(
+					hw.isAsic ? _('PON MAC & ASIC Owner') : _('PON MAC & FPGA Owner'),
+					fttr.badge(status.fpga_status === 'ready' ? _('Ready') : fttr.text(status.fpga_status), status.fpga_status === 'ready' ? 'good' : 'warn'),
+					[
+						E('div', { class: 'ft-kpi' }, [
+							txNoEmit ? _('TX Gate On · No Emission') : (txOn ? _('1490 nm TX On') : _('TX Off'))
+						]),
+						E('p', { class: 'ft-note' }, [
+							hw.label + ' · ' + (optical
+								? _('Actor: %s · Discovery: %s').format(
+									fttr.text(optical.actor_state),
+									optical.discovery_active ? _('Active') : _('Inactive')
+								)
+								: _('Loading…'))
+						])
+					]
+				),
 				fttr.card(_('Daemon IPC & Job Queue'), fttr.badge(jobs.accepting ? _('Accepting Jobs') : _('Busy'), jobs.accepting ? 'good' : 'warn'), [
 					E('div', { class: 'ft-kpi' }, [_('%d / %d running').format(jobs.running || 0, jobs.running_limit || 4)]),
 					fttr.meterBar(jobs.stored || 0, Math.max(1, jobs.stored_limit || 32), 'info'),
@@ -225,23 +244,47 @@ return view.extend({
 
 			kpiMount.replaceChildren.apply(kpiMount, kpiCards);
 
+			var calProfileRaw = platform && platform.operations && platform.operations.calibration_profile;
+			var calProfileLabel = (isTyfza1 && tr.model && calProfileRaw)
+				? (tr.model + ' (' + calProfileRaw + ')')
+				: fttr.text(calProfileRaw);
+			var platformRows = [
+				[_('Platform ID'), E('code', { class: 'ft-mono' }, [fttr.text(platform && platform.platform_id)])],
+				[_('OLT Hardware Core'), E('span', { style: 'display:inline-flex;align-items:center;gap:6px' }, [
+					fttr.badge(hw.coreShort, hw.isAsic ? 'good' : 'info'),
+					E('code', { class: 'ft-mono' }, [hw.label])
+				])],
+				(platform && platform.board_name) ? [_('Board Variant'), E('code', { class: 'ft-mono' }, [platform.board_name])] : null,
+				[_('Logical ONU slots'), String((platform && platform.onus && platform.onus.length) || 0)],
+				[_('Calibration profile'), E('code', { class: 'ft-mono' }, [calProfileLabel])],
+				[_('Downstream FEC support'), (platform && platform.operations && platform.operations.downstream_fec) ? _('Supported') : _('Hardware auto / unsupported')],
+				[_('Downstream bridge'), E('code', { class: 'ft-mono' }, [fttr.text(status.downstream && status.downstream.bridge)])],
+				[_('Bridge state'), (status.downstream && status.downstream.bridge_available) ? fttr.badge(_('Available'), 'good') : fttr.badge(_('Waiting'), 'warn')]
+			];
+
 			opticalMount.replaceChildren(
+				txNoEmit ? E('div', { class: 'ft-alert is-danger' }, [
+					_('Optical TX gate is enabled, but BOSA (%s) reports no laser emission (TX: %s, Bias: %s mA). Check hardware TX_DIS / laser shutdown status.').format(
+						tr.model || 'BOSA',
+						fttr.formatPower(tr.tx_power_dbm),
+						tr.laser_bias_current_ma != null ? Number(tr.laser_bias_current_ma).toFixed(2) : '—'
+					)
+				]) : null,
 				E('div', { class: 'ft-grid-2' }, [
-					fttr.card(_('BOSA DDMI Live Telemetry & Provenance'), fttr.badge(tr.tx_enabled ? _('TX Active') : _('TX Disabled'), tr.tx_enabled ? 'good' : 'warn'), [
-						renderDdmiMeasurements(tr),
-						tr.calibration_sha256 ? E('p', { class: 'ft-note', style: 'margin-top:10px' }, [
-							_('Calibration SHA-256: '), fttr.renderHash(tr.calibration_sha256)
-						]) : null
-					]),
+					fttr.card(
+						_('BOSA DDMI Live Telemetry & Provenance'),
+						txNoEmit
+							? fttr.badge(_('No Laser Emission'), 'danger')
+							: fttr.badge(tr.tx_enabled ? _('TX Active') : _('TX Disabled'), tr.tx_enabled ? 'good' : 'warn'),
+						[
+							renderDdmiMeasurements(tr),
+							tr.calibration_sha256 ? E('p', { class: 'ft-note', style: 'margin-top:10px' }, [
+								_('Calibration SHA-256: '), fttr.renderHash(tr.calibration_sha256)
+							]) : null
+						]
+					),
 					fttr.card(_('Platform & Downstream Bridge'), fttr.badge(platform ? (platform.vendor + ' ' + platform.model) : 'FTTR', 'info'), [
-						fttr.kvRows([
-							[_('Platform ID'), E('code', { class: 'ft-mono' }, [fttr.text(platform && platform.platform_id)])],
-							[_('Logical ONU slots'), String((platform && platform.onus && platform.onus.length) || 0)],
-							[_('Calibration profile'), E('code', { class: 'ft-mono' }, [fttr.text(platform && platform.operations && platform.operations.calibration_profile)])],
-							[_('Downstream FEC support'), (platform && platform.operations && platform.operations.downstream_fec) ? _('Supported') : _('Hardware auto / unsupported')],
-							[_('Downstream bridge'), E('code', { class: 'ft-mono' }, [fttr.text(status.downstream && status.downstream.bridge)])],
-							[_('Bridge state'), (status.downstream && status.downstream.bridge_available) ? fttr.badge(_('Available'), 'good') : fttr.badge(_('Waiting'), 'warn')]
-						])
+						fttr.kvRows(platformRows)
 					])
 				]),
 				opticalCtrl.element,
@@ -261,7 +304,9 @@ return view.extend({
 		pageRoot = fttr.setupLivePage(
 			_('FTTR Hardware, Offload & Diagnostics'),
 			isTyfza1
-				? _('Unified BOSA DDMI & optical control, RTL9617C L3FE/PE offload, TYFZA1 factory calibration, OMCI FEC PM, and Pango P2GL FPGA diagnostics.')
+				? (initHw.isAsic
+					? _('Unified BOSA DDMI & optical control, RTL9617C L3FE/PE offload, TYFZA1 factory calibration, OMCI FEC PM, and UMM1001M ASIC diagnostics.')
+					: _('Unified BOSA DDMI & optical control, RTL9617C L3FE/PE offload, TYFZA1 factory calibration, OMCI FEC PM, and FPGA diagnostics.'))
 				: _('Unified optical transceiver control, hardware offload, calibration workbench, OMCI FEC monitoring, and FPGA register diagnostics.'),
 			liveMount,
 			renderAll,

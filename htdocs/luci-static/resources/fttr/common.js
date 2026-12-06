@@ -60,7 +60,7 @@ var rawGetPlatformInfo = decl('fttr', 'get_platform_info', null, true);
 
 var api = {
 	getCapabilities: cachedRpc('fttr.cache.capabilities.v1', rawGetCapabilities),
-	getPlatformInfo: cachedRpc('fttr.cache.platform.v1', rawGetPlatformInfo),
+	getPlatformInfo: cachedRpc('fttr.cache.platform.v2', rawGetPlatformInfo),
 	getStatus: decl('fttr', 'get_status', null, true),
 	opticalStatus: decl('fttr', 'optical_status', null, true),
 	opticalSet: decl('fttr', 'optical_set', ['enabled', 'downstream_tx_enabled', 'fec_enabled'], true),
@@ -100,6 +100,7 @@ function clearStaticCaches() {
 		if (window.sessionStorage) {
 			window.sessionStorage.removeItem('fttr.cache.capabilities.v1');
 			window.sessionStorage.removeItem('fttr.cache.platform.v1');
+			window.sessionStorage.removeItem('fttr.cache.platform.v2');
 		}
 	} catch (e) {}
 }
@@ -523,6 +524,66 @@ function tyfza1ChipLabel(chipId) {
 	return hex;
 }
 
+function oltHardwareMeta(platform, status) {
+	var type = (status && status.olt_hardware_type) || (platform && platform.olt_hardware_type) || '';
+	var label = (status && status.olt_hardware_label) || (platform && platform.olt_hardware_label) || '';
+	var boardName = (platform && platform.board_name) || '';
+	var fpgaStatus = String((status && status.fpga_status) || '');
+	var isTyfza1 = Boolean(platform && platform.platform_id === 'tianyi-tyfza1');
+	var isAsic = Boolean(
+		(platform && platform.is_asic === true) ||
+		type === 'umm1001m_asic' ||
+		boardName.indexOf('-asic') >= 0 ||
+		fpgaStatus.indexOf('asic') >= 0
+	);
+	if (isAsic) {
+		return {
+			isAsic: true,
+			type: type || 'umm1001m_asic',
+			coreShort: 'ASIC',
+			label: label || 'UMM1001M 2.5G ASIC',
+			oltDesc: _('UMM1001M 2.5G ASIC OLT (fttr1–fttr16)'),
+			diagTab: _('ASIC Diagnostics')
+		};
+	}
+	if (type === 'pango_gen1_fpga') {
+		return {
+			isAsic: false,
+			type: type,
+			coreShort: 'FPGA',
+			label: label || 'Pango P2GL 2.5G FPGA',
+			oltDesc: _('Pango P2GL 2.5G FPGA OLT (fttr1–fttr16)'),
+			diagTab: _('FPGA Diagnostics')
+		};
+	}
+	if (type === 'cane_gen2_fpga') {
+		return {
+			isAsic: false,
+			type: type,
+			coreShort: 'FPGA',
+			label: label || 'Cane 2.5G FPGA',
+			oltDesc: _('Cane 2.5G FPGA OLT (fttr1–fttr16)'),
+			diagTab: _('FPGA Diagnostics')
+		};
+	}
+	return {
+		isAsic: false,
+		type: type || '',
+		coreShort: 'FPGA',
+		label: label || (isTyfza1 ? 'TYFZA1 2.5G FPGA' : 'FPGA'),
+		oltDesc: isTyfza1 ? _('TYFZA1 2.5G FPGA OLT (fttr1–fttr16)') : _('Logical FTTR ONU ports'),
+		diagTab: _('FPGA Diagnostics')
+	};
+}
+
+function isTxPowerAbnormal(tr) {
+	if (!tr || tr.tx_enabled !== true)
+		return false;
+	var tx = tr.tx_power_dbm != null && isFinite(Number(tr.tx_power_dbm)) ? Number(tr.tx_power_dbm) : null;
+	var bias = tr.laser_bias_current_ma != null && isFinite(Number(tr.laser_bias_current_ma)) ? Number(tr.laser_bias_current_ma) : null;
+	return (tx != null && tx <= -15) || (bias != null && bias < 1);
+}
+
 function stateMeta(value) {
 	var map = {
 		o5_operation: { label: _('O5 Operational'), tone: 'good' },
@@ -786,6 +847,8 @@ return baseclass.extend({
 	hasOffloadData: hasOffloadData,
 	formatOffload: formatOffload,
 	tyfza1ChipLabel: tyfza1ChipLabel,
+	oltHardwareMeta: oltHardwareMeta,
+	isTxPowerAbnormal: isTxPowerAbnormal,
 	getServiceState: getServiceState,
 	setSubsystemEnabled: setSubsystemEnabled,
 	confirmToggleSubsystem: confirmToggleSubsystem,

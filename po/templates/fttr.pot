@@ -6800,3 +6800,69 @@ msgstr ""
 
 msgid "FTTR Sub-Gateways (%d ports)"
 msgstr ""
+
+msgid "UMM1001M 2.5G ASIC OLT (fttr1–fttr16)"
+msgstr ""
+
+msgid "Cane 2.5G FPGA OLT (fttr1–fttr16)"
+msgstr ""
+
+msgid "TYFZA1 2.5G FPGA OLT (fttr1–fttr16)"
+msgstr ""
+
+msgid "ASIC Diagnostics"
+msgstr ""
+
+msgid "Click Sample Once or Start Sampling to read live UMM1001M ASIC registers and GEM slot counters."
+msgstr ""
+
+msgid "No ASIC samples captured yet."
+msgstr ""
+
+msgid "UMM1001M ASIC Hardware Snapshot"
+msgstr ""
+
+msgid "ASIC chip ID"
+msgstr ""
+
+msgid "ONU ASIC Slots & Modulo Deltas"
+msgstr ""
+
+msgid "Reading ASIC diagnostic registers…"
+msgstr ""
+
+msgid "ASIC sample failed: %s"
+msgstr ""
+
+msgid "Optical transceiver controls, RTL9617C hardware offload, optical calibration, and UMM1001M ASIC diagnostics."
+msgstr ""
+
+msgid "No Laser Emission"
+msgstr ""
+
+msgid "PON MAC & ASIC Owner"
+msgstr ""
+
+msgid "TX Gate On · No Emission"
+msgstr ""
+
+msgid "OLT Hardware Core"
+msgstr ""
+
+msgid "Board Variant"
+msgstr ""
+
+msgid "Optical TX gate is enabled, but BOSA (%s) reports no laser emission (TX: %s, Bias: %s mA). Check hardware TX_DIS / laser shutdown status."
+msgstr ""
+
+msgid "Unified BOSA DDMI & optical control, RTL9617C L3FE/PE offload, TYFZA1 factory calibration, OMCI FEC PM, and UMM1001M ASIC diagnostics."
+msgstr ""
+
+msgid "Unified BOSA DDMI & optical control, RTL9617C L3FE/PE offload, TYFZA1 factory calibration, OMCI FEC PM, and FPGA diagnostics."
+msgstr ""
+
+msgid "No laser emission · Bias %s mA"
+msgstr ""
+
+msgid "FTTR controller daemon, FPGA / UMM1001M ASIC OLT driver, OMCI & CWMP TR-069 provisioning backend, and fttrctl CLI utility."
+msgstr ""

@@ -77,8 +77,10 @@ function buildOpticalBudgetMatrixCard(status, platform, opts) {
 	var tip = opts.tip;
 
 	var tr = (status && status.optical_transceiver) || {};
+	var hw = fttr.oltHardwareMeta(platform, status);
 	var onus = (status && status.sub_gateways) || [];
 	var txOn = tr.tx_enabled !== false;
+	var txNoEmit = fttr.isTxPowerAbnormal(tr);
 	var txDbm = tr.tx_power_dbm != null && isFinite(Number(tr.tx_power_dbm)) ? Number(tr.tx_power_dbm) : null;
 	var wlTx = tr.wavelength_tx_nm || 1490;
 	var wlRx = tr.wavelength_rx_nm || 1310;
@@ -164,10 +166,11 @@ function buildOpticalBudgetMatrixCard(status, platform, opts) {
 	});
 
 	/* 1. Top OLT Launch Bus + Fleet Budget Summary KPI Strip */
-	var oltBox = E('div', { class: 'ft-ob-olt' + (txOn ? '' : ' is-off') }, [
+	var oltBox = E('div', { class: 'ft-ob-olt' + ((!txOn || txNoEmit) ? ' is-off' : '') }, [
 		E('div', { class: 'ft-ob-olt-head' }, [
-			E('span', { class: 'ft-ob-led' + (txOn ? ' is-on' : ' is-off') }),
+			E('span', { class: 'ft-ob-led' + (txOn && !txNoEmit ? ' is-on' : ' is-off') }),
 			E('strong', { class: 'ft-ob-olt-title' }, [truncLabel(ctrlTitle, 24)]),
+			hw.label ? E('span', { class: 'ft-ob-chip' }, [hw.label]) : null,
 			E('span', { class: 'ft-ob-chip' }, ['BOSA ' + (tr.model || '—')]),
 			E('span', { class: 'ft-ob-chip is-accent' }, ['1:' + slotsTotal + ' PLC'])
 		]),
@@ -616,9 +619,10 @@ function buildOpticalBudgetMatrixCard(status, platform, opts) {
 	var anyOverloadOrWeak = dangerCount > 0;
 	var anyWarn = warnCount > 0;
 	var badgeText = !txOn ? _('Laser OFF')
-		: (anyOverloadOrWeak ? _('%d Optical Alert').format(dangerCount)
-			: (anyWarn ? _('High RX Advisory') : _('%d / %d Links Optimal').format(optimalCount, Math.max(onlineCount, onus.length))));
-	var badgeTone = !txOn || anyOverloadOrWeak ? 'danger' : (anyWarn ? 'warn' : (onlineCount ? 'good' : ''));
+		: (txNoEmit ? _('No Laser Emission')
+			: (anyOverloadOrWeak ? _('%d Optical Alert').format(dangerCount)
+				: (anyWarn ? _('High RX Advisory') : _('%d / %d Links Optimal').format(optimalCount, Math.max(onlineCount, onus.length)))));
+	var badgeTone = !txOn || txNoEmit || anyOverloadOrWeak ? 'danger' : (anyWarn ? 'warn' : (onlineCount ? 'good' : ''));
 
 	return fttr.card(
 		_('Multi-Branch Optical Power Budget & Attenuation Matrix'),
@@ -713,8 +717,9 @@ function buildBosaDialsCard(tr, ddmiHist, tip) {
 	var vcc = tr.vcc_voltage != null ? Number(tr.vcc_voltage) : null;
 
 	var tempCol = temp != null && temp >= 70 ? '#f5365c' : (temp != null && temp >= 58 ? '#fb6340' : '#2dce89');
-	var txCol = tx != null && (tx < -6 || tx > 4) ? '#fb6340' : '#5e72e4';
-	var biasCol = bias != null && bias >= 65 ? '#fb6340' : '#8965e0';
+	var txNoEmit = fttr.isTxPowerAbnormal(tr);
+	var txCol = txNoEmit ? '#f5365c' : (tx != null && (tx < -6 || tx > 4) ? '#fb6340' : '#5e72e4');
+	var biasCol = (txNoEmit && bias != null && bias < 1) ? '#f5365c' : (bias != null && bias >= 65 ? '#fb6340' : '#8965e0');
 	var vccCol = vcc != null && (vcc < 3.13 || vcc > 3.47) ? '#fb6340' : '#11cdef';
 
 	var dials = [
@@ -806,7 +811,9 @@ function buildBosaDialsCard(tr, ddmiHist, tip) {
 
 	return fttr.card(
 		_('BOSA Laser Precision Dial Cluster'),
-		fttr.badge(tr.model || 'BOSA DDMI', 'info'),
+		txNoEmit
+			? fttr.badge((tr.model || 'BOSA') + ' · ' + _('No Laser Emission'), 'danger')
+			: fttr.badge(tr.model || 'BOSA DDMI', 'info'),
 		[
 			E('div', { class: 'ft-dial-grid' }, dials.map(function(d) { return buildArcDial(d, tip); })),
 			calSeal
@@ -1444,13 +1451,16 @@ return view.extend({
 				);
 			}
 
+			var txNoEmit = fttr.isTxPowerAbnormal(tr);
 			ribbonMount.replaceChildren(
 				ribbonTile(
-					'TX', tr.tx_enabled === false ? 'warn' : 'good',
+					'TX', txNoEmit ? 'danger' : (tr.tx_enabled === false ? 'warn' : 'good'),
 					_('Controller BOSA'),
 					(tr.model || 'BOSA') + ' · ' + fttr.formatPower(tr.tx_power_dbm),
-					(tempVal != null ? (tempVal.toFixed(1) + ' °C') : '—') + ' · ' +
-						(tr.wavelength_tx_nm || 1490) + '/' + (tr.wavelength_rx_nm || 1310) + ' nm'
+					txNoEmit
+						? (_('No laser emission · Bias %s mA').format(tr.laser_bias_current_ma != null ? Number(tr.laser_bias_current_ma).toFixed(2) : '0.00'))
+						: ((tempVal != null ? (tempVal.toFixed(1) + ' °C') : '—') + ' · ' +
+							(tr.wavelength_tx_nm || 1490) + '/' + (tr.wavelength_rx_nm || 1310) + ' nm')
 				),
 				ribbonTile(
 					'O5', anyHighRx ? 'warn' : (onlineOnus.length ? 'good' : 'info'),

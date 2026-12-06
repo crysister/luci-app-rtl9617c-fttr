@@ -577,12 +577,17 @@ function createNpuPanel() {
 	return { element: root, update: renderNpu };
 }
 
-function createFpgaSampler(platform) {
+function createFpgaSampler(platform, initialStatus) {
 	var samples = [];
 	var timer = null;
 	var busy = false;
+	var hwMeta = fttr.oltHardwareMeta(platform, initialStatus);
 	var mount = E('div', {});
-	var statusEl = E('span', { class: 'ft-note' }, [_('Click Sample Once or Start Sampling to read live FPGA registers and GEM slot counters.')]);
+	var statusEl = E('span', { class: 'ft-note' }, [
+		hwMeta.isAsic
+			? _('Click Sample Once or Start Sampling to read live UMM1001M ASIC registers and GEM slot counters.')
+			: _('Click Sample Once or Start Sampling to read live FPGA registers and GEM slot counters.')
+	]);
 
 	var targetSel = E('select', { class: 'cbi-input-select', 'aria-label': _('Target ONU') }, [
 		E('option', { value: 'all' }, [_('All ONU slots')])
@@ -607,7 +612,9 @@ function createFpgaSampler(platform) {
 	function renderSamples() {
 		clearBtn.disabled = jsonBtn.disabled = ndjsonBtn.disabled = samples.length === 0;
 		if (!samples.length) {
-			mount.replaceChildren(E('p', { class: 'ft-note' }, [_('No FPGA samples captured yet.')]));
+			mount.replaceChildren(E('p', { class: 'ft-note' }, [
+				hwMeta.isAsic ? _('No ASIC samples captured yet.') : _('No FPGA samples captured yet.')
+			]));
 			return;
 		}
 		var latest = samples[samples.length - 1];
@@ -620,6 +627,8 @@ function createFpgaSampler(platform) {
 		var onus = snap.onus || [];
 		var prevOnus = (prevSnap && prevSnap.onus) || [];
 		var isPango = Boolean(snap.limitations && String(snap.limitations).indexOf('Pango') >= 0);
+		var isAsic = Boolean(hwMeta.isAsic || (snap.limitations && String(snap.limitations).indexOf('UMM1001M') >= 0) || (snap.raw_registers && ((Number(snap.raw_registers.asic_chip_id) & 0xffff) === 0x9690)));
+		var isHexStatus = isPango || isAsic;
 
 		var slotRows = [];
 		onus.forEach(function(o) {
@@ -638,7 +647,7 @@ function createFpgaSampler(platform) {
 				E('td', { class: 'ft-mono' }, ['fttr' + (o.slot + 1) + ' (slot ' + o.slot + ')']),
 				E('td', { class: 'ft-mono' }, [fttr.text(o.generation)]),
 				E('td', { class: 'ft-mono' }, [
-					(isPango ? ('0x' + Number(o.lob || 0).toString(16).padStart(4, '0')) : String(o.lob || 0)) +
+					(isHexStatus ? ('0x' + Number(o.lob || 0).toString(16).padStart(4, '0')) : String(o.lob || 0)) +
 					(dLob != null ? (' (Δ' + dLob + ')') : '')
 				]),
 				E('td', { class: 'ft-mono' }, [String(o.bip || 0) + (dBip != null ? (' (Δ' + dBip + ')') : '')]),
@@ -665,16 +674,16 @@ function createFpgaSampler(platform) {
 		});
 
 		mount.replaceChildren(
-			fttr.card(_('FPGA Hardware Snapshot'), fttr.badge(snap.main_bandwidth_enabled ? _('Bandwidth Enabled') : _('Bandwidth Disabled'), snap.main_bandwidth_enabled ? 'good' : 'warn'), [
+			fttr.card(isAsic ? _('UMM1001M ASIC Hardware Snapshot') : _('FPGA Hardware Snapshot'), fttr.badge(snap.main_bandwidth_enabled ? _('Bandwidth Enabled') : _('Bandwidth Disabled'), snap.main_bandwidth_enabled ? 'good' : 'warn'), [
 				fttr.kvRows([
-					[_('Hardware epoch'), E('code', { class: 'ft-mono' }, [fttr.text(snap.hardware_epoch)])],
+					[isAsic ? _('ASIC chip ID') : _('Hardware epoch'), E('code', { class: 'ft-mono' }, [fttr.text(snap.hardware_epoch)])],
 					[_('Daemon instance'), E('code', { class: 'ft-mono' }, [fttr.text(snap.daemon_instance)])],
 					[_('Main bandwidth raw'), E('code', { class: 'ft-mono' }, [snap.main_bandwidth_raw != null ? ('0x' + Number(snap.main_bandwidth_raw).toString(16)) : '—'])],
 					[_('Samples captured'), String(samples.length)],
 					[_('Notes / architecture'), snap.limitations || '—']
 				])
 			]),
-			fttr.card(_('ONU FPGA Slots & Modulo Deltas'), fttr.badge(_('%d slots shown').format(slotRows.length), 'info'), [
+			fttr.card(isAsic ? _('ONU ASIC Slots & Modulo Deltas') : _('ONU FPGA Slots & Modulo Deltas'), fttr.badge(_('%d slots shown').format(slotRows.length), 'info'), [
 				E('div', { class: 'ft-table-wrap' }, [
 					E('table', { class: 'ft-table' }, [
 						E('thead', {}, [E('tr', {}, [
@@ -720,7 +729,7 @@ function createFpgaSampler(platform) {
 		busy = true;
 		sampleBtn.disabled = true;
 		var onuId = targetSel.value === 'all' ? null : Number(targetSel.value);
-		statusEl.textContent = _('Reading FPGA diagnostic registers…');
+		statusEl.textContent = hwMeta.isAsic ? _('Reading ASIC diagnostic registers…') : _('Reading FPGA diagnostic registers…');
 		return fttr.api.fpgaDiagnostic(onuId).then(function(res) {
 			var maxKeep = Math.max(2, Math.min(200, Number(countInp.value || 20)));
 			samples.push({ ts: new Date().toISOString(), request: onuId == null ? {} : { onu_id: onuId }, snapshot: res.snapshot || res });
@@ -728,7 +737,7 @@ function createFpgaSampler(platform) {
 			statusEl.textContent = _('Last sample at %s (%d captured)').format(new Date().toTimeString().slice(0, 8), samples.length);
 			renderSamples();
 		}).catch(function(err) {
-			statusEl.textContent = _('FPGA sample failed: %s').format(err && err.message ? err.message : String(err));
+			statusEl.textContent = (hwMeta.isAsic ? _('ASIC sample failed: %s') : _('FPGA sample failed: %s')).format(err && err.message ? err.message : String(err));
 			stopStream();
 		}).finally(function() {
 			busy = false;
@@ -745,7 +754,7 @@ function createFpgaSampler(platform) {
 		var url = URL.createObjectURL(blob);
 		var a = document.createElement('a');
 		a.href = url;
-		a.download = 'fttr-fpga-diagnostics.' + (asNdjson ? 'ndjson' : 'json');
+		a.download = (hwMeta.isAsic ? 'fttr-asic-diagnostics.' : 'fttr-fpga-diagnostics.') + (asNdjson ? 'ndjson' : 'json');
 		a.click();
 		window.setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
 	}

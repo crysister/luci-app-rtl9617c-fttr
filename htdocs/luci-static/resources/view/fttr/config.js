@@ -278,6 +278,7 @@ function addAuthFields(sec, tabName, isDevice) {
 
 function buildAboutPanel(platform) {
 	var isTyfza1 = platform && platform.platform_id === 'tianyi-tyfza1';
+	var hw = fttr.oltHardwareMeta(platform, null);
 	var repos = isTyfza1 ? [
 		{
 			category: _('Firmware'), tone: 'warn', title: _('RTL9617C ImmortalWrt'),
@@ -297,7 +298,7 @@ function buildAboutPanel(platform) {
 		{
 			category: _('Backend'), tone: 'info', title: _('OpenWrt FTTR Daemon'),
 			repo: 'LazuliKao/openwrt-fttr', url: 'https://github.com/LazuliKao/openwrt-fttr',
-			desc: _('FTTR controller daemon, Pango FPGA OLT driver, OMCI & CWMP TR-069 provisioning backend, and fttrctl CLI utility.')
+			desc: _('FTTR controller daemon, FPGA / UMM1001M ASIC OLT driver, OMCI & CWMP TR-069 provisioning backend, and fttrctl CLI utility.')
 		},
 		{
 			category: _('Frontend'), tone: 'good', title: _('LuCI FTTR Control Center (RTL9617C)'),
@@ -335,9 +336,9 @@ function buildAboutPanel(platform) {
 				E('div', { class: 'ft-kpi' }, [(platform.vendor || '') + ' ' + (platform.model || '')]),
 				E('p', { class: 'ft-note ft-mono' }, [fttr.text(platform.platform_id)])
 			]),
-			fttr.card(_('Logical ONU Capacity'), fttr.badge('GPON OLT', 'good'), [
+			fttr.card(_('Logical ONU Capacity'), fttr.badge(hw.isAsic ? 'GPON ASIC OLT' : 'GPON OLT', 'good'), [
 				E('div', { class: 'ft-kpi' }, [_('%d slots').format((platform.onus || []).length)]),
-				E('p', { class: 'ft-note' }, [isTyfza1 ? _('Pango P2GL 2.5G FPGA OLT (fttr1–fttr16)') : _('Logical FTTR ONU ports')])
+				E('p', { class: 'ft-note' }, [hw.oltDesc])
 			]),
 			fttr.card(_('SoC Acceleration'), fttr.badge(isTyfza1 ? 'RTL9617C' : _('Platform'), 'accent'), [
 				E('div', { class: 'ft-kpi' }, [isTyfza1 ? _('L3FE + Taroko PE') : (platform.operations && platform.operations.npu_offload ? _('NPU Offload') : _('Standard'))]),

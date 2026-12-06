@@ -6805,3 +6805,69 @@ msgstr "关闭 FTTR 总开关将停止 fttrd 控制守护进程、关闭 OLT 光
 
 msgid "FTTR Sub-Gateways (%d ports)"
 msgstr "FTTR 光从网关（%d 个端口）"
+
+msgid "UMM1001M 2.5G ASIC OLT (fttr1–fttr16)"
+msgstr "UMM1001M 2.5G ASIC OLT（fttr1–fttr16）"
+
+msgid "Cane 2.5G FPGA OLT (fttr1–fttr16)"
+msgstr "Cane 2.5G FPGA OLT（fttr1–fttr16）"
+
+msgid "TYFZA1 2.5G FPGA OLT (fttr1–fttr16)"
+msgstr "TYFZA1 2.5G FPGA OLT（fttr1–fttr16）"
+
+msgid "ASIC Diagnostics"
+msgstr "ASIC 诊断"
+
+msgid "Click Sample Once or Start Sampling to read live UMM1001M ASIC registers and GEM slot counters."
+msgstr "点击“单次采样”或“连续采样”读取实时 UMM1001M ASIC 寄存器与 GEM 槽位计数器。"
+
+msgid "No ASIC samples captured yet."
+msgstr "尚未采集 ASIC 样本。"
+
+msgid "UMM1001M ASIC Hardware Snapshot"
+msgstr "UMM1001M ASIC 硬件寄存器快照"
+
+msgid "ASIC chip ID"
+msgstr "ASIC 芯片 ID"
+
+msgid "ONU ASIC Slots & Modulo Deltas"
+msgstr "ONU ASIC 槽位与模增量统计"
+
+msgid "Reading ASIC diagnostic registers…"
+msgstr "正在读取 ASIC 诊断寄存器…"
+
+msgid "ASIC sample failed: %s"
+msgstr "ASIC 采样失败：%s"
+
+msgid "Optical transceiver controls, RTL9617C hardware offload, optical calibration, and UMM1001M ASIC diagnostics."
+msgstr "光模块控制、RTL9617C 硬件卸载、光路校准与 UMM1001M ASIC 寄存器诊断。"
+
+msgid "No Laser Emission"
+msgstr "光口未发光"
+
+msgid "PON MAC & ASIC Owner"
+msgstr "PON MAC 与 ASIC 主控"
+
+msgid "TX Gate On · No Emission"
+msgstr "发射已开 · 未发光"
+
+msgid "OLT Hardware Core"
+msgstr "OLT 硬件核心"
+
+msgid "Board Variant"
+msgstr "板型变体"
+
+msgid "Optical TX gate is enabled, but BOSA (%s) reports no laser emission (TX: %s, Bias: %s mA). Check hardware TX_DIS / laser shutdown status."
+msgstr "光发射开关已开启，但光模块（%s）实测未发光（发光功率：%s，偏置电流：%s mA），请检查硬件 TX_DIS / 激光关断状态。"
+
+msgid "Unified BOSA DDMI & optical control, RTL9617C L3FE/PE offload, TYFZA1 factory calibration, OMCI FEC PM, and UMM1001M ASIC diagnostics."
+msgstr "集 BOSA DDMI 与光路控制、RTL9617C L3FE/PE 硬件卸载、TYFZA1 原厂光路校准、OMCI FEC 监控与 UMM1001M ASIC 诊断于一体。"
+
+msgid "Unified BOSA DDMI & optical control, RTL9617C L3FE/PE offload, TYFZA1 factory calibration, OMCI FEC PM, and FPGA diagnostics."
+msgstr "集 BOSA DDMI 与光路控制、RTL9617C L3FE/PE 硬件卸载、TYFZA1 原厂光路校准、OMCI FEC 监控与 FPGA 诊断于一体。"
+
+msgid "No laser emission · Bias %s mA"
+msgstr "未发光 · 偏置电流 %s mA"
+
+msgid "FTTR controller daemon, FPGA / UMM1001M ASIC OLT driver, OMCI & CWMP TR-069 provisioning backend, and fttrctl CLI utility."
+msgstr "FTTR 主控守护进程、FPGA / UMM1001M ASIC OLT 驱动、OMCI 与 CWMP TR-069 业务下发后端及 fttrctl 命令行工具。"
