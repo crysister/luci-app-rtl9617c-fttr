@@ -240,6 +240,7 @@ function createCalibrationPanel(platform, initialInfo, initialStatus) {
 			var tbl = info.factory_table;
 			var app = info.application || {};
 			var chipLabel = isTyfza1 ? fttr.tyfza1ChipLabel(tbl.chip_id) : (tbl.chip_id != null ? ('0x' + Number(tbl.chip_id).toString(16)) : '—');
+			var profileBadge = isTyfza1 && tr.model ? (tr.model + ' Factory') : (info.profile || 'factory');
 			mount.replaceChildren(
 				E('div', { class: 'ft-grid' }, [
 					fttr.card(_('BOSA Chip Discriminator'), fttr.badge(tbl.valid ? _('Checksum Valid') : _('Invalid'), tbl.valid ? 'good' : 'danger'), [
@@ -251,7 +252,7 @@ function createCalibrationPanel(platform, initialInfo, initialStatus) {
 						fttr.meterBar(app.register_writes || 0, Math.max(1, tbl.payload_bytes || 128), app.applied ? 'good' : 'warn'),
 						E('p', { class: 'ft-note' }, [app.live_signature_verified ? _('Live chip signature verified') : _('Signature not verified')])
 					]),
-					fttr.card(_('Payload Size'), fttr.badge(info.profile || 'factory', 'info'), [
+					fttr.card(_('Payload Size'), fttr.badge(profileBadge, 'info'), [
 						E('div', { class: 'ft-kpi' }, [(tbl.payload_bytes || 0) + ' / ' + (tbl.size || 0) + ' B']),
 						E('p', { class: 'ft-note' }, [isTyfza1 ? _('Factory NVMEM table with XOR checksum') : _('Factory calibration table')])
 					]),
