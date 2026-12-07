@@ -298,8 +298,8 @@ function showOnuDetails(onu, initialTab) {
 		}
 	}, [_('Download full JSON')]);
 
-	var readBtn = E('button', { type: 'button', class: 'btn cbi-button cbi-button-apply', click: function() { runMib(false); } }, [_('Read MIB')]);
-	var readTablesBtn = E('button', { type: 'button', class: 'btn cbi-button cbi-button-action', click: function() { runMib(true); } }, [_('Read MIB + VLAN tables')]);
+	var readBtn = E('button', { type: 'button', class: 'btn cbi-button cbi-button-apply', disabled: !L.hasViewPermission() ? '' : null, click: function() { runMib(false); } }, [_('Read MIB')]);
+	var readTablesBtn = E('button', { type: 'button', class: 'btn cbi-button cbi-button-action', disabled: !L.hasViewPermission() ? '' : null, click: function() { runMib(true); } }, [_('Read MIB + VLAN tables')]);
 
 	var mibPanel = E('div', {}, [
 		E('div', { class: 'ft-toolbar' }, [
@@ -368,7 +368,7 @@ function showOnuDetails(onu, initialTab) {
 	}
 
 	function runMib(withTables) {
-		if (busy) return;
+		if (busy || !L.hasViewPermission()) return;
 		busy = true;
 		readBtn.disabled = true;
 		readTablesBtn.disabled = true;
@@ -423,8 +423,8 @@ function showOnuDetails(onu, initialTab) {
 			mibStatus.textContent = err && err.message ? err.message : String(err);
 		}).finally(function() {
 			busy = false;
-			readBtn.disabled = false;
-			readTablesBtn.disabled = false;
+			readBtn.disabled = !L.hasViewPermission();
+			readTablesBtn.disabled = !L.hasViewPermission();
 		});
 	}
 

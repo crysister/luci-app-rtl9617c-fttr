@@ -104,9 +104,10 @@ function createHl202Panel() {
 	var reportBtn = E('button', {
 		type: 'button',
 		class: 'btn cbi-button cbi-button-action ft-btn-sm',
+		disabled: !L.hasViewPermission() ? '' : null,
 		click: function() {
 			var target = selectedTarget();
-			if (!target) return;
+			if (!target || !L.hasViewPermission()) return;
 			reportOut.textContent = _('Reading HL202 MQTT report…');
 			fttr.api.hl202Report(target).then(function(started) {
 				return fttr.waitForJob(started, { pollFn: fttr.api.jobResult });
@@ -121,9 +122,10 @@ function createHl202Panel() {
 	var accountsBtn = E('button', {
 		type: 'button',
 		class: 'btn cbi-button cbi-button-action ft-btn-sm',
+		disabled: !L.hasViewPermission() ? '' : null,
 		click: function() {
 			var target = selectedTarget();
-			if (!target) return;
+			if (!target || !L.hasViewPermission()) return;
 			accountsMount.replaceChildren(E('p', { class: 'ft-note' }, [_('Loading accounts…')]));
 			fttr.api.hl202AccountsStart(target).then(function(started) {
 				return fttr.waitForJob(started, { pollFn: fttr.api.jobResult });
@@ -159,7 +161,9 @@ function createHl202Panel() {
 	var srcInspectBtn = E('button', {
 		type: 'button',
 		class: 'btn cbi-button cbi-button-action ft-btn-sm',
+		disabled: !L.hasViewPermission() ? '' : null,
 		click: function() {
+			if (!L.hasViewPermission()) return;
 			var src = sources.find(function(s) { return s.mqtt_mac === srcSel.value; });
 			if (!src) return;
 			srcOut.style.display = '';
@@ -222,9 +226,10 @@ function createHl202Panel() {
 	function syncSelection() {
 		var dev = devices.find(function(d) { return d.optical_sn === devSel.value; });
 		var ready = Boolean(dev && dev.can_execute && dev.mqtt);
-		reportBtn.disabled = !ready;
-		accountsBtn.disabled = !ready;
-		execBtn.disabled = !ready || !L.hasViewPermission();
+		var canWrite = L.hasViewPermission();
+		reportBtn.disabled = !ready || !canWrite;
+		accountsBtn.disabled = !ready || !canWrite;
+		execBtn.disabled = !ready || !canWrite;
 		if (!dev) {
 			summaryMount.replaceChildren(fttr.card(_('HL202 Sub-Gateways'), fttr.badge(_('None detected'), ''), [
 				E('p', { class: 'ft-note' }, [_('No H3C HL202 optical sub-gateways are currently online or configured on this controller.')])
@@ -263,7 +268,7 @@ function createHl202Panel() {
 			srcSel.replaceChildren.apply(srcSel, sources.map(function(s) {
 				return E('option', { value: s.mqtt_mac }, [s.mqtt_mac + ' — ' + fttr.text(s.reason)]);
 			}));
-			srcInspectBtn.disabled = sources.length === 0;
+			srcInspectBtn.disabled = sources.length === 0 || !L.hasViewPermission();
 			sourcesPre.textContent = JSON.stringify(sources, null, 2);
 			statusNote.textContent = devices.length
 				? _('%d HL202 device(s) discovered.').format(devices.length)

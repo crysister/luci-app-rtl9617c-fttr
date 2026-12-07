@@ -91,8 +91,13 @@ var api = {
 	getNetworkDevices: decl('luci-rpc', 'getNetworkDevices', null, false),
 	getRtl9617cPonStatus: decl('luci.rtl9617c-pon', 'status', null, false),
 	getRtl9617cPeStatus: decl('luci.rtl9617c-pe', 'status', null, false),
-	rcList: decl('rc', 'list', ['name'], false),
-	rcInit: decl('rc', 'init', ['name', 'action'], true)
+	serviceStatus: decl('luci.fttr-service', 'status', null, false),
+	serviceStart: decl('luci.fttr-service', 'start', null, true),
+	serviceStop: decl('luci.fttr-service', 'stop', null, true),
+	serviceRestart: decl('luci.fttr-service', 'restart', null, true),
+	serviceReload: decl('luci.fttr-service', 'reload', null, true),
+	serviceEnable: decl('luci.fttr-service', 'enable', null, true),
+	serviceDisable: decl('luci.fttr-service', 'disable', null, true)
 };
 
 function clearStaticCaches() {
@@ -106,9 +111,8 @@ function clearStaticCaches() {
 }
 
 function getServiceState() {
-	return api.rcList('fttr').then(function(res) {
-		var entry = res && res.fttr;
-		if (!entry || typeof entry !== 'object')
+	return api.serviceStatus().then(function(entry) {
+		if (!entry || typeof entry !== 'object' || !entry.known)
 			return { known: false, enabled: true, running: true };
 		return {
 			known: true,
@@ -122,8 +126,8 @@ function getServiceState() {
 
 function setSubsystemEnabled(enable) {
 	var seq = enable
-		? api.rcInit('fttr', 'enable').then(function() { return api.rcInit('fttr', 'start'); })
-		: api.rcInit('fttr', 'disable').then(function() { return api.rcInit('fttr', 'stop'); });
+		? api.serviceEnable().then(function() { return api.serviceStart(); })
+		: api.serviceDisable().then(function() { return api.serviceStop(); });
 
 	return seq.then(function() {
 		var deadline = Date.now() + (enable ? 18000 : 15000);
