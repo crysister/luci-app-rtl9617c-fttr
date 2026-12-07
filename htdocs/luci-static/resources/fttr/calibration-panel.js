@@ -143,7 +143,7 @@ function renderParsedCard(cal, title) {
 				])]),
 				E('tbody', {}, [
 					[_('Primary Temp'), '0x40/42/44', cal.tempPrimary, (cal.sim.temp != null ? cal.sim.temp + ' °C' : '—')],
-					[_('Alt Temp (≤ ' + cal.tempThreshold + ' °C)'), '0x58/5A/5C', cal.tempAlt, _('Threshold %d °C').format(cal.tempThreshold)],
+					[_('Alt Temp (≤ %d °C)').format(cal.tempThreshold), '0x58/5A/5C', cal.tempAlt, _('Threshold %d °C').format(cal.tempThreshold)],
 					[_('Supply Voltage (Vcc)'), '0x46/48/4A', cal.voltage, (cal.sim.vcc != null ? cal.sim.vcc + ' V' : '—')],
 					[_('Laser Bias'), '0x4C/4E/50', cal.bias, (cal.sim.bias != null ? cal.sim.bias + ' mA' : '—')],
 					[_('TX Power'), '0x52/54/56', cal.txPower, (cal.sim.tx != null ? cal.sim.tx + ' dBm' : '—')]

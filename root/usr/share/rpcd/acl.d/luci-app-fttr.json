@@ -15,12 +15,8 @@
 					"get_sync",
 					"config_check",
 					"npu_status",
-					"mib_start",
 					"mib_result",
-					"job_release",
 					"hl202_list",
-					"hl202_report",
-					"hl202_accounts_start",
 					"job_result",
 					"get_calibration"
 				],
@@ -33,8 +29,8 @@
 				"luci.rtl9617c-pon": [
 					"status"
 				],
-				"rc": [
-					"list"
+				"luci.fttr-service": [
+					"status"
 				]
 			},
 			"uci": [
@@ -49,14 +45,23 @@
 					"restart_service",
 					"sync",
 					"npu_set",
+					"mib_start",
+					"job_release",
+					"hl202_report",
+					"hl202_accounts_start",
 					"hl202_account_update",
 					"hl202_exec_start",
 					"select_calibration",
 					"save_calibration",
 					"apply_calibration"
 				],
-				"rc": [
-					"init"
+				"luci.fttr-service": [
+					"start",
+					"stop",
+					"restart",
+					"reload",
+					"enable",
+					"disable"
 				]
 			},
 			"uci": [
