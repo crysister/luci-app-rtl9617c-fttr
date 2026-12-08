@@ -293,7 +293,7 @@ function ensureCss() {
 	document.head.appendChild(E('link', {
 		id: id,
 		rel: 'stylesheet',
-		href: L.resource('fttr/common.css') + '?v=20261202e'
+		href: L.resource('fttr/common.css') + '?v=20261208a'
 	}));
 }
 
