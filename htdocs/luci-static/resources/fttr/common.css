@@ -45,9 +45,12 @@ html[data-argon-mode] .ft-modal {
 .fttr-app *, .fttr-app *::before, .fttr-app *::after,
 .ft-modal *, .ft-modal *::before, .ft-modal *::after { box-sizing: border-box; }
 
+/* Apply system-dark fallback only on themes that support auto dark mode (never on light-only Material / OpenWrt2020 or Vantage Light) */
 @media (prefers-color-scheme: dark) {
-	:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .fttr-app,
-	:root:not([data-argon-mode="light"]):not([data-darkmode="false"]) .ft-modal {
+	html[data-argon-mode="normal"] .fttr-app,
+	html[data-argon-mode="normal"] .ft-modal,
+	html[data-vt-look-theme]:not([data-darkmode="false"]) .fttr-app,
+	html[data-vt-look-theme]:not([data-darkmode="false"]) .ft-modal {
 		--ft-border: var(--v-line, var(--border-color, #3c3c3c));
 		--ft-border-2: var(--v-line-2, var(--control-border, #515151));
 		--ft-muted: var(--v-text-3, var(--muted-text, #adb5bd));
