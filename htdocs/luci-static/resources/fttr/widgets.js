@@ -506,7 +506,7 @@ function createNpuPanel() {
 			? (npu.engine_path || 'npu_attached')
 			: null;
 		var flows = npu.bound_flows || [];
-		statusMount.replaceChildren(
+		fttr.setChildren(statusMount, [
 			warnings.length ? E('div', { class: 'ft-alert is-warn' }, [warnings.join('; ')]) : null,
 			cpuDirectCountersDisabled ? E('div', { class: 'ft-alert is-info' }, [
 				_('CPU direct (PPE) mode is active: hardware flow binding and packet forwarding operate directly through the PPE, while per-flow packet and byte counters are disabled in this kernel mode.')
@@ -561,7 +561,7 @@ function createNpuPanel() {
 					])
 				]) : E('p', { class: 'ft-note' }, [_('No bound hardware flows in this snapshot.')])
 			])
-		);
+		]);
 	}
 
 	saveBtn.addEventListener('click', function() {

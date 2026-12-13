@@ -363,7 +363,7 @@ return view.extend({
 					var addrs = foundClient.addresses || [];
 					var bl = foundClient.bridge_learning || null;
 					var wc = foundClient.wifi || null;
-					inspectorEl.replaceChildren(
+					fttr.setChildren(inspectorEl, [
 						E('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px' }, [
 							E('strong', { style: 'font-size:15px' }, [foundClient.hostname || foundClient.mac || _('Downstream Host')]),
 							fttr.badge(foundClient.relation === 'wireless' ? _('Wireless') : _('Learned Host'), 'info')
@@ -396,7 +396,7 @@ return view.extend({
 								return E('span', { class: 'ft-pill ft-mono' }, [a]);
 							})) : E('p', { class: 'ft-note' }, [_('No IP address observed in neighbor/DHCP cache (L2 FDB entry only).')])
 						])
-					);
+					]);
 					return;
 				}
 			}
@@ -466,7 +466,7 @@ return view.extend({
 				var lossO = (ctrlOpt.tx_power_dbm != null && onuLink.onu_rx_power_dbm != null)
 					? (Number(ctrlOpt.tx_power_dbm) - Number(onuLink.onu_rx_power_dbm)).toFixed(2) + ' dB' : '—';
 
-				inspectorEl.replaceChildren(
+				fttr.setChildren(inspectorEl, [
 					E('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px' }, [
 						E('strong', { style: 'font-size:15px' }, [selNode.label || det.model || _('Sub-Gateway')]),
 						fttr.stateBadge(det.registration)
@@ -516,7 +516,7 @@ return view.extend({
 						style: 'width:100%',
 						click: function() { mib.showOnuDetails(liveSub, 'basic', platform); }
 					}, [_('Open Full Details / OMCI MIB')]) : null
-				);
+				]);
 			}
 		}
 
