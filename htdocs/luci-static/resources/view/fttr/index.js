@@ -482,7 +482,7 @@ function buildOpticalBudgetMatrixCard(status, platform, opts) {
 				title: _('Inspect OMCI / MIB'),
 				click: function(ev) {
 					ev.stopPropagation();
-					mib.showOnuDetails(o, 'basic');
+					mib.showOnuDetails(o, 'basic', platform);
 				}
 			}, ['MIB']);
 
@@ -499,7 +499,7 @@ function buildOpticalBudgetMatrixCard(status, platform, opts) {
 			var lane = E('div', {
 				class: laneCls,
 				click: function() { onSelectSn(o.serial_number); },
-				dblclick: function() { mib.showOnuDetails(o, 'basic'); }
+				dblclick: function() { mib.showOnuDetails(o, 'basic', platform); }
 			}, [
 				E('div', { class: 'ft-ob-id' }, [
 					E('div', { class: 'ft-ob-id-top' }, [
@@ -586,7 +586,7 @@ function buildOpticalBudgetMatrixCard(status, platform, opts) {
 				class: 'ft-ob-slot-led' + toneCls + selCls,
 				disabled: !it ? '' : null,
 				click: it ? function() { onSelectSn(it.raw.serial_number); } : null,
-				dblclick: it ? function() { mib.showOnuDetails(it.raw, 'basic'); } : null
+				dblclick: it ? function() { mib.showOnuDetails(it.raw, 'basic', platform); } : null
 			}, [
 				E('span', { class: 'ft-ob-slot-dot' }),
 				String(sIdx + 1)
@@ -968,7 +968,7 @@ function buildMirrorEqualizerCard(samples, onus, filterSn, onSelectSn, tip) {
 /* =========================================================================
  * 4. 5-Stage ONU Protocol Lifecycle Pipeline (Physical → Cloud/TR-069)
  * ========================================================================= */
-function buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, onSelectSn, tip) {
+function buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, onSelectSn, tip, platform) {
 	var onus = (status && status.sub_gateways) || [];
 	var visible = filterSn
 		? onus.filter(function(o) { return o.serial_number === filterSn; })
@@ -1022,7 +1022,7 @@ function buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, onSele
 				v: isO5 ? ('O5 · ' + fttr.formatPower(o.optical_rx_power_dbm)) : fttr.stateMeta(o.state).label,
 				s: o.equalization_delay_bits != null ? ('EqD ' + o.equalization_delay_bits + 'b') : (o.pon_mode || 'GPON'),
 				tone: !isO5 ? 'muted' : (isHighRx ? 'warn' : 'good'),
-				click: function() { mib.showOnuDetails(o, 'basic'); },
+				click: function() { mib.showOnuDetails(o, 'basic', platform); },
 				tip: [
 					_('State: %s · RX: %s · TX: %s').format(fttr.stateMeta(o.state).label, fttr.formatPower(o.optical_rx_power_dbm), fttr.formatPower(o.optical_tx_power_dbm)),
 					_('Equalization delay: %s bits').format(fttr.text(o.equalization_delay_bits)),
@@ -1034,7 +1034,7 @@ function buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, onSele
 				v: 'OMCC ' + omcc,
 				s: uncorr > 0 ? (_('%d uncorr').format(uncorr)) : _('0 FEC err'),
 				tone: uncorr > 0 ? 'warn' : (o.identity_current ? 'good' : 'info'),
-				click: function() { mib.showOnuDetails(o, 'mib'); },
+				click: function() { mib.showOnuDetails(o, 'mib', platform); },
 				tip: [
 					_('OMCC Version: %s · Identity current: %s').format(omcc, o.identity_current ? _('Yes') : _('No')),
 					_('FEC corrected: %d · uncorrectable: %d').format(Number(fecPm.corrected_code_words || 0), uncorr),
@@ -1126,17 +1126,23 @@ function buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, onSele
  * ========================================================================= */
 return view.extend({
 	load: function() {
-		/* Keep first-paint critical path minimal: service state (~3ms) + cached platform info + fast get_status.
+		/* Keep first-paint critical path minimal: DT probe + service state (~3ms) + cached platform info + fast get_status.
 		 * Slow/secondary RPCs (optical_status ~3s, RTL9617C offload, netdevs) hydrate post-paint. */
-		return Promise.all([
-			fttr.getServiceState(),
-			fttr.api.getPlatformInfo().catch(function() { return null; }),
-			fttr.api.getStatus().catch(function() { return null; })
-		]);
+		return fttr.checkMissingDeviceTree().then(function(missingNode) {
+			if (missingNode)
+				return { missingNode: true };
+			return Promise.all([
+				fttr.getServiceState(),
+				fttr.api.getPlatformInfo().catch(function() { return null; }),
+				fttr.api.getStatus().catch(function() { return null; })
+			]);
+		});
 	},
 
 	render: function(initial) {
 		fttr.ensureCss();
+		if (initial && initial.missingNode)
+			return fttr.renderMissingNodePanel(_('FTTR Optical Cockpit'));
 		var svcState = initial[0] || { known: false, enabled: true, running: true };
 		var platform = initial[1];
 		var isTyfza1 = platform && platform.platform_id === 'tianyi-tyfza1';
@@ -1233,6 +1239,7 @@ return view.extend({
 		}
 
 		var ribbonMount = E('div', { class: 'ft-ribbon' });
+		var alertMount = E('div', {});
 		var tabsMount = E('div', {});
 		var filterMount = E('div', {});
 		var deckMount = E('div', {});
@@ -1384,7 +1391,7 @@ return view.extend({
 							buildMirrorEqualizerCard(samples, onus, filterSn, setFilterSn, tip)
 						]),
 						E('div', { class: 'ft-span-12' }, [
-							buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, setFilterSn, tip)
+							buildProtocolPipelineCard(status, ponStatus, peStatus, filterSn, setFilterSn, tip, platform)
 						])
 					]),
 					opticalToggleWrap
@@ -1393,10 +1400,10 @@ return view.extend({
 			} else if (activeTab === 'ports') {
 				portsMount.replaceChildren(
 					fttr.card(_('Registered Sub-Gateways'), fttr.badge(_('%d online').format(onlineOnus.length), onlineOnus.length ? 'good' : ''), [
-						widgets.renderOnuTable(onus, { filterSn: filterSn, onFilter: setFilterSn })
+						widgets.renderOnuTable(onus, { filterSn: filterSn, onFilter: setFilterSn, platform: platform })
 					]),
 					fttr.card(_('Logical FTTR Port Matrix (fttr1–fttr%d)').format((status.switch_ports || []).length || slotsTotal), fttr.badge(_('%d UP').format(onlineOnus.length), 'info'), [
-						widgets.renderPortMatrix(status.switch_ports, status.downstream, onus, tip)
+						widgets.renderPortMatrix(status.switch_ports, status.downstream, onus, tip, platform)
 					])
 				);
 			} else if (activeTab === 'offload') {
@@ -1480,6 +1487,24 @@ return view.extend({
 
 			renderTabs(data);
 
+			var pinning = status.onu_pinning;
+			var pinningParts = pinning ? [
+				pinning.allocation_blocked ? _('ONU allocation blocked by invalid startup configuration.') : '',
+				pinning.pending_restart ? _('Fixed interface changes pending FTTR restart.') : '',
+				pinning.startup_error || '',
+				pinning.config_error || ''
+			].filter(Boolean) : [];
+			var alertNodes = [];
+			if (pinningParts.length) {
+				var needsCfg = Boolean(pinning.allocation_blocked || pinning.config_error || pinning.startup_error);
+				alertNodes.push(E('div', { class: 'ft-alert ' + (needsCfg ? 'is-danger' : 'is-warn'), style: 'margin-bottom:10px' }, [
+					pinningParts.join(' '),
+					needsCfg ? ' ' : null,
+					needsCfg ? E('a', { href: L.url('admin', 'network', 'fttr', 'config') }, [_('Open configuration') + ' →']) : null
+				]));
+			}
+			alertMount.replaceChildren.apply(alertMount, alertNodes);
+
 			if (filterSn) {
 				var selOnu = onus.find(function(o) { return o.serial_number === filterSn; });
 				var selLabel = selOnu ? (((selOnu.identity && selOnu.identity.equipment_id) || selOnu.model || 'ONU') + ' (' + filterSn + ')') : filterSn;
@@ -1493,7 +1518,7 @@ return view.extend({
 					selOnu ? E('button', {
 						type: 'button',
 						class: 'btn cbi-button cbi-button-action ft-btn-sm',
-						click: function() { mib.showOnuDetails(selOnu, 'basic'); }
+						click: function() { mib.showOnuDetails(selOnu, 'basic', platform); }
 					}, [_('Inspect Details / OMCI MIB')]) : null,
 					E('button', {
 						type: 'button',
@@ -1509,7 +1534,7 @@ return view.extend({
 			renderActiveTab(data);
 		}
 
-		var liveMount = E('div', {}, [ribbonMount, tabsMount, filterMount, deckMount, portsMount, offloadMount]);
+		var liveMount = E('div', {}, [ribbonMount, alertMount, tabsMount, filterMount, deckMount, portsMount, offloadMount]);
 		deckMount.style.display = '';
 		portsMount.style.display = 'none';
 		offloadMount.style.display = 'none';

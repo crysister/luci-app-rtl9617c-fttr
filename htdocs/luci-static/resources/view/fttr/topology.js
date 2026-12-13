@@ -51,16 +51,22 @@ function allAddressesOfController(detail) {
 
 return view.extend({
 	load: function() {
-		return Promise.all([
-			fttr.getServiceState(),
-			fttr.api.getPlatformInfo().catch(function() { return null; }),
-			fttr.api.getTopology().catch(function() { return null; }),
-			fttr.api.getStatus().catch(function() { return null; })
-		]);
+		return fttr.checkMissingDeviceTree().then(function(missingNode) {
+			if (missingNode)
+				return { missingNode: true };
+			return Promise.all([
+				fttr.getServiceState(),
+				fttr.api.getPlatformInfo().catch(function() { return null; }),
+				fttr.api.getTopology().catch(function() { return null; }),
+				fttr.api.getStatus().catch(function() { return null; })
+			]);
+		});
 	},
 
 	render: function(initial) {
 		fttr.ensureCss();
+		if (initial && initial.missingNode)
+			return fttr.renderMissingNodePanel(_('Optical Topology'));
 		var svcState = initial[0] || { known: false, enabled: true, running: true };
 		var platform = initial[1];
 		var isTyfza1 = platform && platform.platform_id === 'tianyi-tyfza1';
@@ -355,6 +361,8 @@ return view.extend({
 				});
 				if (foundClient) {
 					var addrs = foundClient.addresses || [];
+					var bl = foundClient.bridge_learning || null;
+					var wc = foundClient.wifi || null;
 					inspectorEl.replaceChildren(
 						E('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px' }, [
 							E('strong', { style: 'font-size:15px' }, [foundClient.hostname || foundClient.mac || _('Downstream Host')]),
@@ -367,9 +375,21 @@ return view.extend({
 								[_('MAC address'), E('code', { class: 'ft-mono' }, [fttr.text(foundClient.mac)])],
 								[_('Ingress interface'), E('code', { class: 'ft-mono' }, [fttr.text(foundClient.interface)])],
 								[_('Discovery source'), E('code', { class: 'ft-mono' }, [fttr.text(foundClient.source)])],
-								[_('Parent node'), E('code', { class: 'ft-mono' }, [fttr.text(parentId)])]
+								[_('Parent node'), E('code', { class: 'ft-mono' }, [fttr.text(parentId)])],
+								bl ? [_('Bridge FDB'), E('code', { class: 'ft-mono' }, [
+									fttr.text(bl.bridge) + ' · ' + (bl.age_seconds != null ? fttr.formatAge(bl.age_seconds) : _('Static / active'))
+								])] : null
 							])
 						]),
+						wc ? E('div', { class: 'ft-topo-insp-card' }, [
+							E('h4', { class: 'ft-topo-insp-title' }, [_('Wireless Telemetry')]),
+							fttr.kvRows([
+								[_('SSID'), fttr.text(wc.ssid)],
+								[_('Signal'), wc.signal_dbm != null ? (wc.signal_dbm + ' dBm') : '—'],
+								[_('Frequency'), wc.frequency_mhz != null ? (wc.frequency_mhz + ' MHz') : '—'],
+								[_('Link Rate (RX / TX)'), (wc.rx_kbps != null ? fttr.formatBps(wc.rx_kbps * 1000) : '—') + ' / ' + (wc.tx_kbps != null ? fttr.formatBps(wc.tx_kbps * 1000) : '—')]
+							])
+						]) : null,
 						E('div', { class: 'ft-topo-insp-card' }, [
 							E('h4', { class: 'ft-topo-insp-title' }, [_('Observed IP Addresses')]),
 							addrs.length ? E('div', { class: 'ft-pill-cloud' }, addrs.map(function(a) {
@@ -494,7 +514,7 @@ return view.extend({
 						type: 'button',
 						class: 'btn cbi-button cbi-button-apply',
 						style: 'width:100%',
-						click: function() { mib.showOnuDetails(liveSub, 'basic'); }
+						click: function() { mib.showOnuDetails(liveSub, 'basic', platform); }
 					}, [_('Open Full Details / OMCI MIB')]) : null
 				);
 			}
@@ -820,7 +840,7 @@ return view.extend({
 					g.addEventListener('dblclick', function(ev) {
 						ev.stopPropagation();
 						var liveSub = ((status && status.sub_gateways) || []).find(function(o) { return o.serial_number === item.node.detail.serial_number; });
-						if (liveSub) mib.showOnuDetails(liveSub, 'basic');
+						if (liveSub) mib.showOnuDetails(liveSub, 'basic', platform);
 					});
 				}
 				g.addEventListener('mousemove', function(ev) {

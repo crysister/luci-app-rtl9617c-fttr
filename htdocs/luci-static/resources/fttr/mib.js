@@ -211,7 +211,145 @@ function buildMibBrowser(report) {
 	]);
 }
 
-function showOnuDetails(onu, initialTab) {
+function isOnuRebootEligible(onu, platform) {
+	if (!platform || String(platform.vendor || '').toLowerCase() !== 'fiberhome')
+		return false;
+	if (!onu || !onu.identity_current || onu.identity == null)
+		return false;
+	if (!onu.serial_number || !String(onu.serial_number).trim().length)
+		return false;
+	var gen = onu.business_status && onu.business_status.generation;
+	return typeof gen === 'number' && isFinite(gen) && Math.floor(gen) === gen && gen > 0;
+}
+
+function parseRebootReply(value) {
+	if (value && typeof value === 'object' && 'status' in value) {
+		var st = String(value.status);
+		if (['success', 'not_sent', 'rejected', 'unknown'].indexOf(st) >= 0) {
+			var res = { status: st };
+			if (typeof value.error === 'string' && value.error)
+				res.error = value.error;
+			return res;
+		}
+	}
+	return { status: 'unknown' };
+}
+
+function rebootResultText(reply) {
+	var detail = reply && reply.error ? (' ' + reply.error) : '';
+	switch (reply && reply.status) {
+		case 'success':
+			return _('The reboot request was accepted.') + detail;
+		case 'not_sent':
+			return _('The reboot request was not sent.') + detail;
+		case 'rejected':
+			return _('The reboot request was rejected.') + detail;
+		default:
+			return _('The reboot result is unknown. Do not retry blindly; check the ONU status first.') + detail;
+	}
+}
+
+function openOnuRebootModal(onu, platform) {
+	if (!isOnuRebootEligible(onu, platform))
+		return;
+	var target = {
+		onu_id: onu.onu_id,
+		serial: onu.serial_number,
+		generation: onu.business_status.generation
+	};
+	var busy = false;
+	var resultEl = E('div', { role: 'status', style: 'display:none;margin-top:8px' });
+	var confirmBtn = E('button', {
+		type: 'button',
+		class: 'btn cbi-button cbi-button-negative',
+		click: function() {
+			if (busy) return;
+			busy = true;
+			confirmBtn.disabled = true;
+			resultEl.style.display = '';
+			resultEl.className = 'ft-alert is-info';
+			resultEl.textContent = _('Sending ONU reboot request…');
+			fttr.api.onuReboot(target.onu_id, target.serial, target.generation).then(function(started) {
+				return fttr.waitForJob(started, { timeoutMs: 60000 });
+			}).then(function(raw) {
+				var reply = parseRebootReply(raw);
+				resultEl.textContent = rebootResultText(reply);
+				resultEl.className = 'ft-alert ' + (reply.status === 'success' ? 'is-good' : 'is-warn');
+			}).catch(function(err) {
+				resultEl.textContent = _('The reboot result is unknown. Do not retry blindly; check the ONU status first.') + ' ' + (err && err.message ? err.message : String(err));
+				resultEl.className = 'ft-alert is-warn';
+			}).finally(function() {
+				busy = false;
+				confirmBtn.disabled = true;
+			});
+		}
+	}, [_('Reboot now')]);
+
+	ui.showModal(_('Confirm ONU reboot'), [
+		E('div', { class: 'ft-modal' }, [
+			E('p', {}, [_('This will reboot the ONU and interrupt all services using it.')]),
+			fttr.kvRows([
+				[_('Target SN'), E('code', { class: 'ft-mono' }, [target.serial])],
+				[_('ONU ID'), String(target.onu_id)],
+				[_('Registration generation'), String(target.generation)]
+			]),
+			E('div', { class: 'ft-alert is-warn', style: 'margin-top:10px' }, [
+				_('Business service will be interrupted during reboot. The request is sent once only; do not blindly retry if its result is unknown.')
+			]),
+			resultEl,
+			E('div', { style: 'display:flex;justify-content:flex-end;gap:8px;margin-top:12px' }, [
+				E('button', { type: 'button', class: 'btn cbi-button', click: ui.hideModal }, [_('Cancel')]),
+				confirmBtn
+			])
+		])
+	]);
+}
+
+function createOnuRebootButton(onu, platform, extraClass) {
+	var eligible = isOnuRebootEligible(onu, platform);
+	var permitted = false;
+	var checking = true;
+	var btn = E('button', {
+		type: 'button',
+		class: 'btn cbi-button ' + (extraClass || 'ft-btn-sm'),
+		disabled: '',
+		click: function(ev) {
+			if (ev && ev.stopPropagation) ev.stopPropagation();
+			if (checking || !permitted || !eligible) return;
+			openOnuRebootModal(onu, platform);
+		}
+	}, [_('Reboot')]);
+
+	function syncBtn() {
+		btn.disabled = checking || !permitted || !eligible;
+		btn.title = !eligible
+			? _('Reboot is available only for FiberHome ONUs with a current identity and registration generation.')
+			: (!permitted ? _('Write permission is required to reboot an ONU.') : '');
+	}
+
+	fttr.api.sessionAccess('ubus', 'fttr', 'onu_reboot').then(function(access) {
+		permitted = access === true;
+	}).catch(function() {
+		permitted = false;
+	}).finally(function() {
+		checking = false;
+		syncBtn();
+	});
+
+	syncBtn();
+	return btn;
+}
+
+function reportedPasswordNode(value, missingLabel) {
+	if (value == null)
+		return missingLabel;
+	return E('details', {}, [
+		E('summary', { style: 'cursor:pointer' }, [_('Reveal password')]),
+		E('code', { class: 'ft-mono', style: 'white-space:pre-wrap' }, [String(value)])
+	]);
+}
+
+function showOnuDetails(onu, initialTab, platform) {
 	fttr.ensureCss();
 	var closed = false;
 	var busy = false;
@@ -262,14 +400,14 @@ function showOnuDetails(onu, initialTab) {
 		]),
 		auth ? fttr.card(_('ONU Authentication'), fttr.stateBadge(auth.state), [
 			fttr.kvRows([
-				[_('Mode'), auth.mode],
+				[_('Mode'), fttr.badge(fttr.omciAuthModeLabel(auth.mode), auth.mode === 'disabled' ? '' : 'info', auth.mode)],
 				[_('Source'), auth.source],
 				[_('Backend'), auth.backend ? E('code', { class: 'ft-mono' }, [auth.backend]) : '—'],
-				[_('Reported LOID'), auth.reported_loid != null ? E('code', { class: 'ft-mono' }, [auth.reported_loid]) : _('Not read')],
-				[_('Reported password'), auth.reported_password != null ? E('details', {}, [
-					E('summary', { style: 'cursor:pointer' }, [_('Reveal password')]),
-					E('code', { class: 'ft-mono' }, [auth.reported_password])
-				]) : _('Not read')]
+				[_('Reported LOID'), auth.reported_loid != null ? E('code', { class: 'ft-mono', style: 'white-space:pre-wrap' }, [auth.reported_loid]) : _('Not read')],
+				[_('ONU-reported OMCI password'), reportedPasswordNode(auth.reported_password, _('Not read'))],
+				(auth.mode === 'ploam_password' || auth.mode === 'sn_ploam_password' || auth.reported_ploam_password_hex != null)
+					? [_('ONU-reported GPON PLOAM password (hex)'), reportedPasswordNode(auth.reported_ploam_password_hex, _('Not received'))]
+					: null
 			])
 		]) : null
 	]);
@@ -345,12 +483,14 @@ function showOnuDetails(onu, initialTab) {
 		return b;
 	}));
 
+	var showReboot = Boolean(platform && String(platform.vendor || '').toLowerCase() === 'fiberhome');
 	var modalRoot = E('div', { class: 'ft-modal' }, [
 		tabBar,
 		basicPanel,
 		mibPanel,
 		rawPanel,
 		E('div', { style: 'display:flex;justify-content:flex-end;gap:8px;padding-top:8px;border-top:1px solid var(--ft-border)' }, [
+			showReboot ? createOnuRebootButton(onu, platform, 'cbi-button-negative') : null,
 			E('button', {
 				type: 'button',
 				class: 'btn cbi-button',
@@ -433,5 +573,7 @@ function showOnuDetails(onu, initialTab) {
 }
 
 return baseclass.extend({
-	showOnuDetails: showOnuDetails
+	showOnuDetails: showOnuDetails,
+	isOnuRebootEligible: isOnuRebootEligible,
+	createOnuRebootButton: createOnuRebootButton
 });
