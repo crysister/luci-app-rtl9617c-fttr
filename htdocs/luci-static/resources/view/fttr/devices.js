@@ -120,20 +120,65 @@ function renderBridgeCard(title, obj, kind) {
 	]);
 }
 
+function renderBearersCard(bearers) {
+	if (!bearers) return null;
+	var rows = bearers.bearers || [];
+	return E('details', { open: true, style: 'margin-top:8px' }, [
+		E('summary', { class: 'ft-note', style: 'cursor:pointer;font-weight:600' }, [
+			_('OpenWrt OMCI bearers (%d)').format(rows.length)
+		]),
+		E('div', { class: 'ft-pill-cloud', style: 'margin:6px 0' }, [
+			fttr.stateBadge(bearers.status || 'unknown'),
+			fttr.badge(_('Verified: %s').format(bearers.verified ? _('Yes') : _('No')), bearers.verified ? 'good' : 'warn'),
+			bearers.pending_cleanup ? fttr.badge(_('Pending cleanup'), 'warn') : null
+		]),
+		rows.length ? E('div', { class: 'ft-table-wrap' }, [
+			E('table', { class: 'ft-table' }, [
+				E('thead', {}, [E('tr', {}, [
+					E('th', {}, [_('Service')]),
+					E('th', {}, [_('VLAN')]),
+					E('th', {}, [_('Scope')]),
+					E('th', {}, [_('Bridge')]),
+					E('th', {}, [_('VPORT')]),
+					E('th', {}, [_('GEM')]),
+					E('th', {}, [_('Verified')])
+				])]),
+				E('tbody', {}, rows.map(function(b) {
+					return E('tr', {}, [
+						E('td', { class: 'ft-mono' }, [fttr.text(b.service_id)]),
+						E('td', { class: 'ft-mono' }, [fttr.text(b.vid)]),
+						E('td', {}, [fttr.text(b.scope)]),
+						E('td', { class: 'ft-mono' }, [fttr.text(b.bridge)]),
+						E('td', { class: 'ft-mono' }, [fttr.text(b.vport)]),
+						E('td', { class: 'ft-mono' }, [fttr.text(b.gem_id)]),
+						E('td', {}, [b.verified ? fttr.badge(_('Yes'), 'good') : fttr.badge(_('No'), 'warn')])
+					]);
+				}))
+			])
+		]) : E('p', { class: 'ft-note' }, [_('No OpenWrt OMCI bearers recorded yet.')])
+	]);
+}
+
 return view.extend({
 	load: function() {
-		return Promise.all([
-			fttr.getServiceState(),
-			fttr.api.getPlatformInfo().catch(function() { return null; }),
-			fttr.api.getCapabilities().catch(function() { return null; }),
-			fttr.api.getSync().catch(function() { return null; }),
-			fttr.api.getStatus().catch(function() { return null; }),
-			fttr.api.configCheck().catch(function(e) { return { error: String(e) }; })
-		]);
+		return fttr.checkMissingDeviceTree().then(function(missingNode) {
+			if (missingNode)
+				return { missingNode: true };
+			return Promise.all([
+				fttr.getServiceState(),
+				fttr.api.getPlatformInfo().catch(function() { return null; }),
+				fttr.api.getCapabilities().catch(function() { return null; }),
+				fttr.api.getSync().catch(function() { return null; }),
+				fttr.api.getStatus().catch(function() { return null; }),
+				fttr.api.configCheck().catch(function(e) { return { error: String(e) }; })
+			]);
+		});
 	},
 
 	render: function(initial) {
 		fttr.ensureCss();
+		if (initial && initial.missingNode)
+			return fttr.renderMissingNodePanel(_('Devices & Sync Hub'));
 		var svcState = initial[0] || { known: false, enabled: true, running: true };
 		var platform = initial[1];
 		var caps = initial[2];
@@ -397,6 +442,11 @@ return view.extend({
 								E('ol', { class: 'ft-note', style: 'padding-left:20px' }, boot.manual_steps.map(function(st) { return E('li', {}, [st]); }))
 							]) : null,
 							prov.reconcile_reason ? E('div', { class: 'ft-alert is-info' }, [prov.reconcile_reason]) : null,
+							(prov.operation_error || prov.error) ? E('div', { class: 'ft-alert is-danger' }, [String(prov.operation_error || prov.error)]) : null,
+							(prov.pending_cleanup || prov.effect_uncertain) ? E('div', { class: 'ft-pill-cloud', style: 'margin-bottom:8px' }, [
+								prov.pending_cleanup ? fttr.badge(_('Pending cleanup'), 'warn') : null,
+								prov.effect_uncertain ? fttr.badge(_('Effect uncertain'), 'warn') : null
+							]) : null,
 							prov.operation_id ? E('p', { class: 'ft-note ft-mono' }, [
 								_('Operation: %s (%s) · Started: %s · Attempts: %d').format(
 									fttr.text(prov.operation_id), fttr.text(prov.mode), fttr.formatDate(prov.started_at), prov.attempts || 0
@@ -410,6 +460,14 @@ return view.extend({
 							]) : null,
 							prov.reason ? E('p', { class: 'ft-note' }, [prov.reason]) : null,
 							renderItemsTable(prov.items),
+							renderBearersCard(prov.bearers),
+							(prov.preflight || prov.checklist) ? E('details', { style: 'margin-top:8px' }, [
+								E('summary', { class: 'ft-note', style: 'cursor:pointer;font-weight:600' }, [_('OpenWrt OMCI preflight & checklist')]),
+								E('pre', { class: 'ft-pre' }, [JSON.stringify({
+									preflight: prov.preflight || null,
+									checklist: prov.checklist || null
+								}, null, 2)])
+							]) : null,
 							dev.mqtt_bridge && dev.mqtt_bridge.state !== 'disabled' ? E('details', { style: 'margin-top:8px' }, [
 								E('summary', { class: 'ft-note', style: 'cursor:pointer;font-weight:600' }, [_('Bridge-mode MQTT access (%s)').format(fttr.stateMeta(dev.mqtt_bridge.state).label)]),
 								fttr.kvRows([
@@ -435,7 +493,7 @@ return view.extend({
 								liveOnu ? E('button', {
 									type: 'button',
 									class: 'btn cbi-button cbi-button-action ft-btn-sm',
-									click: function() { mib.showOnuDetails(liveOnu, 'basic'); }
+									click: function() { mib.showOnuDetails(liveOnu, 'basic', platform); }
 								}, [_('Inspect ONU / MIB')]) : null
 							])
 						]
@@ -451,10 +509,10 @@ return view.extend({
 
 			onusMount.replaceChildren(
 				fttr.card(_('Registered Optical Sub-Gateways'), fttr.badge(_('%d online').format(o5Onus.length), o5Onus.length ? 'good' : ''), [
-					widgets.renderOnuTable(onlineOnus)
+					widgets.renderOnuTable(onlineOnus, { platform: platform })
 				]),
 				fttr.card(_('Logical FTTR Port Matrix (fttr1–fttr%d)').format((status.switch_ports || []).length || slotsTotal), fttr.badge(_('%d UP').format(o5Onus.length), 'info'), [
-					widgets.renderPortMatrix(status.switch_ports, status.downstream, onlineOnus, tip)
+					widgets.renderPortMatrix(status.switch_ports, status.downstream, onlineOnus, tip, platform)
 				])
 			);
 		}

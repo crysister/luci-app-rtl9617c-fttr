@@ -183,6 +183,8 @@ function renderOnuTable(onus, opts) {
 	opts = opts || {};
 	var filterSn = opts.filterSn || null;
 	var onFilter = opts.onFilter || null;
+	var platform = opts.platform || null;
+	var showReboot = Boolean(platform && String(platform.vendor || '').toLowerCase() === 'fiberhome');
 	var list = onus || [];
 	if (!list.length) {
 		return E('p', { class: 'ft-note' }, [_('No optical sub-gateways registered yet. Connect an FTTR sub-gateway to the downstream optical splitter.')]);
@@ -247,14 +249,17 @@ function renderOnuTable(onus, opts) {
 						fttr.hasOffloadData(dp.offload) ? E('div', { class: 'ft-note', style: 'margin:3px 0 0' }, [fttr.formatOffload(dp.offload)]) : null
 					]),
 					E('td', {}, [
-						E('button', {
-							type: 'button',
-							class: 'btn cbi-button cbi-button-action ft-btn-sm',
-							click: function(ev) {
-								ev.stopPropagation();
-								mib.showOnuDetails(o, 'basic');
-							}
-						}, [_('Details / MIB')])
+						E('div', { style: 'display:inline-flex;gap:6px;flex-wrap:wrap' }, [
+							showReboot ? mib.createOnuRebootButton(o, platform, 'ft-btn-sm') : null,
+							E('button', {
+								type: 'button',
+								class: 'btn cbi-button cbi-button-action ft-btn-sm',
+								click: function(ev) {
+									ev.stopPropagation();
+									mib.showOnuDetails(o, 'basic', platform);
+								}
+							}, [_('Details / MIB')])
+						])
 					])
 				]);
 			}))
@@ -262,7 +267,7 @@ function renderOnuTable(onus, opts) {
 	]);
 }
 
-function renderPortMatrix(switchPorts, downstream, onus, tip) {
+function renderPortMatrix(switchPorts, downstream, onus, tip, platform) {
 	var byIf = {};
 	(onus || []).forEach(function(o) {
 		if (o.data_path && o.data_path.interface)
@@ -284,7 +289,7 @@ function renderPortMatrix(switchPorts, downstream, onus, tip) {
 		var tile = E('div', {
 			class: 'ft-port-tile' + (up ? ' is-up' : ''),
 			click: function() {
-				if (onu) mib.showOnuDetails(onu, 'basic');
+				if (onu) mib.showOnuDetails(onu, 'basic', platform);
 			}
 		}, [
 			E('div', { class: 'ft-port-head' }, [
@@ -469,6 +474,8 @@ function createNpuPanel() {
 		return fttr.badge(val ? yes : no, val ? 'good' : 'warn');
 	}
 
+	var PPE_COUNTERS_DISABLED_ERROR = 'PPE counters: disabled in kernel';
+
 	function renderNpu(npu) {
 		latest = npu;
 		syncControls();
@@ -488,18 +495,41 @@ function createNpuPanel() {
 			wanDnChk.checked = Boolean(npu.wan_downstream);
 			onuBrChk.checked = Boolean(npu.onu_bridge);
 		}
+		var allErrors = npu.errors || [];
+		var cpuDirectCountersDisabled = npu.engine_path === 'cpu_direct' &&
+			!npu.counters_valid &&
+			(allErrors.length === 0 || allErrors.indexOf(PPE_COUNTERS_DISABLED_ERROR) >= 0);
+		var warnings = cpuDirectCountersDisabled
+			? allErrors.filter(function(err) { return err !== PPE_COUNTERS_DISABLED_ERROR; })
+			: allErrors;
+		var resolvedEnginePath = (npu.engine_valid && npu.engine_attached)
+			? (npu.engine_path || 'npu_attached')
+			: null;
 		var flows = npu.bound_flows || [];
 		statusMount.replaceChildren(
-			(npu.errors && npu.errors.length) ? E('div', { class: 'ft-alert is-warn' }, [npu.errors.join('; ')]) : null,
+			warnings.length ? E('div', { class: 'ft-alert is-warn' }, [warnings.join('; ')]) : null,
+			cpuDirectCountersDisabled ? E('div', { class: 'ft-alert is-info' }, [
+				_('CPU direct (PPE) mode is active: hardware flow binding and packet forwarding operate directly through the PPE, while per-flow packet and byte counters are disabled in this kernel mode.')
+			]) : null,
 			E('div', { class: 'ft-grid-2' }, [
-				fttr.card(_('Engine & Admission Status'), flagBadge(npu.engine_attached, npu.engine_valid, _('Attached'), _('Detached')), [
-					fttr.kvRows([
-						[_('Saved configuration'), flagBadge(npu.bridge_offload_enabled, npu.config_valid, _('Enabled'), _('Disabled'))],
-						[_('Managed bridge'), E('code', { class: 'ft-mono' }, [npu.config_valid ? fttr.text(npu.bridge) : '—'])],
-						[_('Eligible / Admitted ports'), (npu.active_ports || []).join(', ') || _('None')],
-						[_('Firewall hooks'), flagBadge(npu.fw4_hooks_ready, npu.hooks_valid, _('Ready'), _('Not ready'))]
-					])
-				]),
+				fttr.card(
+					_('Engine & Admission Status'),
+					flagBadge(
+						npu.engine_attached,
+						npu.engine_valid,
+						npu.engine_path === 'cpu_direct' ? _('Initialized') : _('Attached'),
+						_('Detached')
+					),
+					[
+						fttr.kvRows([
+							[_('Saved configuration'), flagBadge(npu.bridge_offload_enabled, npu.config_valid, _('Enabled'), _('Disabled'))],
+							[_('Engine path'), resolvedEnginePath ? fttr.badge(fttr.npuEnginePathLabel(resolvedEnginePath), 'info') : '—'],
+							[_('Managed bridge'), E('code', { class: 'ft-mono' }, [npu.config_valid ? fttr.text(npu.bridge) : '—'])],
+							[_('Eligible / Admitted ports'), (npu.active_ports || []).join(', ') || _('None')],
+							[_('Firewall hooks'), flagBadge(npu.fw4_hooks_ready, npu.hooks_valid, _('Ready'), _('Not ready'))]
+						])
+					]
+				),
 				fttr.card(_('PPE Flow Snapshot'), fttr.badge(npu.flows_valid ? _('%d bound').format(npu.bound_entries || 0) : _('Unavailable'), npu.flows_valid ? 'info' : 'warn'), [
 					fttr.kvRows([
 						[_('Bound hardware flows'), npu.flows_valid ? String(npu.bound_entries || 0) : '—'],

@@ -71,10 +71,12 @@ var api = {
 	getSync: decl('fttr', 'get_sync', null, true),
 	sync: decl('fttr', 'sync', ['action', 'target', 'management', 'item'], true),
 	configCheck: decl('fttr', 'config_check', null, true),
+	configCheckCandidate: decl('fttr', 'config_check_candidate', ['candidate'], true),
 	configReload: decl('fttr', 'config_reload', null, true),
 	restartService: decl('fttr', 'restart_service', null, true),
 	npuStatus: decl('fttr', 'npu_status', null, true),
 	npuSet: decl('fttr', 'npu_set', ['enabled', 'bridge', 'wan_upstream', 'wan_downstream', 'onu_bridge'], true),
+	onuReboot: decl('fttr', 'onu_reboot', ['onu_id', 'serial', 'generation'], true),
 	mibStart: decl('fttr', 'mib_start', ['onu_id', 'optical_sn', 'tables'], true),
 	mibResult: decl('fttr', 'mib_result', ['job', 'chunk'], true),
 	jobResult: decl('fttr', 'job_result', ['job', 'chunk'], true),
@@ -89,6 +91,13 @@ var api = {
 	saveCalibration: decl('fttr', 'save_calibration', ['data'], true),
 	applyCalibration: decl('fttr', 'apply_calibration', null, true),
 	getNetworkDevices: decl('luci-rpc', 'getNetworkDevices', null, false),
+	fttrDeviceStatus: decl('luci.fttr_device', 'status', null, true),
+	sessionAccess: rpc.declare({
+		object: 'session',
+		method: 'access',
+		params: ['scope', 'object', 'function'],
+		expect: { access: false }
+	}),
 	getRtl9617cPonStatus: decl('luci.rtl9617c-pon', 'status', null, false),
 	getRtl9617cPeStatus: decl('luci.rtl9617c-pe', 'status', null, false),
 	serviceStatus: decl('luci.fttr-service', 'status', null, false),
@@ -286,6 +295,31 @@ function renderStoppedPanel(svcState, onEnabled) {
 	]);
 }
 
+function checkMissingDeviceTree() {
+	return api.fttrDeviceStatus().then(function(reply) {
+		return Boolean(reply && typeof reply === 'object' && reply.state === 'missing_node');
+	}).catch(function() {
+		return false;
+	});
+}
+
+function renderMissingNodePanel(title) {
+	ensureCss();
+	return E('div', { class: 'fttr-app' }, [
+		E('div', { class: 'ft-header' }, [
+			E('div', {}, [
+				E('p', { class: 'ft-eyebrow' }, [_('FTTR Controller')]),
+				E('h2', {}, [title || _('FTTR')])
+			])
+		]),
+		card(_('FTTR Hardware Unavailable'), badge(_('Missing Device Tree Node'), 'warn'), [
+			E('div', { class: 'ft-alert is-warn', role: 'status', style: 'margin:0' }, [
+				_('The device tree does not contain the corresponding node.')
+			])
+		])
+	]);
+}
+
 function ensureCss() {
 	var id = 'fttr-visual-cockpit-css';
 	if (document.getElementById(id))
@@ -293,7 +327,7 @@ function ensureCss() {
 	document.head.appendChild(E('link', {
 		id: id,
 		rel: 'stylesheet',
-		href: L.resource('fttr/common.css') + '?v=20261208a'
+		href: L.resource('fttr/common.css') + '?v=20261213a'
 	}));
 }
 
@@ -503,20 +537,42 @@ function opticalZone(dbm) {
 	return { tone: 'danger', label: _('Weak (< -27 dBm)') };
 }
 
+function npuEnginePathLabel(path) {
+	return path === 'cpu_direct' ? _('CPU direct (PPE)') : _('NPU attached');
+}
+
 function hasOffloadData(offload) {
 	if (!offload) return false;
-	return Boolean(offload.enabled || offload.engine_attached || offload.routed_enabled || offload.bridge_enabled || offload.forwarding_verified);
+	return Boolean(offload.enabled || offload.engine_attached || offload.engine_path || offload.routed_enabled || offload.bridge_enabled || offload.forwarding_verified);
 }
 
 function formatOffload(offload) {
 	if (!offload) return '—';
 	var parts = [];
-	if (offload.engine_attached) parts.push(_('Engine attached'));
+	if (offload.engine_attached) {
+		parts.push(offload.engine_path === 'cpu_direct' ? _('NPU initialized') : _('Engine attached'));
+	}
+	if (offload.engine_path) {
+		parts.push(npuEnginePathLabel(offload.engine_path));
+	}
 	if (offload.routed_enabled) parts.push(_('Routed'));
 	if (offload.bridge_enabled) parts.push(_('Bridge'));
 	if (offload.forwarding_verified) parts.push(_('HW forwarding verified'));
 	if (!parts.length) return offload.enabled ? _('Enabled') : _('Disabled');
 	return parts.join(' · ');
+}
+
+var OMCI_AUTH_MODE_LABELS = {
+	disabled: _('Disabled'),
+	sn: _('Optical SN allowlist'),
+	loid: _('LOID only'),
+	loid_password: _('LOID and password'),
+	ploam_password: _('GPON PLOAM password'),
+	sn_ploam_password: _('Optical SN and GPON PLOAM password')
+};
+
+function omciAuthModeLabel(mode) {
+	return OMCI_AUTH_MODE_LABELS[mode] || text(mode);
 }
 
 function tyfza1ChipLabel(chipId) {
@@ -646,7 +702,24 @@ function stateMeta(value) {
 		association_verified: { label: _('Association verified'), tone: 'good' },
 		not_verified: { label: _('Not verified'), tone: 'warn' },
 		passed: { label: _('Passed'), tone: 'good' },
-		rejected: { label: _('Rejected'), tone: 'danger' }
+		rejected: { label: _('Rejected'), tone: 'danger' },
+		checking: { label: _('Checking'), tone: 'info' },
+		denied: { label: _('Denied'), tone: 'danger' },
+		blocked: { label: _('Blocked'), tone: 'danger' },
+		wan_reconciling: { label: _('Reconciling WAN'), tone: 'info' },
+		wan_verifying: { label: _('Verifying WAN'), tone: 'info' },
+		wifi_reconciling: { label: _('Reconciling Wi-Fi'), tone: 'info' },
+		disabling: { label: _('Disabling'), tone: 'info' },
+		disabling_read: { label: _('Reading before disable'), tone: 'info' },
+		writing: { label: _('Writing settings'), tone: 'info' },
+		settling: { label: _('Settling'), tone: 'info' },
+		comparing: { label: _('Comparing'), tone: 'info' },
+		planning: { label: _('Planning'), tone: 'info' },
+		applying: { label: _('Applying'), tone: 'info' },
+		configuring_listener: { label: _('Configuring listener'), tone: 'info' },
+		cleaning_previous: { label: _('Cleaning previous'), tone: 'info' },
+		waiting_devices: { label: _('Waiting devices'), tone: 'warn' },
+		partial: { label: _('Partial'), tone: 'warn' }
 	};
 	return map[value] || { label: text(value), tone: '' };
 }
@@ -848,11 +921,16 @@ return baseclass.extend({
 	formatAge: formatAge,
 	isSubGatewayRxHigh: isSubGatewayRxHigh,
 	opticalZone: opticalZone,
+	npuEnginePathLabel: npuEnginePathLabel,
 	hasOffloadData: hasOffloadData,
 	formatOffload: formatOffload,
+	OMCI_AUTH_MODE_LABELS: OMCI_AUTH_MODE_LABELS,
+	omciAuthModeLabel: omciAuthModeLabel,
 	tyfza1ChipLabel: tyfza1ChipLabel,
 	oltHardwareMeta: oltHardwareMeta,
 	isTxPowerAbnormal: isTxPowerAbnormal,
+	checkMissingDeviceTree: checkMissingDeviceTree,
+	renderMissingNodePanel: renderMissingNodePanel,
 	getServiceState: getServiceState,
 	setSubsystemEnabled: setSubsystemEnabled,
 	confirmToggleSubsystem: confirmToggleSubsystem,

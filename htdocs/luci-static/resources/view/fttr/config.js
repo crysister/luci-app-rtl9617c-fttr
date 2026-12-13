@@ -110,14 +110,98 @@ function validateServiceList(val) {
 		? true : _('WAN Service List may only contain INTERNET, OTHER, IPTV, and VOIP.');
 }
 
+var VALID_AUTH_MODES = ['disabled', 'sn', 'loid', 'loid_password', 'ploam_password', 'sn_ploam_password'];
+
+function isPloamAuth(mode) {
+	return mode === 'ploam_password' || mode === 'sn_ploam_password';
+}
+
+function isPrintableCredential(val, maxLen) {
+	return typeof val === 'string' && val.length > 0 && val.length <= maxLen && /^[\x20-\x7e]+$/.test(val);
+}
+
+function isPloamHex(val) {
+	return typeof val === 'string' && /^[0-9a-fA-F]{20}$/.test(val);
+}
+
+function validatePloamChoice(asciiVal, hexVal) {
+	var hasAscii = Boolean(String(asciiVal || ''));
+	var hasHex = Boolean(String(hexVal || ''));
+	if (hasAscii && hasHex)
+		return _('Fill only one PLOAM password field (ASCII or hex), not both.');
+	if (!hasAscii && !hasHex)
+		return _('Enter either an ASCII or a 20-digit hex GPON PLOAM password.');
+	return true;
+}
+
+function templateAdapters(data, templateId) {
+	var set = new Set();
+	if (!templateId) return set;
+	var groupIds = new Set(
+		(data.group || []).filter(function(g) { return String(g.template || '') === templateId; })
+			.map(function(g) { return g['.name']; })
+	);
+	(data.device || []).forEach(function(d) {
+		if (groupIds.has(String(d.group || ''))) {
+			var adapter = String(d.provisioning_adapter || 'none');
+			if (adapter !== 'none') set.add(adapter);
+		}
+	});
+	return set;
+}
+
+function encodeUciCandidate() {
+	var sections = uci.sections('fttr') || [];
+	return JSON.stringify(sections.map(function(row) {
+		var opts = {};
+		Object.keys(row).filter(function(k) { return k.charAt(0) !== '.'; }).sort().forEach(function(k) {
+			var v = row[k];
+			if (v == null) return;
+			if (Array.isArray(v)) {
+				var clean = v.map(String);
+				if (clean.length) opts[k] = clean;
+			} else {
+				opts[k] = String(v);
+			}
+		});
+		return {
+			name: row['.name'],
+			kind: row['.type'],
+			options: opts
+		};
+	}));
+}
+
 function snapshotConfig() {
 	return {
+		omci_auth: uci.sections('fttr', 'omci_auth'),
 		template: uci.sections('fttr', 'template'),
 		group: uci.sections('fttr', 'group'),
 		device: uci.sections('fttr', 'device'),
 		wifi: uci.sections('fttr', 'wifi'),
 		network: uci.sections('fttr', 'network')
 	};
+}
+
+function validateAuthRow(add, kind, row, allowInherit) {
+	var mode = String(row.auth_mode || (allowInherit ? 'inherit' : 'disabled'));
+	if (mode === 'inherit' && allowInherit) return;
+	if (VALID_AUTH_MODES.indexOf(mode) < 0) {
+		add(kind, row, 'auth_mode', _('Select a supported authentication mode.'));
+		return;
+	}
+	if ((mode === 'loid' || mode === 'loid_password') && !isPrintableCredential(row.auth_loid, 24))
+		add(kind, row, 'auth_loid', _('Expected LOID must be 1–24 printable ASCII characters.'));
+	if (mode === 'loid_password' && !isPrintableCredential(row.auth_password, 12))
+		add(kind, row, 'auth_password', _('Expected OMCI password must be 1–12 printable ASCII characters.'));
+	if (isPloamAuth(mode)) {
+		var choice = validatePloamChoice(row.auth_ploam_password, row.auth_ploam_password_hex);
+		if (choice !== true) add(kind, row, 'auth_mode', choice);
+		if (row.auth_ploam_password && !isPrintableCredential(row.auth_ploam_password, 10))
+			add(kind, row, 'auth_ploam_password', _('Expected GPON PLOAM password must be 1–10 printable ASCII characters.'));
+		if (row.auth_ploam_password_hex && !isPloamHex(row.auth_ploam_password_hex))
+			add(kind, row, 'auth_ploam_password_hex', _('Enter exactly 20 hexadecimal digits.'));
+	}
 }
 
 function validateConfig(data) {
@@ -131,12 +215,15 @@ function validateConfig(data) {
 		issues.push({ kind: kind, sectionId: row['.name'], row: row, field: field, message: msg });
 	}
 
+	(data.omci_auth || []).forEach(function(r) {
+		validateAuthRow(add, 'omci_auth', r, false);
+	});
 	data.template.forEach(function(r) {
 		if (!String(r.name || '').trim()) add('template', r, 'name', _('Name is required.'));
 	});
 	['wifi', 'network', 'group'].forEach(function(kind) {
 		data[kind].forEach(function(r) {
-			if (r.template && !templates.has(String(r.template)))
+			if (!templates.has(String(r.template || '')))
 				add(kind, r, 'template', _('References a missing template.'));
 		});
 	});
@@ -144,28 +231,85 @@ function validateConfig(data) {
 		var len = utf8Len(r.ssid);
 		if (len < 1 || len > 32) add('wifi', r, 'ssid', _('SSID must be 1–32 bytes.'));
 		if (r.radio !== '2g' && r.radio !== '5g') add('wifi', r, 'radio', _('Select a wireless band (2g / 5g).'));
+		if (r.enabled != null && ['', '0', '1', 'true', 'false'].indexOf(String(r.enabled)) < 0)
+			add('wifi', r, 'enabled', _('Select 0 or 1.'));
+		if (r.broadcast != null && ['', '0', '1', 'true', 'false'].indexOf(String(r.broadcast)) < 0)
+			add('wifi', r, 'broadcast', _('Select 0 or 1.'));
 		if (['wpa2-psk', 'wpa3-sae', 'wpa2-psk/wpa3-sae', 'wpa-psk/wpa2-psk'].indexOf(String(r.security || '')) >= 0) {
 			var kLen = utf8Len(r.key);
 			if (kLen < 8 || kLen > 63) add('wifi', r, 'key', _('Password must be 8–63 bytes.'));
 		}
 	});
+	var adaptersByTemplate = {};
+	function getAdapters(tpl) {
+		if (!adaptersByTemplate[tpl]) adaptersByTemplate[tpl] = templateAdapters(data, tpl);
+		return adaptersByTemplate[tpl];
+	}
+	var boundEndpointsByTemplate = {};
+	var vidsByTemplate = {};
 	data.network.forEach(function(r) {
+		var tpl = String(r.template || '');
+		var adapters = getAdapters(tpl);
+		var usesOpenwrtOmci = adapters.has('openwrt-omci');
+		var usesLegacy = false;
+		adapters.forEach(function(a) { if (a !== 'openwrt-omci') usesLegacy = true; });
 		if (!String(r.name || '').trim()) add('network', r, 'name', _('Name is required.'));
 		var sv = validateServiceList(r.service_list);
 		if (sv !== true) add('network', r, 'service_list', sv);
+		var vlanRaw = String(r.vlan != null ? r.vlan : '');
+		if (!/^\d+$/.test(vlanRaw) || Number(vlanRaw) < 1 || Number(vlanRaw) > 4094) {
+			add('network', r, 'vlan', _('VLAN ID must be between 1 and 4094.'));
+		} else if (usesOpenwrtOmci) {
+			var vid = Number(vlanRaw);
+			if (!vidsByTemplate[tpl]) vidsByTemplate[tpl] = new Set();
+			if (vidsByTemplate[tpl].has(vid))
+				add('network', r, 'vlan', _('VLAN ID must be unique within templates used by OpenWrt OMCI devices.'));
+			else
+				vidsByTemplate[tpl].add(vid);
+		}
+		var prioRaw = String(r.priority != null && r.priority !== '' ? r.priority : '0');
+		if (!/^\d+$/.test(prioRaw) || Number(prioRaw) > 7) {
+			add('network', r, 'priority', _('Value is outside the allowed range.'));
+		} else if (usesOpenwrtOmci && Number(prioRaw) !== 0) {
+			add('network', r, 'priority', _('Priority must be 0 for templates used by OpenWrt OMCI devices.'));
+		}
+		if (!boundEndpointsByTemplate[tpl]) boundEndpointsByTemplate[tpl] = new Set();
+		var bound = boundEndpointsByTemplate[tpl];
 		toList(r.ssid).forEach(function(id) {
 			var w = wifiById[id];
 			if (!w || w.template !== r.template)
 				add('network', r, 'ssid', _('Select SSIDs belonging to this network\'s template.'));
+			else if (bound.has('ssid:' + id))
+				add('network', r, 'ssid', _('Each SSID can only be bound to one network per template.'));
+			else
+				bound.add('ssid:' + id);
+		});
+		var untagged = toList(r.port);
+		var tagged = toList(r.tagged_port);
+		var untaggedSet = new Set(untagged);
+		if (tagged.some(function(p) { return untaggedSet.has(p); }))
+			add('network', r, 'tagged_port', _('A LAN port cannot be both untagged and tagged on the same network.'));
+		if (usesLegacy && tagged.length)
+			add('network', r, 'tagged_port', _('Tagged LAN ports are only supported for OpenWrt OMCI devices.'));
+		untagged.forEach(function(p) {
+			if (bound.has('port:' + p))
+				add('network', r, 'port', _('Each LAN port can only be bound to one network per template.'));
+			else
+				bound.add('port:' + p);
+		});
+		tagged.forEach(function(p) {
+			if (bound.has('port:' + p))
+				add('network', r, 'tagged_port', _('Each LAN port can only be bound to one network per template.'));
+			else
+				bound.add('port:' + p);
 		});
 	});
 	data.device.forEach(function(r) {
 		if (r.group && !groups.has(String(r.group)))
 			add('device', r, 'group', _('References a missing group.'));
-		if (String(r.auth_mode || '') === 'loid_password') {
-			if (!r.auth_loid || r.auth_loid.length > 24) add('device', r, 'auth_loid', _('Expected LOID must be 1–24 printable ASCII characters.'));
-			if (!r.auth_password || r.auth_password.length > 12) add('device', r, 'auth_password', _('Expected password must be 1–12 printable ASCII characters.'));
-		}
+		if (r.openwrt_omci_managed != null && ['', '0', '1'].indexOf(String(r.openwrt_omci_managed)) < 0)
+			add('device', r, 'openwrt_omci_managed', _('Select 0 or 1.'));
+		validateAuthRow(add, 'device', r, true);
 	});
 	return issues;
 }
@@ -202,23 +346,23 @@ function openRecoveryModal(findEditorAsync, backendError) {
 						disabled: !L.hasViewPermission() ? '' : null,
 						click: function() {
 							findEditorAsync(ent.kind).then(function(ed) {
-								if (!ed) return;
 								ui.hideModal();
-								ed.renderMoreOptionsModal(ent.sectionId);
+								if (ed && ed.renderMoreOptionsModal)
+									ed.renderMoreOptionsModal(ent.sectionId);
 							});
 						}
 					}, [_('Edit to Repair')]),
-					E('button', {
+					ent.kind !== 'omci_auth' ? E('button', {
 						type: 'button',
 						class: 'btn cbi-button cbi-button-negative ft-btn-sm',
 						disabled: !L.hasViewPermission() ? '' : null,
 						click: function(ev) {
 							findEditorAsync(ent.kind).then(function(ed) {
-								if (!ed) return;
+								if (!ed || !ed.handleRemove) return;
 								ed.handleRemove(ent.sectionId, ev).then(function() { openRecoveryModal(findEditorAsync, backendError); });
 							});
 						}
-					}, [_('Delete Entry')])
+					}, [_('Delete Entry')]) : null
 				])
 			]));
 		});
@@ -245,9 +389,15 @@ function addAuthFields(sec, tabName, isDevice) {
 	var mode = addOpt(form.ListValue, 'auth_mode', _('Authentication mode'));
 	if (isDevice) mode.value('inherit', _('Inherit global policy'));
 	mode.value('disabled', _('Disabled (skip authentication)'));
+	mode.value('sn', _('Optical SN allowlist'));
+	mode.value('loid', _('LOID only'));
 	mode.value('loid_password', _('LOID and password'));
+	mode.value('ploam_password', _('GPON PLOAM password'));
+	mode.value('sn_ploam_password', _('Optical SN and GPON PLOAM password'));
 	mode.default = isDevice ? 'inherit' : 'disabled';
 	mode.rmempty = false;
+	mode.description = _('SN modes use the optical serial numbers of configured devices as an allowlist.') +
+		(isDevice ? (' ' + _('Inherit uses the entire global policy. A device override uses only the credentials entered here.')) : '');
 	if (isDevice) mode.modalonly = true;
 	if (!isDevice) {
 		mode.write = function(id, val) {
@@ -255,24 +405,59 @@ function addAuthFields(sec, tabName, isDevice) {
 			uci.set('fttr', id, 'schema_version', '1');
 		};
 	}
+	mode.validate = function(id, selected) {
+		if (!isPloamAuth(selected)) return true;
+		var getVal = function(key) {
+			var child = (this.section && this.section.children || []).find(function(opt) { return opt.option === key; });
+			return child ? child.formvalue(id) : uci.get('fttr', id, key);
+		}.bind(this);
+		return validatePloamChoice(getVal('auth_ploam_password'), getVal('auth_ploam_password_hex'));
+	};
 
 	var loid = addOpt(form.Value, 'auth_loid', _('Expected LOID'));
+	loid.depends('auth_mode', 'loid');
 	loid.depends('auth_mode', 'loid_password');
 	loid.rmempty = false;
+	loid.retain = true;
 	if (isDevice) loid.modalonly = true;
 	loid.validate = function(id, v) {
-		return typeof v === 'string' && v.length > 0 && v.length <= 24 && /^[\x20-\x7e]+$/.test(v)
+		return isPrintableCredential(v, 24)
 			? true : _('Use 1–24 printable ASCII characters.');
 	};
 
-	var pass = addOpt(form.Value, 'auth_password', _('Expected password'));
+	var pass = addOpt(form.Value, 'auth_password', _('Expected OMCI password'));
 	pass.depends('auth_mode', 'loid_password');
 	pass.password = true;
 	pass.rmempty = false;
+	pass.retain = true;
 	if (isDevice) pass.modalonly = true;
 	pass.validate = function(id, v) {
-		return typeof v === 'string' && v.length > 0 && v.length <= 12 && /^[\x20-\x7e]+$/.test(v)
+		return isPrintableCredential(v, 12)
 			? true : _('Use 1–12 printable ASCII characters.');
+	};
+
+	var ploamAscii = addOpt(form.Value, 'auth_ploam_password', _('Expected GPON PLOAM password (ASCII)'));
+	var ploamHex = addOpt(form.Value, 'auth_ploam_password_hex', _('Expected GPON PLOAM password (hex)'));
+	[ploamAscii, ploamHex].forEach(function(opt) {
+		opt.depends('auth_mode', 'ploam_password');
+		opt.depends('auth_mode', 'sn_ploam_password');
+		opt.password = true;
+		opt.optional = true;
+		opt.rmempty = true;
+		opt.retain = true;
+		if (isDevice) opt.modalonly = true;
+		opt.onchange = function(ev, id) {
+			var mOpt = (this.section && this.section.children || []).find(function(f) { return f.option === 'auth_mode'; });
+			if (mOpt && mOpt.triggerValidation) mOpt.triggerValidation(id);
+		};
+	});
+	ploamAscii.description = _('Fill only one PLOAM password field. ASCII is padded with zero bytes to 10 bytes.');
+	ploamAscii.validate = function(id, v) {
+		return (!v || isPrintableCredential(v, 10)) ? true : _('Use 1–10 printable ASCII characters.');
+	};
+	ploamHex.description = _('Use 20 hexadecimal digits to specify the exact 10 bytes.');
+	ploamHex.validate = function(id, v) {
+		return (!v || isPloamHex(v)) ? true : _('Enter exactly 20 hexadecimal digits.');
 	};
 }
 
@@ -376,33 +561,39 @@ function buildAboutPanel(platform) {
 
 return view.extend({
 	load: function() {
-		/* Keep first-paint critical path ultra-fast (~10ms): cached metadata + uci.load('fttr') only.
+		/* Keep first-paint critical path ultra-fast (~10ms): DT probe + cached metadata + uci.load('fttr') only.
 		 * configCheck() and getStatus() hydrate non-blocking post-paint. */
-		return Promise.all([
-			fttr.getServiceState(),
-			fttr.api.getCapabilities().catch(function() { return null; }),
-			fttr.api.getPlatformInfo().catch(function() { return null; }),
-			uci.load('fttr')
-		]).then(function(res) {
-			var platform = res[2];
-			addMissingSection('acs', UCI_DEFAULTS.acs);
-			if (platform && platform.platform_id === 'fiberhome-an4475-g2')
-				addMissingSection('fiberhome', UCI_DEFAULTS.fiberhome);
-			addMissingSection('provisioning', UCI_DEFAULTS.provisioning);
-			addMissingSection('management', UCI_DEFAULTS.management);
-			addMissingSection('mqtt_bridge', UCI_DEFAULTS.mqtt_bridge);
-			addMissingSection('acs_bridge', UCI_DEFAULTS.acs_bridge);
-			addMissingSection('omci_auth', UCI_DEFAULTS.omci_auth, 'omci_auth_global');
-			return {
-				svcState: res[0],
-				capabilities: res[1],
-				platform: platform
-			};
+		return fttr.checkMissingDeviceTree().then(function(missingNode) {
+			if (missingNode)
+				return { missingNode: true };
+			return Promise.all([
+				fttr.getServiceState(),
+				fttr.api.getCapabilities().catch(function() { return null; }),
+				fttr.api.getPlatformInfo().catch(function() { return null; }),
+				uci.load('fttr')
+			]).then(function(res) {
+				var platform = res[2];
+				addMissingSection('acs', UCI_DEFAULTS.acs);
+				if (platform && platform.platform_id === 'fiberhome-an4475-g2')
+					addMissingSection('fiberhome', UCI_DEFAULTS.fiberhome);
+				addMissingSection('provisioning', UCI_DEFAULTS.provisioning);
+				addMissingSection('management', UCI_DEFAULTS.management);
+				addMissingSection('mqtt_bridge', UCI_DEFAULTS.mqtt_bridge);
+				addMissingSection('acs_bridge', UCI_DEFAULTS.acs_bridge);
+				addMissingSection('omci_auth', UCI_DEFAULTS.omci_auth, 'omci_auth_global');
+				return {
+					svcState: res[0],
+					capabilities: res[1],
+					platform: platform
+				};
+			});
 		});
 	},
 
 	render: function(ctx) {
 		fttr.ensureCss();
+		if (ctx && ctx.missingNode)
+			return fttr.renderMissingNodePanel(_('FTTR Configuration & System'));
 		var svcState = ctx.svcState || { known: false, enabled: true, running: true };
 		var svcRunning = !svcState.known || svcState.running;
 		var platform = ctx.platform || { platform_id: '', vendor: '', model: '', onus: [] };
@@ -603,9 +794,14 @@ return view.extend({
 					].join(' · ');
 				};
 
-				var omciChoices = adapterChoices(caps, 'omci', [['auto', 'Auto'], ['generic', 'Generic G.988 Bridge'], ['hwtc', 'Huawei HWTC'], ['hl202', 'H3C HL202']]);
-				var bootChoices = adapterChoices(caps, 'bootstrap', [['none', 'None'], ['manual-acs', 'Manual ACS'], ['omci-acs', 'OMCI ACS'], ['hl202-mqtt-acs', 'HL202 MQTT ACS']]);
-				var provChoices = adapterChoices(caps, 'provisioning', [['none', 'None'], ['hwtc-hw', 'hwtc-hw'], ['hl202-mqtt', 'hl202-mqtt']]);
+				var omciChoices = adapterChoices(caps, 'omci', [
+					['auto', _('Auto')], ['generic', _('Generic G.988 Bridge')],
+					['hwtc', 'Huawei HWTC'], ['hl202', 'H3C HL202'],
+					['star', 'STAR'], ['zte', 'ZTE'], ['scty', 'SCTY'],
+					['fiberhome', 'FiberHome'], ['realtek', 'Realtek'], ['umzq', 'UMZQ / UNP720Z']
+				]);
+				var bootChoices = adapterChoices(caps, 'bootstrap', [['none', _('None')], ['manual-acs', 'Manual ACS'], ['omci-acs', 'OMCI ACS'], ['hl202-mqtt-acs', 'HL202 MQTT ACS']]);
+				var provChoices = adapterChoices(caps, 'provisioning', [['none', _('None')], ['hwtc-hw', 'hwtc-hw'], ['hl202-mqtt', 'hl202-mqtt'], ['openwrt-omci', 'OpenWrt OMCI']]);
 				var supportedSets = {
 					omci: new Set(omciChoices.map(function(c) { return c[0]; })),
 					boot: new Set(bootChoices.map(function(c) { return c[0]; })),
@@ -633,6 +829,11 @@ return view.extend({
 				provOpt.modalonly = true; provOpt.default = 'none'; provOpt.rmempty = false;
 				provChoices.forEach(function(c) { provOpt.value(c[0], c[1]); });
 
+				var openwrtManaged = devSec.taboption('general', form.Flag, 'openwrt_omci_managed', _('Allow OpenWrt OMCI writes'));
+				openwrtManaged.modalonly = true; openwrtManaged.default = '0'; openwrtManaged.rmempty = false; openwrtManaged.retain = true;
+				openwrtManaged.depends('provisioning_adapter', 'openwrt-omci');
+				openwrtManaged.description = _('Enable staged configuration writes over the OpenWrt private OMCI channel. When disabled, openwrt-omci only reads and previews planned changes.');
+
 				snOpt.onchange = function(ev, id, val) {
 					var live = connected.find(function(d) { return d.serial_number === String(val || ''); });
 					if (!live) return;
@@ -644,7 +845,8 @@ return view.extend({
 
 				var devGrp = devSec.taboption('general', form.ListValue, 'group', _('Group'));
 				devGrp.modalonly = true; devGrp.optional = true;
-				devGrp.value('', _('None'));
+				devGrp.value('', _('No group'));
+				devGrp.description = _('The group determines the device\'s template. Only OpenWrt OMCI devices may have no group; without a group there is no template target.');
 				uci.sections('fttr', 'group').forEach(function(g) { devGrp.value(g['.name'], g.name || g['.name']); });
 
 				if (supportsPinning) {
@@ -696,6 +898,39 @@ return view.extend({
 				wifiSec.anonymous = true; wifiSec.addremove = true;
 				var wTpl = wifiSec.option(form.ListValue, 'template', _('Template')); wTpl.rmempty = false;
 				uci.sections('fttr', 'template').forEach(function(t) { wTpl.value(t['.name'], t.name || t['.name']); });
+				[
+					['enabled', _('Enabled')],
+					['broadcast', _('Broadcast SSID')]
+				].forEach(function(pair) {
+					var key = pair[0];
+					var fl = wifiSec.option(form.Flag, key, pair[1]);
+					fl.modalonly = true;
+					fl.rmempty = false;
+					fl.default = '1';
+					fl.description = _('An existing empty value is kept unless you change this setting.');
+					var touched = new Set();
+					var origRender = fl.renderWidget;
+					fl.renderWidget = function(id, index, val) {
+						touched.delete(id);
+						var norm = val === 'true' ? '1' : (val === 'false' ? '0' : val);
+						var widget = origRender.call(this, id, index, norm);
+						var bind = function(node) {
+							if (node && node.addEventListener)
+								node.addEventListener('change', function() { touched.add(id); });
+							return node;
+						};
+						return (widget && typeof widget.then === 'function') ? widget.then(bind) : bind(widget);
+					};
+					var origParse = fl.parse;
+					fl.parse = function(id) {
+						if (this.isActive(id) && this.isValid(id) && !touched.has(id)) {
+							var stored = uci.get('fttr', id, key);
+							if (stored == null || stored === '' || stored === 'true' || stored === 'false')
+								return Promise.resolve();
+						}
+						return origParse.call(this, id);
+					};
+				});
 				var wSsid = wifiSec.option(form.Value, 'ssid', _('SSID')); wSsid.rmempty = false;
 				wSsid.validate = function(id, v) { var l = utf8Len(v); return l >= 1 && l <= 32 ? true : _('SSID must be 1–32 bytes.'); };
 				o = wifiSec.option(form.ListValue, 'radio', _('Band')); o.value('2g', '2.4 GHz'); o.value('5g', '5 GHz'); o.default = '2g';
@@ -703,7 +938,7 @@ return view.extend({
 				o.value('', _('Keep current key')); o.value('wpa2-psk', 'WPA2-PSK'); o.value('wpa3-sae', 'WPA3-SAE');
 				o.value('wpa2-psk/wpa3-sae', 'WPA2-PSK / WPA3-SAE'); o.value('wpa-psk/wpa2-psk', 'WPA-PSK / WPA2-PSK'); o.value('none', _('None (Open)'));
 				var wKey = wifiSec.option(form.Value, 'key', _('Password'));
-				wKey.password = true; wKey.modalonly = true;
+				wKey.password = true; wKey.modalonly = true; wKey.retain = true;
 				['wpa2-psk', 'wpa3-sae', 'wpa2-psk/wpa3-sae', 'wpa-psk/wpa2-psk'].forEach(function(sv) { wKey.depends('security', sv); });
 				wKey.validate = function(id, v) { var l = utf8Len(v); return l >= 8 && l <= 63 ? true : _('Password must be 8–63 bytes.'); };
 				sectionEditors.wifi = wifiSec;
@@ -713,15 +948,19 @@ return view.extend({
 				var nTpl = netSec.option(form.ListValue, 'template', _('Template')); nTpl.rmempty = false;
 				uci.sections('fttr', 'template').forEach(function(t) { nTpl.value(t['.name'], t.name || t['.name']); });
 				o = netSec.option(form.Value, 'name', _('Name')); o.rmempty = false;
-				o = netSec.option(form.Value, 'vlan', _('VLAN')); o.datatype = 'range(0,4094)'; o.default = '0'; o.rmempty = false;
-				o = netSec.option(form.Value, 'priority', _('Priority')); o.datatype = 'range(0,7)'; o.default = '0'; o.modalonly = true;
+				o = netSec.option(form.Value, 'vlan', _('Uplink VLAN')); o.datatype = 'range(1,4094)'; o.placeholder = '1–4094'; o.rmempty = false;
+				o = netSec.option(form.Value, 'priority', _('802.1p priority (PCP)')); o.datatype = 'range(0,7)'; o.default = '0'; o.modalonly = true;
+				o.description = _('802.1p priority (0–7). Must be 0 for templates used by OpenWrt OMCI devices.');
 				var nSvc = netSec.option(form.MultiValue, 'service_list', _('WAN Service List'));
 				SERVICE_LABELS.forEach(function(sv) { nSvc.value(sv, sv); });
 				nSvc.rmempty = false; nSvc.validate = function(id, v) { return validateServiceList(v); };
 				var nSsid = netSec.option(form.MultiValue, 'ssid', _('SSIDs')); nSsid.modalonly = true; nSsid.rmempty = true;
 				uci.sections('fttr', 'wifi').forEach(function(w) { nSsid.value(w['.name'], (w.ssid || w['.name']) + ' (' + (w.radio || '') + ')'); });
-				var nPorts = netSec.option(form.MultiValue, 'port', _('LAN Ports')); nPorts.modalonly = true;
+				var nPorts = netSec.option(form.MultiValue, 'port', _('Untagged LAN ports')); nPorts.modalonly = true;
 				['lan1', 'lan2', 'lan3', 'lan4'].forEach(function(p) { nPorts.value(p, p.toUpperCase()); });
+				var nTagged = netSec.option(form.MultiValue, 'tagged_port', _('Tagged LAN ports')); nTagged.modalonly = true; nTagged.rmempty = true;
+				nTagged.description = _('Optional trunk LAN ports carrying this network\'s VLAN tag (openwrt-omci).');
+				['lan1', 'lan2', 'lan3', 'lan4'].forEach(function(p) { nTagged.value(p, p.toUpperCase()); });
 				sectionEditors.network = netSec;
 			}
 
@@ -764,6 +1003,7 @@ return view.extend({
 		}
 
 		var kindToTab = {
+			omci_auth: 'auth',
 			template: 'templates',
 			group: 'devices',
 			device: 'devices',
@@ -787,8 +1027,22 @@ return view.extend({
 				var issues = validateConfig(snap);
 				if (issues.length)
 					throw new Error(issues.map(function(i) { return '[' + i.kind + '.' + i.sectionId + '.' + i.field + '] ' + i.message; }).join('\n'));
+				if (platform.platform_id === 'fiberhome-an4475-g2') {
+					var maxCnt = Number(uci.get('fttr', 'fiberhome', 'onu_count') || UCI_DEFAULTS.fiberhome.onu_count);
+					if (snap.device.some(function(d) { return d.onu_id != null && d.onu_id !== '' && Number(d.onu_id) >= maxCnt; }))
+						throw new Error(_('A fixed ONU interface is outside the configured count.'));
+				}
 				uci.unset('fttr', 'acs', 'listen');
 				uci.unset('fttr', 'management', 'acs_url');
+				if (!svcRunning)
+					return null;
+				return fttr.api.configCheckCandidate(encodeUciCandidate()).then(function(res) {
+					if (res && res.error)
+						throw new Error(String(res.error));
+					if (res && typeof res === 'object')
+						showCheck(res);
+				});
+			}).then(function() {
 				return uci.save();
 			}).then(function() {
 				return uci.load('fttr');
@@ -967,6 +1221,9 @@ return view.extend({
 						liveStatus = st;
 						connected = st.sub_gateways || [];
 						if (st.onu_pinning !== undefined) supportsPinning = Boolean(st.onu_pinning);
+						if (!backendErr && st.onu_pinning && (st.onu_pinning.startup_error || st.onu_pinning.config_error)) {
+							showCheck({ error: st.onu_pinning.startup_error || st.onu_pinning.config_error });
+						}
 						dsRunningEl.textContent = formatDownstreamRunning(st.downstream);
 						if (snOptRef) {
 							var existing = new Set(snOptRef.keylist || []);

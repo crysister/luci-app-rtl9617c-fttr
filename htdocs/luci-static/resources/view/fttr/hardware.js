@@ -71,16 +71,22 @@ function renderFecPmTable(onus) {
 
 return view.extend({
 	load: function() {
-		return Promise.all([
-			fttr.getServiceState(),
-			fttr.api.getPlatformInfo().catch(function() { return null; }),
-			fttr.api.getStatus().catch(function() { return null; }),
-			fttr.api.getCalibration().catch(function() { return null; })
-		]);
+		return fttr.checkMissingDeviceTree().then(function(missingNode) {
+			if (missingNode)
+				return { missingNode: true };
+			return Promise.all([
+				fttr.getServiceState(),
+				fttr.api.getPlatformInfo().catch(function() { return null; }),
+				fttr.api.getStatus().catch(function() { return null; }),
+				fttr.api.getCalibration().catch(function() { return null; })
+			]);
+		});
 	},
 
 	render: function(initial) {
 		fttr.ensureCss();
+		if (initial && initial.missingNode)
+			return fttr.renderMissingNodePanel(_('Optical & Hardware'));
 		var svcState = initial[0] || { known: false, enabled: true, running: true };
 		var platform = initial[1];
 		var isTyfza1 = platform && platform.platform_id === 'tianyi-tyfza1';
@@ -236,9 +242,14 @@ return view.extend({
 					])
 				]));
 			} else if (supportsNpu && npuStatus) {
-				kpiCards.push(fttr.card(_('NPU Engine'), fttr.badge(npuStatus.engine_attached ? _('Attached') : _('Detached'), npuStatus.engine_attached ? 'good' : 'warn'), [
+				var npuLabel = npuStatus.engine_attached
+					? (npuStatus.engine_path === 'cpu_direct' ? _('Initialized') : _('Attached'))
+					: _('Detached');
+				var npuSub = _('Bridge: %s').format(fttr.text(npuStatus.bridge)) +
+					(npuStatus.engine_path ? (' · ' + fttr.npuEnginePathLabel(npuStatus.engine_path)) : '');
+				kpiCards.push(fttr.card(_('NPU Engine'), fttr.badge(npuLabel, npuStatus.engine_attached ? 'good' : 'warn'), [
 					E('div', { class: 'ft-kpi' }, [_('%d bound flows').format(npuStatus.bound_entries || 0)]),
-					E('p', { class: 'ft-note' }, [_('Bridge: %s').format(fttr.text(npuStatus.bridge))])
+					E('p', { class: 'ft-note' }, [npuSub])
 				]));
 			}
 

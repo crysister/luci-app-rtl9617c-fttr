@@ -23,6 +23,9 @@
 				"luci-rpc": [
 					"getNetworkDevices"
 				],
+				"luci.fttr_device": [
+					"status"
+				],
 				"luci.rtl9617c-pe": [
 					"status"
 				],
@@ -41,10 +44,12 @@
 			"ubus": {
 				"fttr": [
 					"optical_set",
+					"config_check_candidate",
 					"config_reload",
 					"restart_service",
 					"sync",
 					"npu_set",
+					"onu_reboot",
 					"mib_start",
 					"job_release",
 					"hl202_report",
