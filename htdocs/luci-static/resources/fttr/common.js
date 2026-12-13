@@ -897,10 +897,20 @@ function setupLivePage(title, subtitle, liveMount, onData, formNode, opts) {
 	return root;
 }
 
+function setChildren(el, nodes) {
+	if (!el) return;
+	var list = [];
+	(nodes || []).forEach(function(n) {
+		if (n != null && n !== false) list.push(n);
+	});
+	el.replaceChildren.apply(el, list);
+}
+
 return baseclass.extend({
 	VIZ_COLORS: VIZ_COLORS,
 	api: api,
 	ensureCss: ensureCss,
+	setChildren: setChildren,
 	renderHash: renderHash,
 	initialTabFromHash: initialTabFromHash,
 	setTabHash: setTabHash,

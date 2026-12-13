@@ -273,7 +273,7 @@ return view.extend({
 				[_('Bridge state'), (status.downstream && status.downstream.bridge_available) ? fttr.badge(_('Available'), 'good') : fttr.badge(_('Waiting'), 'warn')]
 			];
 
-			opticalMount.replaceChildren(
+			fttr.setChildren(opticalMount, [
 				txNoEmit ? E('div', { class: 'ft-alert is-danger' }, [
 					_('Optical TX gate is enabled, but BOSA (%s) reports no laser emission (TX: %s, Bias: %s mA). Check hardware TX_DIS / laser shutdown status.').format(
 						tr.model || 'BOSA',
@@ -302,7 +302,7 @@ return view.extend({
 				fttr.card(_('Downstream OMCI FEC Performance Monitoring (15-min interval)'), fttr.badge('G.988 ME 312', 'info'), [
 					renderFecPmTable(onus)
 				])
-			);
+			]);
 
 			if (!npuCtrl) {
 				offloadMount.replaceChildren(widgets.renderRtl9617cOffload(ponStatus, peStatus));

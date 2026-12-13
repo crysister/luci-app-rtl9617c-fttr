@@ -241,7 +241,7 @@ function createCalibrationPanel(platform, initialInfo, initialStatus) {
 			var app = info.application || {};
 			var chipLabel = isTyfza1 ? fttr.tyfza1ChipLabel(tbl.chip_id) : (tbl.chip_id != null ? ('0x' + Number(tbl.chip_id).toString(16)) : '—');
 			var profileBadge = isTyfza1 && tr.model ? (tr.model + ' Factory') : (info.profile || 'factory');
-			mount.replaceChildren(
+			fttr.setChildren(mount, [
 				E('div', { class: 'ft-grid' }, [
 					fttr.card(_('BOSA Chip Discriminator'), fttr.badge(tbl.valid ? _('Checksum Valid') : _('Invalid'), tbl.valid ? 'good' : 'danger'), [
 						E('div', { class: 'ft-kpi' }, [chipLabel]),
@@ -308,7 +308,7 @@ function createCalibrationPanel(platform, initialInfo, initialStatus) {
 						])
 					]
 				)
-			);
+			]);
 			return;
 		}
 
@@ -444,7 +444,7 @@ function createCalibrationPanel(platform, initialInfo, initialStatus) {
 			]);
 		}
 
-		mount.replaceChildren(subTabs, msgText ? E('div', { class: 'ft-alert is-' + msgTone }, [msgText]) : null, bodyNode);
+		fttr.setChildren(mount, [subTabs, msgText ? E('div', { class: 'ft-alert is-' + msgTone }, [msgText]) : null, bodyNode]);
 	}
 
 	draw();
