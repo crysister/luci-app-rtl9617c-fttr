@@ -328,10 +328,11 @@ function renderRtl9617cOffload(ponStatus, peStatus) {
 	var features = (peStatus && peStatus.features) || [];
 
 	if (!fe && !peStatus) {
-		return fttr.card(_('RTL9617C Hardware Offload & Coprocessors'), fttr.badge(_('Unavailable'), 'warn'), [
-			E('p', { class: 'ft-note' }, [_('RTL9617C PON/PE RPC backends (luci.rtl9617c-pon / luci.rtl9617c-pe) are not installed or unavailable.')])
+		return fttr.card(_('Hardware Offload & Coprocessors'), fttr.badge(_('Unavailable'), 'warn'), [
+			E('p', { class: 'ft-note' }, [_('PON/PE RPC backends (luci.rtl9617c-pon / luci.rtl9617c-pe) are not installed or unavailable.')])
 		]);
 	}
+	var socName = (ponStatus && ponStatus.soc && ponStatus.soc.machine) || (peStatus && peStatus.soc) || 'RTL9617C';
 
 	var cards = [];
 	if (fe) {
@@ -368,7 +369,7 @@ function renderRtl9617cOffload(ponStatus, peStatus) {
 			brFlows > 0 ? E('div', { class: 'ft-stack-seg', style: 'width:' + (brFlows / totPath * 100).toFixed(1) + '%;background:#11cdef', title: _('Bridge: %d').format(brFlows) }) : null
 		]);
 
-		cards.push(fttr.card(_('RTL9617C L3FE / L2FE ASIC Flow Engine'), fttr.badge(feEnabled ? _('Prepared & Attached') : _('Inactive'), feEnabled ? 'good' : 'warn'), [
+		cards.push(fttr.card(_('%s L3FE / L2FE ASIC Flow Engine').format(socName), fttr.badge(feEnabled ? _('Prepared & Attached') : _('Inactive'), feEnabled ? 'good' : 'warn'), [
 			E('div', { class: 'ft-kpi' }, [_('%d active flows').format(flows)]),
 			E('p', { class: 'ft-note' }, [
 				_('Bindings: %s · Installs: %s · Deletes: %s · Rejected: %s · Capacity: %s').format(

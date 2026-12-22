@@ -870,7 +870,7 @@ function setupLivePage(title, subtitle, liveMount, onData, formNode, opts) {
 	root = E('div', { class: 'fttr-app' + (opts.rootClass ? ' ' + opts.rootClass : '') }, [
 		E('div', { class: 'ft-header' }, [
 			E('div', {}, [
-				E('p', { class: 'ft-eyebrow' }, [opts.eyebrow || _('RTL9617C / FTTR · Visual Optical Cockpit')]),
+				E('p', { class: 'ft-eyebrow' }, [opts.eyebrow || _('FTTR · Visual Optical Cockpit')]),
 				E('h2', {}, [title]),
 				subtitle ? E('p', { class: 'ft-note' }, [subtitle]) : null
 			]),
