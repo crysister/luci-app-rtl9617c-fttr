@@ -93,7 +93,7 @@ src-git rtl9617c https://github.com/crysister/rtl9617c-packages.git
 ```
 
 在 `make menuconfig` 中勾选：
-- `Network → openwrt-fttr`（在 `TARGET_rtl9617c` 下自动选中 `tianyi-tyfza1` 后端与 `kmod-tyfza1-cane-fpga`）
+- `Network → openwrt-fttr`（在 `TARGET_taurus` / `TARGET_rtl9617c` 下自动选中 `tianyi-tyfza1` 后端与 `kmod-tyfza1-cane-fpga`）
 - `LuCI → Applications → luci-app-fttr`
 
 ---
