@@ -15,8 +15,9 @@ function fmtGbps(v) {
 
 function linkColorForRx(rxDbm, carrier) {
 	if (carrier === false) return '#64748b';
-	if (rxDbm == null || !isFinite(Number(rxDbm))) return '#5e72e4';
-	var z = fttr.opticalZone(rxDbm);
+	var rx = fttr.parseOpticalPower(rxDbm);
+	if (rx == null) return '#5e72e4';
+	var z = fttr.opticalZone(rx);
 	if (z.tone === 'good') return '#2dce89';
 	if (z.tone === 'warn') return '#fb6340';
 	if (z.tone === 'danger') return '#f5365c';
@@ -314,9 +315,11 @@ return view.extend({
 				if (lnk) {
 					var dp = lnk.data_path || {};
 					var meas = lnk.measurements || {};
-					var z = fttr.opticalZone(lnk.onu_rx_power_dbm);
-					var loss = (ctrlOpt.tx_power_dbm != null && lnk.onu_rx_power_dbm != null)
-						? (Number(ctrlOpt.tx_power_dbm) - Number(lnk.onu_rx_power_dbm)).toFixed(2) + ' dB' : '—';
+					var rx = fttr.parseOpticalPower(lnk.onu_rx_power_dbm);
+					var tx = fttr.parseOpticalPower(ctrlOpt.tx_power_dbm);
+					var z = fttr.opticalZone(rx);
+					var loss = (tx != null && rx != null)
+						? (tx - rx).toFixed(2) + ' dB' : '—';
 					inspectorEl.replaceChildren(
 						E('div', { style: 'display:flex;align-items:center;justify-content:space-between;gap:8px' }, [
 							E('strong', { style: 'font-size:15px' }, [_('PON Optical Link')]),

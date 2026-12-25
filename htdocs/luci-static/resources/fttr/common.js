@@ -485,10 +485,22 @@ function formatBps(bps) {
 	return n.toFixed(i ? 2 : 0) + ' ' + units[i];
 }
 
+function parseOpticalPower(dbm) {
+	if (dbm == null || dbm === '')
+		return null;
+	var v = Number(dbm);
+	/* Reject non-finite values and ITU-T G.988 ANI-G 0x8000 (-65.536 dBm)
+	 * unsupported sentinels (including 2-decimal rounded -65.54 dBm). */
+	if (!isFinite(v) || v <= -60)
+		return null;
+	return v;
+}
+
 function formatPower(dbm) {
-	if (dbm == null || !isFinite(Number(dbm)))
+	var v = parseOpticalPower(dbm);
+	if (v == null)
 		return '—';
-	return Number(dbm).toFixed(2) + ' dBm';
+	return v.toFixed(2) + ' dBm';
 }
 
 function formatUptime(sec) {
@@ -523,13 +535,14 @@ function formatAge(sec) {
 }
 
 function isSubGatewayRxHigh(dbm) {
-	return dbm != null && isFinite(Number(dbm)) && Number(dbm) > -3;
+	var v = parseOpticalPower(dbm);
+	return v != null && v > -3;
 }
 
 function opticalZone(dbm) {
-	if (dbm == null || !isFinite(Number(dbm)))
+	var v = parseOpticalPower(dbm);
+	if (v == null)
 		return { tone: '', label: _('Unavailable') };
-	var v = Number(dbm);
 	if (v > -3) return { tone: 'danger', label: _('Overload (> -3 dBm)') };
 	if (v > -8) return { tone: 'warn', label: _('Strong (-8 to -3 dBm)') };
 	if (v >= -25) return { tone: 'good', label: _('Optimal (-25 to -8 dBm)') };
@@ -925,6 +938,7 @@ return baseclass.extend({
 	text: text,
 	formatBytes: formatBytes,
 	formatBps: formatBps,
+	parseOpticalPower: parseOpticalPower,
 	formatPower: formatPower,
 	formatUptime: formatUptime,
 	formatDate: formatDate,

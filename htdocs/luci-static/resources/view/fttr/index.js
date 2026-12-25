@@ -51,8 +51,8 @@ function histDeltaText(hist, digits) {
  * 1. Multi-Branch Optical Power Budget & Attenuation Matrix (1–16 ONUs)
  * ========================================================================= */
 function opticalZoneColor(dbm) {
-	if (dbm == null || !isFinite(Number(dbm))) return '#94a3b8';
-	var v = Number(dbm);
+	var v = fttr.parseOpticalPower(dbm);
+	if (v == null) return '#94a3b8';
 	if (v > -3 || v < -27) return '#f5365c';
 	if (v > -8) return '#f59e0b';
 	if (v < -25) return '#fb6340';
@@ -61,11 +61,12 @@ function opticalZoneColor(dbm) {
 
 function opticalSeverityRank(o) {
 	if (!o || o.state !== 'o5_operation') return 0;
-	if (o.optical_rx_power_dbm == null || !isFinite(Number(o.optical_rx_power_dbm))) return 1;
-	var z = fttr.opticalZone(Number(o.optical_rx_power_dbm));
+	var rx = fttr.parseOpticalPower(o.optical_rx_power_dbm);
+	if (rx == null) return 3;
+	var z = fttr.opticalZone(rx);
 	if (z.tone === 'danger') return 1;
 	if (z.tone === 'warn') return 2;
-	return 3;
+	return 4;
 }
 
 function buildOpticalBudgetMatrixCard(status, platform, opts) {
@@ -98,17 +99,18 @@ function buildOpticalBudgetMatrixCard(status, platform, opts) {
 
 	/* Fleet-wide optical budget aggregations */
 	var onlineCount = 0;
-	var optimalCount = 0, warnCount = 0, dangerCount = 0;
+	var optimalCount = 0, warnCount = 0, dangerCount = 0, unreportedCount = 0;
 	var rxList = [];
 	var lossList = [];
 	var worstLossItem = null;
 
 	var enriched = onus.map(function(o, idx) {
 		var dp = o.data_path || {};
-		var rx = o.optical_rx_power_dbm != null && isFinite(Number(o.optical_rx_power_dbm)) ? Number(o.optical_rx_power_dbm) : null;
-		var tx = o.optical_tx_power_dbm != null && isFinite(Number(o.optical_tx_power_dbm)) ? Number(o.optical_tx_power_dbm) : null;
+		var rx = fttr.parseOpticalPower(o.optical_rx_power_dbm);
+		var tx = fttr.parseOpticalPower(o.optical_tx_power_dbm);
 		var loss = (txDbm != null && rx != null) ? (txDbm - rx) : null;
-		var zone = rx != null ? fttr.opticalZone(rx) : { tone: '', label: _('Standby') };
+		var zone = rx != null ? fttr.opticalZone(rx)
+			: { tone: '', label: (o.state === 'o5_operation' ? _('Unavailable') : _('Standby')) };
 		var color = opticalZoneColor(rx);
 		var model = (o.identity && o.identity.equipment_id) || o.model || ('ONU ' + o.onu_id);
 		var iface = dp.interface || ('fttr' + ((o.onu_id != null ? Number(o.onu_id) : idx) + 1));
@@ -119,6 +121,8 @@ function buildOpticalBudgetMatrixCard(status, platform, opts) {
 			if (zone.tone === 'good') optimalCount++;
 			else if (zone.tone === 'warn') warnCount++;
 			else if (zone.tone === 'danger') dangerCount++;
+		} else if (o.state === 'o5_operation') {
+			unreportedCount++;
 		}
 		if (loss != null) {
 			lossList.push(loss);
@@ -245,7 +249,9 @@ function buildOpticalBudgetMatrixCard(status, platform, opts) {
 		kpiCell(
 			_('Optical Window Split'),
 			onlineCount + ' / ' + slotsTotal + ' O5',
-			_('%d optimal · %d warn · %d alert').format(optimalCount, warnCount, dangerCount),
+			unreportedCount > 0
+				? _('%d optimal · %d warn · %d alert · %d N/A').format(optimalCount, warnCount, dangerCount, unreportedCount)
+				: _('%d optimal · %d warn · %d alert').format(optimalCount, warnCount, dangerCount),
 			dangerCount ? 'danger' : (warnCount ? 'warn' : (optimalCount ? 'good' : ''))
 		),
 		kpiCell(

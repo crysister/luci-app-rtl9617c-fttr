@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-fttr
 PKG_VERSION:=3.4.0
-PKG_RELEASE:=2
+PKG_RELEASE:=3
 PKG_LICENSE:=Apache-2.0
 PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)
 
